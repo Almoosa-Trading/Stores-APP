@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Almoosa Trading - Sales Analytics</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style> body { font-family: 'Inter', 'Cairo', sans-serif; } </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex flex-col justify-between text-slate-800">
+
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="./index.html" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                <i class="fa-solid fa-arrow-right"></i> Back to Main
+            </a>
+            <span class="font-extrabold text-base tracking-wide">📊 Sales Analytics</span>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-3 sm:px-4 py-6 flex-grow w-full space-y-6">
+        <div class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 pb-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">📊 Branch Sales Analytics</h2>
+                    <p id="sales-branch-name-subtitle" class="text-xs text-indigo-600 font-semibold mt-0.5">Assigned Branch: -</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+                    <select id="sales-preset-select" onchange="setSalesDateRange(this.value)" class="bg-white border border-slate-300 px-2 py-1 rounded-lg text-xs font-bold">
+                        <option value="month">This Month</option>
+                        <option value="today">Today</option>
+                        <option value="yesterday">Yesterday</option>
+                        <option value="week">This Week</option>
+                        <option value="year">This Year</option>
+                    </select>
+                    <input type="date" id="sales-from-date" class="bg-white border border-slate-300 px-2 py-1 rounded-lg text-xs">
+                    <input type="date" id="sales-to-date" class="bg-white border border-slate-300 px-2 py-1 rounded-lg text-xs">
+                    <button onclick="fetchSalesData()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                        <i class="fa-solid fa-filter"></i> Apply
+                    </button>
+                </div>
+            </div>
+
+            <!-- كروت الإحصائيات العامة -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="p-5 bg-gradient-to-br from-emerald-500 to-teal-700 text-white rounded-2xl shadow-md">
+                    <p class="text-xs text-emerald-100 font-bold mb-1">Total Completed Sales for Period</p>
+                    <p id="sales-total-val" class="text-2xl font-black">Calculating...</p>
+                </div>
+                <div class="p-5 bg-slate-800 text-white rounded-2xl shadow-md flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-slate-400 font-bold mb-1">Completed Invoices Count</p>
+                        <p id="sales-count-val" class="text-2xl font-black text-amber-400">-</p>
+                    </div>
+                    <div class="w-12 h-12 bg-slate-700 rounded-xl flex items-center justify-center text-2xl text-amber-400">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- قسم ترتيب البائعين (شبكة مربعات) -->
+            <div class="space-y-4 pt-2">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-trophy text-amber-500"></i> Salesmen Ranking & Performance
+                    </h3>
+                </div>
+
+                <!-- الصندوق الذي سيمتلئ بمربعات البائعين -->
+                <div id="salesmen-results">
+                    <p class="text-slate-400 text-xs">Loading salesman performance...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const SERVER_URL = "https://87-237-225-155.nip.io";
+        const API_KEY = "6f039a5a6130b79";
+        const API_SECRET = "9e6d920a8fda252";
+        const authHeaders = { "Authorization": `token ${API_KEY}:${API_SECRET}`, "Content-Type": "application/json" };
+
+        const BRANCH_MAP = {
+            "001": { code: "001", name: "Almoosa Outlet Unaizah" }, "002": { code: "002", name: "Almoosa Unaizah Men" },
+            "004": { code: "004", name: "Almousa - Alrass" }, "005": { code: "005", name: "Jeddah - Colins" },
+            "006": { code: "006", name: "Almousa Hufuf" }, "007": { code: "007", name: "Almousa Buraidah Al Khubaib" },
+            "011": { code: "011", name: "Almousa Hail" }, "015": { code: "015", name: "Jeddah - Almoosa Almahmal" },
+            "019": { code: "019", name: "Jeel Al Anaka" }, "028": { code: "028", name: "Buraidah North" }, "031": { code: "031", name: "Tabuk" }
+        };
+
+        function getBranchInfo(email) {
+            if (!email) return { code: "001", name: "Almoosa Outlet Unaizah" };
+            const clean = email.trim().toLowerCase();
+            for (const code in BRANCH_MAP) {
+                if (clean.startsWith(code)) return BRANCH_MAP[code];
+            }
+            return { code: "001", name: email };
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setSalesDateRange('month');
+        });
+
+        function setSalesDateRange(rangeType) {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const todayStr = `${year}-${month}-${day}`;
+
+            let fromStr = todayStr;
+            let toStr = todayStr;
+
+            if (rangeType === 'month') { fromStr = `${year}-${month}-01`; }
+            else if (rangeType === 'year') { fromStr = `${year}-01-01`; }
+
+            document.getElementById('sales-from-date').value = fromStr;
+            document.getElementById('sales-to-date').value = toStr;
+            fetchSalesData();
+        }
+
+        async function fetchSalesData() {
+            const totalContainer = document.getElementById('sales-total-val');
+            const countContainer = document.getElementById('sales-count-val');
+            const salesmenContainer = document.getElementById('salesmen-results');
+            const branchSubtitle = document.getElementById('sales-branch-name-subtitle');
+
+            const savedEmail = localStorage.getItem('erp_user_email') || "";
+            const branchInfo = getBranchInfo(savedEmail);
+            branchSubtitle.innerText = `Assigned Branch: ${branchInfo.name} (Code: ${branchInfo.code})`;
+
+            const fromDate = document.getElementById('sales-from-date').value;
+            const toDate = document.getElementById('sales-to-date').value;
+
+            totalContainer.innerText = "Calculating...";
+            countContainer.innerText = "...";
+            salesmenContainer.innerHTML = `<p class="text-indigo-600 text-xs animate-pulse"><i class="fa-solid fa-spinner fa-spin ml-2"></i> Fetching branch sales...</p>`;
+
+            try {
+                const response = await fetch(`${SERVER_URL}/api/method/get_branch_sales_summary`, {
+                    method: "POST", headers: authHeaders,
+                    body: JSON.stringify({ from_date: fromDate, to_date: toDate, branch_code: branchInfo.code })
+                });
+
+                if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
+                const resData = await response.json();
+                const resultMessage = resData.message || { pos: [], sales: [] };
+                let branchInvoices = [...(resultMessage.pos || []), ...(resultMessage.sales || [])];
+
+                const salesmenMap = {};
+                let validTotalSales = 0;
+                let validInvoicesCount = 0;
+                const EXCLUDED_SALESMEN = ['administrator', 'guest', 'apiuser@almousatrading.com', 'none'];
+
+                branchInvoices.forEach(inv => {
+                    let seller = inv.custom_sales_person || inv.sales_partner || inv.owner || "N/A";
+                    if (EXCLUDED_SALESMEN.includes(seller.trim().toLowerCase())) return;
+
+                    validTotalSales += (inv.grand_total || 0);
+                    validInvoicesCount += 1;
+
+                    if (!salesmenMap[seller]) salesmenMap[seller] = { count: 0, total: 0, qty: 0 };
+                    salesmenMap[seller].count += 1;
+                    salesmenMap[seller].total += (inv.grand_total || 0);
+                    salesmenMap[seller].qty += (inv.total_qty || 0);
+                });
+
+                totalContainer.innerText = `${validTotalSales.toLocaleString('en-US', { minimumFractionDigits: 2 })} SAR`;
+                countContainer.innerText = validInvoicesCount;
+
+                const sortedSalesmen = Object.keys(salesmenMap).map(key => ({
+                    name: key, ...salesmenMap[key]
+                })).sort((a, b) => b.total - a.total);
+
+                if (sortedSalesmen.length > 0) {
+                    // إنشاء شبكة مربعات 3 بالصف لكل للشاشات المتوسطة والكبيرة
+                    let html = `<div class="grid grid-cols-1 md:grid-cols-3 gap-4">`;
+
+                    sortedSalesmen.forEach((sm, idx) => {
+                        let rankBadge = '';
+                        let cardBorder = 'border-slate-200';
+                        let rankBg = 'bg-slate-100 text-slate-700';
+
+                        // تمييز المراكز الثلاثة الأولى بالكامل
+                        if (idx === 0) {
+                            rankBadge = `<span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-300">🏆 #1 Top Seller</span>`;
+                            cardBorder = 'border-amber-300 shadow-md bg-gradient-to-b from-amber-50/40 to-white';
+                            rankBg = 'bg-amber-500 text-white';
+                        } else if (idx === 1) {
+                            rankBadge = `<span class="bg-slate-200 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-slate-300">🥈 #2 Rank</span>`;
+                            cardBorder = 'border-slate-300 shadow-sm';
+                            rankBg = 'bg-slate-400 text-white';
+                        } else if (idx === 2) {
+                            rankBadge = `<span class="bg-orange-100 text-orange-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-orange-200">🥉 #3 Rank</span>`;
+                            cardBorder = 'border-orange-200 shadow-sm';
+                            rankBg = 'bg-orange-400 text-white';
+                        } else {
+                            rankBadge = `<span class="text-slate-400 text-[10px] font-bold">#${idx+1} Rank</span>`;
+                        }
+
+                        html += `
+                            <div class="bg-white p-5 rounded-2xl border ${cardBorder} flex flex-col justify-between hover:shadow-lg transition">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3">
+                                        <div class="w-8 h-8 ${rankBg} rounded-xl flex items-center justify-center font-black text-xs shadow-sm">
+                                            #${idx+1}
+                                        </div>
+                                        ${rankBadge}
+                                    </div>
+
+                                    <h4 class="font-bold text-slate-900 text-xs sm:text-sm line-clamp-2 min-h-[36px] mb-3" title="${sm.name}">
+                                        <i class="fa-solid fa-user-tie text-indigo-500 mr-1"></i> ${sm.name}
+                                    </h4>
+                                </div>
+
+                                <div class="pt-3 border-t border-slate-100 space-y-2">
+                                    <div class="flex justify-between items-center text-xs">
+                                        <span class="text-slate-500 font-semibold"><i class="fa-solid fa-file-invoice text-slate-400"></i> Invoices:</span>
+                                        <span class="font-bold text-slate-800">${sm.count}</span>
+                                    </div>
+                                    <div class="flex justify-between items-center text-xs">
+                                        <span class="text-slate-500 font-semibold"><i class="fa-solid fa-box-open text-slate-400"></i> Quantity:</span>
+                                        <span class="font-bold text-blue-600">${sm.qty} pcs</span>
+                                    </div>
+                                    <div class="flex justify-between items-center text-xs pt-1 border-t border-dashed border-slate-100">
+                                        <span class="text-slate-500 font-bold">Total Sales:</span>
+                                        <span class="font-black text-sm text-emerald-600">${sm.total.toLocaleString('en-US', { minimumFractionDigits: 2 })} SAR</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    html += `</div>`;
+                    salesmenContainer.innerHTML = html;
+                } else { salesmenContainer.innerHTML = `<p class="text-amber-600 text-xs p-3 bg-amber-50 rounded-xl">No sales registered for this period.</p>`; }
+            } catch (err) { salesmenContainer.innerHTML = `<p class="text-red-500 text-xs p-3">Error loading sales data.</p>`; }
+        }
+    </script>
+</body>
+</html>

@@ -3,1380 +3,320 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>COLIN'S - Branch Services Portal</title>
+    <title>Almoosa Trading - Enterprise Portal</title>
     
-    <!-- PWA Manifest & Theme Color -->
-    <link rel="manifest" href="./manifest.json">
-    <meta name="theme-color" content="#0f172a">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3081/3081559.png">
-
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Html5Qrcode Library -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
-    <style>
-        body { font-family: 'Inter', 'Cairo', sans-serif; }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style> body { font-family: 'Inter', 'Cairo', sans-serif; } </style>
 </head>
 <body class="bg-slate-100 min-h-screen flex flex-col justify-between text-slate-800">
 
     <!-- Header -->
-    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
-            <div class="flex items-center gap-2 sm:gap-3">
-                <div onclick="navigateTo('dashboard')" title="Home" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-3 py-1 rounded-lg tracking-wider text-base sm:text-lg cursor-pointer transition flex items-center gap-2 select-none active:scale-95">
-                    <i class="fa-solid fa-house text-sm"></i>
-                    <span>COLIN'S</span>
+    <header class="bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 text-white shadow-xl sticky top-0 z-50 border-t-2 border-indigo-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex justify-between items-center gap-2">
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2.5 select-none">
+                    <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg">
+                        <i class="fa-solid fa-building-columns text-lg"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-extrabold text-base tracking-wide text-white" id="header-logo-title">ALMOOSA TRADING</span>
+                        <span class="text-[9px] text-indigo-300 font-semibold uppercase">Enterprise Portal</span>
+                    </div>
                 </div>
-                <span id="header-branch-tag" class="text-[11px] sm:text-xs bg-slate-800 text-slate-300 px-2.5 py-1 rounded-full border border-slate-700 truncate max-w-[140px] sm:max-w-none">Branch: Not Assigned</span>
             </div>
             
-            <div class="flex items-center gap-2 sm:gap-3">
-                <!-- Language Toggle Button -->
-                <button onclick="toggleLanguage()" class="bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-globe"></i>
-                    <span id="lang-btn-text">العربية</span>
-                </button>
+            <div class="flex items-center gap-3">
+                <select id="lang-selector" onchange="changeLanguage(this.value)" class="bg-slate-800 text-indigo-300 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">
+                    <option value="en">English</option>
+                    <option value="ar">العربية</option>
+                    <option value="hi">हिन्दी</option>
+                    <option value="ur">اردو</option>
+                </select>
 
-                <div class="text-left hidden md:block">
-                    <span id="user-display-name" class="text-sm font-bold block text-indigo-300">Not Logged In</span>
-                    <span id="user-branch-subtitle" class="text-[10px] text-slate-400 block" data-i18n="salesTeam">Sales Team</span>
-                </div>
-                <div class="w-8 h-8 sm:w-9 sm:h-9 bg-indigo-500 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm">
-                    <i class="fa-solid fa-user"></i>
-                </div>
-                <button id="logout-btn" onclick="handleLogout()" class="hidden text-xs bg-red-600/80 hover:bg-red-700 text-white px-2.5 py-1.5 rounded-lg font-bold transition flex items-center gap-1">
-                    <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden sm:inline" data-i18n="logout">Logout</span>
+                <button id="logout-btn" onclick="handleLogout()" class="hidden text-xs bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shadow-sm">
+                    <i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="logout">Logout</span>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- Main Content -->
-    <main class="max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-6 flex-grow w-full">
-        
-        <!-- View 1: Dashboard -->
-        <section id="view-dashboard" class="space-y-6">
-            <div>
-                <h1 class="text-xl sm:text-2xl font-bold text-slate-800" data-i18n="quickServices">Quick Services</h1>
-                <p class="text-xs sm:text-sm text-slate-500" data-i18n="selectSection">Select the required section to proceed</p>
-            </div>
+    <main class="max-w-7xl mx-auto px-3 sm:px-4 py-6 flex-grow w-full space-y-6">
+        <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-800" data-i18n="quickServices">Quick Services</h1>
+            <p class="text-xs sm:text-sm text-slate-500" data-i18n="selectSection">Select the required section to proceed</p>
+        </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 max-w-4xl">
-                <div onclick="navigateTo('stock')" class="bg-white p-5 sm:p-8 rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-200 cursor-pointer group flex items-center gap-4 sm:gap-6">
-                    <div class="w-16 h-16 sm:w-20 sm:h-20 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl group-hover:bg-blue-600 group-hover:text-white transition shrink-0">
-                        <i class="fa-solid fa-barcode"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-lg sm:text-xl font-bold text-slate-800 mb-0.5 sm:mb-1" data-i18n="stockCheck">Stock Check</h3>
-                        <p class="text-[11px] sm:text-xs text-slate-500" data-i18n="stockCheckDesc">Stock Check & Barcode Search</p>
-                        <span class="inline-flex items-center text-xs font-bold text-blue-600 mt-2 sm:mt-3 group-hover:translate-x-1 transition"><span data-i18n="accessCheck">Open Check</span> <i class="fa-solid fa-arrow-right mx-1"></i></span>
-                    </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 max-w-4xl">
+            <!-- Stock Check Card -->
+            <a href="./stock-check.html" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl transition flex items-center gap-4 group">
+                <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-3xl group-hover:bg-blue-600 group-hover:text-white transition shrink-0">
+                    <i class="fa-solid fa-barcode"></i>
                 </div>
-
-                <div onclick="openAuthModal()" class="bg-white p-5 sm:p-8 rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-200 cursor-pointer group flex items-center gap-4 sm:gap-6">
-                    <div class="w-16 h-16 sm:w-20 sm:h-20 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl group-hover:bg-indigo-600 group-hover:text-white transition shrink-0">
-                        <i class="fa-solid fa-store"></i>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h3 class="text-lg sm:text-xl font-bold text-slate-800 mb-0.5 sm:mb-1" data-i18n="branchOperations">Branch Operations</h3>
-                            <span id="lock-badge" class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md font-bold"><i class="fa-solid fa-shield-halved"></i> <span data-i18n="requiresLogin">Requires Login</span></span>
-                        </div>
-                        <p class="text-[11px] sm:text-xs text-slate-500" data-i18n="branchOpsDesc">Branch Operations & Analytics</p>
-                        <span class="inline-flex items-center text-xs font-bold text-indigo-600 mt-2 sm:mt-3 group-hover:translate-x-1 transition"><span data-i18n="viewOperations">View Operations</span> <i class="fa-solid fa-arrow-right mx-1"></i></span>
-                    </div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-1" data-i18n="stockCheck">Stock Check</h3>
+                    <p class="text-xs text-slate-500" data-i18n="stockCheckDesc">Stock Check & Barcode Search</p>
+                    <span class="inline-flex items-center text-xs font-bold text-blue-600 mt-2"><span data-i18n="accessCheck">Open Check</span> <i class="fa-solid fa-arrow-right mx-1"></i></span>
                 </div>
-            </div>
-        </section>
+            </a>
 
-        <!-- View 1.5: Branch Operations Sub-menu -->
-        <section id="view-branch-ops" class="hidden space-y-6">
-            <button onclick="navigateTo('dashboard')" class="text-indigo-600 font-bold text-xs sm:text-sm flex items-center gap-2 mb-2 hover:underline">
-                <i class="fa-solid fa-arrow-right"></i> <span data-i18n="backToMain">Back to Main</span>
-            </button>
-            <div>
-                <h1 class="text-xl sm:text-2xl font-bold text-slate-800" data-i18n="branchOperationsTitle">🏪 Branch Operations</h1>
-                <p class="text-xs sm:text-sm text-slate-500" data-i18n="branchOpsSubDesc">Select the desired operation to view branch specific details and reports</p>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                <div onclick="navigateTo('sales')" class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-200 cursor-pointer group">
-                    <div class="w-12 h-12 sm:w-14 sm:h-14 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-xl sm:text-2xl mb-3 sm:mb-4 group-hover:bg-emerald-600 group-hover:text-white transition">
-                        <i class="fa-solid fa-chart-line"></i>
-                    </div>
-                    <h3 class="text-base sm:text-lg font-bold text-slate-800 mb-1" data-i18n="salesAnalytics">Sales Analytics</h3>
-                    <p class="text-xs text-slate-500" data-i18n="salesAnalyticsDesc">Branch Sales Analytics & Performance</p>
+            <!-- Store Operations Card -->
+            <div onclick="handleStoreOpsClick()" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl transition cursor-pointer group flex items-center gap-4">
+                <div class="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center text-3xl group-hover:bg-indigo-600 group-hover:text-white transition shrink-0">
+                    <i class="fa-solid fa-store"></i>
                 </div>
-
-                <div onclick="navigateTo('transfers')" class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-200 cursor-pointer group">
-                    <div class="w-12 h-12 sm:w-14 sm:h-14 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-xl sm:text-2xl mb-3 sm:mb-4 group-hover:bg-amber-600 group-hover:text-white transition">
-                        <i class="fa-solid fa-boxes-packing"></i>
-                    </div>
-                    <h3 class="text-base sm:text-lg font-bold text-slate-800 mb-1" data-i18n="pendingTransfers">Pending Transfers</h3>
-                    <p class="text-xs text-slate-500" data-i18n="pendingTransfersDesc">Pending Transfers (In/Out)</p>
-                </div>
-
-                <div onclick="navigateTo('requests')" class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-200 cursor-pointer group">
-                    <div class="w-12 h-12 sm:w-14 sm:h-14 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center text-xl sm:text-2xl mb-3 sm:mb-4 group-hover:bg-purple-600 group-hover:text-white transition">
-                        <i class="fa-solid fa-clipboard-check"></i>
-                    </div>
-                    <h3 class="text-base sm:text-lg font-bold text-slate-800 mb-1" data-i18n="materialRequests">Material Requests</h3>
-                    <p class="text-xs text-slate-500" data-i18n="materialRequestsDesc">Material Requests Status</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- View 2: Stock Check -->
-        <section id="view-stock" class="hidden space-y-4">
-            <button onclick="navigateTo('dashboard')" class="text-indigo-600 font-bold text-xs sm:text-sm flex items-center gap-2 mb-2 hover:underline">
-                <i class="fa-solid fa-arrow-right"></i> <span data-i18n="backToMain">Back to Main</span>
-            </button>
-            <div class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                <h2 class="text-base sm:text-xl font-bold text-slate-800 flex items-center gap-2">
-                    🔍 <span data-i18n="stockCheckTitle">Stock Check & Barcode Search</span>
-                </h2>
-
-                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 space-y-1.5 sm:space-y-0 sm:flex sm:items-center sm:gap-4">
-                    <span class="text-slate-500 font-bold block sm:inline" data-i18n="searchMethod">Search Method:</span>
-                    <div class="flex items-center justify-between sm:justify-start gap-2">
-                        <label class="flex items-center gap-1 cursor-pointer bg-white sm:bg-transparent px-2 py-1 sm:p-0 rounded-lg border sm:border-0 border-slate-200 flex-1 sm:flex-none justify-center">
-                            <input type="radio" name="search_type" value="item" checked onchange="updateSearchPlaceholder()" class="w-3.5 h-3.5 text-indigo-600 focus:ring-indigo-500">
-                            <span class="whitespace-nowrap text-[11px] sm:text-xs" data-i18n="itemCodeUpc">Item Code / UPC</span>
-                        </label>
-                        <label class="flex items-center gap-1 cursor-pointer bg-white sm:bg-transparent px-2 py-1 sm:p-0 rounded-lg border sm:border-0 border-slate-200 flex-1 sm:flex-none justify-center">
-                            <input type="radio" name="search_type" value="model" onchange="updateSearchPlaceholder()" class="w-3.5 h-3.5 text-indigo-600 focus:ring-indigo-500">
-                            <span class="whitespace-nowrap text-[11px] sm:text-xs" data-i18n="modelName">Model</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div class="flex flex-col sm:flex-row gap-2">
-                    <input type="text" id="stock-search-input" onkeypress="handleKeyPress(event)" placeholder="Enter item code, barcode or UPC..." class="flex-grow border border-slate-300 px-3.5 py-2 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <div class="flex gap-2">
-                        <button onclick="toggleScanner()" class="flex-1 sm:flex-none bg-emerald-600 text-white px-3.5 py-2 rounded-xl font-bold text-xs hover:bg-emerald-700 transition flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-camera"></i> <span data-i18n="cameraScan">Camera Scan</span>
-                        </button>
-                        <button onclick="fetchStockData()" class="flex-1 sm:flex-none bg-indigo-600 text-white px-5 py-2 rounded-xl font-bold text-xs hover:bg-indigo-700 transition flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="searchBtn">Search</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div id="scanner-container-box" class="hidden bg-slate-900 p-4 rounded-2xl border border-slate-700 text-center space-y-3">
-                    <div class="flex justify-between items-center text-white px-2">
-                        <span class="text-xs font-bold"><i class="fa-solid fa-camera text-emerald-400"></i> <span data-i18n="pointCamera">Point camera at barcode or UPC</span></span>
-                        <button onclick="toggleScanner()" class="text-red-400 hover:text-red-300 text-xs font-bold"><i class="fa-solid fa-xmark"></i> <span data-i18n="close">Close</span></button>
-                    </div>
-                    <div id="reader" class="w-full max-w-md mx-auto overflow-hidden rounded-xl"></div>
-                </div>
-
-                <div id="stock-details" class="hidden my-3 p-3.5 sm:p-5 bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white rounded-2xl shadow-lg border border-blue-700/50 space-y-3">
-                    <div class="flex items-center justify-between border-b border-blue-700/50 pb-2.5">
-                        <h3 class="text-xs sm:text-base font-bold flex items-center gap-1.5 text-blue-200" id="details-title">
-                            <i class="fa-solid fa-box-open text-blue-400"></i> <span data-i18n="productDetails">Product Basic Details</span>
-                        </h3>
-                        <span id="item-code-badge" class="bg-blue-800/80 text-blue-200 text-[11px] sm:text-xs px-2 py-0.5 rounded-full font-mono font-semibold border border-blue-600"></span>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-2" id="item-info-grid"></div>
-
-                    <div id="item-variants-container" class="hidden pt-2.5 border-t border-blue-700/50">
-                        <span class="text-blue-300 block text-[11px] mb-2 font-semibold">
-                            <i class="fa-solid fa-layer-group text-blue-400"></i> <span data-i18n="availableVariants">Available Variants for this Model:</span>
+                <div class="flex-grow">
+                    <div class="flex items-center justify-between mb-1">
+                        <h3 id="card-main-title" class="text-base font-extrabold text-slate-900">Store Operations</h3>
+                        <!-- هنا تم التعديل لعرض علامة صح كبيرة وإزالة كلمة Available -->
+                        <span id="lock-badge" class="w-7 h-7 flex items-center justify-center bg-amber-100 text-amber-800 rounded-lg font-bold transition">
+                            <i class="fa-solid fa-shield-halved text-xs"></i>
                         </span>
-                        <div id="item-variants-list" class="flex flex-wrap gap-1.5"></div>
                     </div>
-                </div>
-
-                <div id="stock-results" class="mt-4 overflow-x-auto">
-                    <p class="text-slate-400 text-xs sm:text-sm" data-i18n="stockPrompt">Enter item code, UPC or scan it with camera to view product details and branch balances.</p>
+                    
+                    <div id="card-user-branch-info" class="text-xs text-slate-500">
+                        <p data-i18n="branchOpsDesc">Branch Operations & Analytics</p>
+                        <span class="inline-flex items-center text-xs font-bold text-indigo-600 mt-1"><span data-i18n="viewOperations">View Operations</span> <i class="fa-solid fa-chevron-down text-[10px] mx-1"></i></span>
+                    </div>
                 </div>
             </div>
-        </section>
+        </div>
 
-        <!-- View 3: Sales -->
-        <section id="view-sales" class="hidden space-y-4">
-            <button onclick="navigateTo('branch-ops')" class="text-indigo-600 font-bold text-xs sm:text-sm flex items-center gap-2 mb-2 hover:underline">
-                <i class="fa-solid fa-arrow-right"></i> <span data-i18n="backToOperations">Back to Operations</span>
-            </button>
-            <div class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 pb-4">
-                    <div>
-                        <h2 class="text-lg sm:text-xl font-bold text-slate-800" data-i18n="salesAnalyticsTitle">📊 Branch Sales Analytics</h2>
-                        <p id="sales-branch-name-subtitle" class="text-xs text-indigo-600 font-semibold mt-0.5">Assigned Branch: -</p>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200 w-full sm:w-auto">
-                        <div class="flex items-center gap-1 text-xs font-bold text-slate-600">
-                            <i class="fa-solid fa-calendar-check text-indigo-600"></i>
-                            <select id="sales-preset-select" onchange="setSalesDateRange(this.value)" class="bg-white border border-slate-300 px-2 py-1 rounded-lg text-xs font-bold text-slate-700 focus:ring-2 focus:ring-indigo-500 cursor-pointer">
-                                <option value="month" data-i18n="optMonth">This Month</option>
-                                <option value="today" data-i18n="optToday">Today</option>
-                                <option value="yesterday" data-i18n="optYesterday">Yesterday</option>
-                                <option value="week" data-i18n="optWeek">This Week</option>
-                                <option value="year" data-i18n="optYear">This Year</option>
-                            </select>
-                        </div>
-
-                        <div class="flex items-center gap-1.5 text-xs font-bold text-slate-600">
-                            <span data-i18n="fromDate">From:</span>
-                            <input type="date" id="sales-from-date" class="bg-white border border-slate-300 px-2 py-1 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500">
-                        </div>
-                        <div class="flex items-center gap-1.5 text-xs font-bold text-slate-600">
-                            <span data-i18n="toDate">To:</span>
-                            <input type="date" id="sales-to-date" class="bg-white border border-slate-300 px-2 py-1 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500">
-                        </div>
-                        <button onclick="fetchSalesData()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 mr-auto sm:mr-0">
-                            <i class="fa-solid fa-filter"></i> <span data-i18n="applyFilter">Apply</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="p-4 sm:p-5 bg-gradient-to-br from-emerald-500 to-teal-700 text-white rounded-2xl shadow-md">
-                        <p class="text-xs text-emerald-100 font-bold mb-1" data-i18n="totalSalesPeriod">Total Completed Sales for Period</p>
-                        <p id="sales-total-val" class="text-2xl sm:text-3xl font-black">Calculating...</p>
-                    </div>
-                    <div class="p-4 sm:p-5 bg-slate-800 text-white rounded-2xl shadow-md flex items-center justify-between">
+        <!-- القوائم المنسدلة للعمليات -->
+        <div id="store-ops-dropdown-container" class="hidden space-y-4 transition-all duration-300">
+            <div class="border-t border-slate-200 pt-4">
+                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2 mb-3">
+                    <i class="fa-solid fa-list-check text-indigo-600"></i> <span data-i18n="branchOperationsTitle">Store Operations Menus & Reports</span>
+                </h2>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <a href="./pending-transfers.html" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:border-indigo-500 transition flex items-center gap-3 group">
+                        <div class="w-10 h-10 bg-amber-50 text-amber-600 rounded-lg flex items-center justify-center text-lg"><i class="fa-solid fa-boxes-packing"></i></div>
                         <div>
-                            <p class="text-xs text-slate-400 font-bold mb-1" data-i18n="completedInvoicesCount">Completed Invoices Count</p>
-                            <p id="sales-count-val" class="text-2xl sm:text-3xl font-black text-amber-400">-</p>
+                            <h4 class="font-bold text-slate-800 text-sm" data-i18n="pendingTransfers">Pending Transfers</h4>
+                            <p class="text-[11px] text-slate-500" data-i18n="pendingTransfersDesc">View transfers (In/Out)</p>
                         </div>
-                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-slate-700 rounded-xl flex items-center justify-center text-xl sm:text-2xl text-amber-400">
-                            <i class="fa-solid fa-file-invoice-dollar"></i>
+                    </a>
+
+                    <a href="./material-requests.html" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:border-indigo-500 transition flex items-center gap-3 group">
+                        <div class="w-10 h-10 bg-purple-50 text-purple-600 rounded-lg flex items-center justify-center text-lg"><i class="fa-solid fa-clipboard-check"></i></div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm" data-i18n="materialRequests">Material Requests</h4>
+                            <p class="text-[11px] text-slate-500" data-i18n="materialRequestsDesc">Requests status</p>
                         </div>
-                    </div>
-                </div>
+                    </a>
 
-                <div class="space-y-3 pt-2">
-                    <h3 class="text-sm sm:text-md font-bold text-slate-800 flex items-center gap-2">
-                        <i class="fa-solid fa-trophy text-amber-500"></i> <span data-i18n="salesmenRanking">Salesmen Ranking</span>
-                    </h3>
-                    <div id="salesmen-results" class="overflow-x-auto">
-                        <p class="text-slate-400 text-xs sm:text-sm" data-i18n="salesPrompt">Select date range and click Apply Filter to view ranking.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- View 4: Transfers -->
-        <section id="view-transfers" class="hidden space-y-4">
-            <button onclick="navigateTo('branch-ops')" class="text-indigo-600 font-bold text-xs sm:text-sm flex items-center gap-2 mb-2 hover:underline">
-                <i class="fa-solid fa-arrow-right"></i> <span data-i18n="backToOperations">Back to Operations</span>
-            </button>
-            <div class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                <h2 class="text-lg sm:text-xl font-bold text-slate-800" data-i18n="pendingTransfersTitle">🔄 Pending Transfers</h2>
-                <div id="transfers-results" class="overflow-x-auto">
-                    <p class="text-slate-400 text-xs sm:text-sm" data-i18n="loadingTransfers">Fetching pending transfer vouchers...</p>
+                    <a href="./sales-analytics.html" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:border-indigo-500 transition flex items-center gap-3 group">
+                        <div class="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center text-lg"><i class="fa-solid fa-chart-line"></i></div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm" data-i18n="salesAnalytics">Sales Analytics</h4>
+                            <p class="text-[11px] text-slate-500" data-i18n="salesAnalyticsDesc">Performance & Summary</p>
+                        </div>
+                    </a>
                 </div>
             </div>
-        </section>
-
-        <!-- View 5: Requests -->
-        <section id="view-requests" class="hidden space-y-4">
-            <button onclick="navigateTo('branch-ops')" class="text-indigo-600 font-bold text-xs sm:text-sm flex items-center gap-2 mb-2 hover:underline">
-                <i class="fa-solid fa-arrow-right"></i> <span data-i18n="backToOperations">Back to Operations</span>
-            </button>
-            <div class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                <h2 class="text-lg sm:text-xl font-bold text-slate-800" data-i18n="materialRequestsTitle">📋 Material Requests Status</h2>
-                <div id="requests-results" class="overflow-x-auto">
-                    <p class="text-slate-400 text-xs sm:text-sm" data-i18n="loadingRequests">Loading material requests...</p>
-                </div>
-            </div>
-        </section>
-
+        </div>
     </main>
 
-    <!-- Modal: Login -->
+    <!-- Modal Login -->
     <div id="auth-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden transform transition-all">
-            <div class="bg-slate-900 text-white p-4 sm:p-5 flex justify-between items-center">
-                <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center font-bold">
-                        <i class="fa-solid fa-lock text-white text-sm"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-sm sm:text-base" data-i18n="authTitle">ERPNext Authentication</h3>
-                        <p class="text-[10px] sm:text-[11px] text-slate-400" data-i18n="authSubtitle">Enter account credentials to access branch operations</p>
-                    </div>
-                </div>
-                <button onclick="closeAuthModal()" class="text-slate-400 hover:text-white transition">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="bg-slate-900 text-white p-4 flex justify-between items-center">
+                <h3 class="font-bold text-sm" data-i18n="authTitle">ERPNext Authentication</h3>
+                <button onclick="closeAuthModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
-
-            <form onsubmit="handleERPNextLogin(event)" class="p-5 sm:p-6 space-y-4">
+            <form onsubmit="handleERPNextLogin(event)" class="p-5 space-y-4">
                 <div id="auth-error-msg" class="hidden p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl font-semibold"></div>
-
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="emailLabel">ERPNext Email:</label>
-                    <div class="relative">
-                        <i class="fa-solid fa-envelope absolute right-3 top-3 text-slate-400 text-sm"></i>
-                        <input type="text" id="login-email" required placeholder="e.g. 001a@almoosa.com.sa" class="w-full pr-9 pl-3 py-2 border border-slate-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    </div>
+                    <input type="text" id="login-email" required placeholder="e.g. 001a@almoosa.com.sa" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
                 </div>
-
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="passwordLabel">Password:</label>
-                    <div class="relative">
-                        <i class="fa-solid fa-key absolute right-3 top-3 text-slate-400 text-sm"></i>
-                        <input type="password" id="login-password" required placeholder="••••••••" class="w-full pr-9 pl-3 py-2 border border-slate-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    </div>
+                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
                 </div>
-
                 <div class="pt-2 flex gap-3">
-                    <button type="submit" id="login-btn" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl transition text-xs sm:text-sm flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-right-to-bracket"></i> <span data-i18n="loginBtn">Login</span>
-                    </button>
-                    <button type="button" onclick="closeAuthModal()" class="px-4 py-2.5 border border-slate-300 text-slate-600 rounded-xl font-bold text-xs sm:text-sm hover:bg-slate-50 transition" data-i18n="cancel">
-                        Cancel
-                    </button>
+                    <button type="submit" id="login-btn" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl text-xs" data-i18n="loginBtn">Login</button>
+                    <button type="button" onclick="closeAuthModal()" class="px-4 py-2 border border-slate-300 text-slate-600 rounded-xl text-xs" data-i18n="cancel">Cancel</button>
                 </div>
             </form>
         </div>
     </div>
 
     <footer class="bg-white border-t border-slate-200 py-3 text-center text-xs text-slate-400">
-        COLIN'S Retail Integration &copy; 2026
+        Almoosa Trading Integration &copy; 2026
     </footer>
 
-    <!-- JavaScript Script -->
     <script>
         const SERVER_URL = "https://87-237-225-155.nip.io";
         const API_KEY = "6f039a5a6130b79";
         const API_SECRET = "9e6d920a8fda252";
-
-        const authHeaders = {
-            "Authorization": `token ${API_KEY}:${API_SECRET}`,
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-        };
+        const authHeaders = { "Authorization": `token ${API_KEY}:${API_SECRET}`, "Content-Type": "application/json" };
 
         const BRANCH_MAP = {
-            "001": { code: "001", name: "Almoosa Outlet Unaizah", warehouse: "001" },
-            "002": { code: "002", name: "Almoosa Unaizah Men", warehouse: "002" },
-            "004": { code: "004", name: "Almousa - Alrass", warehouse: "004" },
-            "005": { code: "005", name: "Jeddah - Colins", warehouse: "005" },
-            "006": { code: "006", name: "Almousa Hufuf", warehouse: "006" },
-            "007": { code: "007", name: "Almousa Buraidah Al Khubaib", warehouse: "007" },
-            "011": { code: "011", name: "Almousa Hail", warehouse: "011" },
-            "015": { code: "015", name: "Jeddah - Almoosa Almahmal", warehouse: "015" },
-            "019": { code: "019", name: "Jeel Al Anaka", warehouse: "019" },
-            "028": { code: "028", name: "Buraidah North", warehouse: "028" },
-            "031": { code: "031", name: "Tabuk", warehouse: "031" },
-            "032": { code: "032", name: "ONLINE POS", warehouse: "032" },
-            "033": { code: "033", name: "Sample Location", warehouse: "033" },
-            "034": { code: "034", name: "Lacali Alsalam", warehouse: "034" },
-            "035": { code: "035", name: "Lacali Hail", warehouse: "035" },
-            "036": { code: "036", name: "Lacali Damam", warehouse: "036" },
-            "037": { code: "037", name: "Lacali Al mahmal", warehouse: "037" }
+            "001": "001 - Almoosa Outlet Unaizah", "002": "002 - Almoosa Unaizah Men", "004": "004 - Almousa - Alrass",
+            "005": "005 - Jeddah - Colins", "006": "006 - Almousa Hufuf", "007": "007 - Almousa Buraidah Al Khubaib",
+            "011": "011 - Almousa Hail", "015": "015 - Jeddah - Almoosa Almahmal", "019": "019 - Geel Al Anaka",
+            "028": "028 - Buraidah North", "031": "031 - Tabuk"
         };
 
         const translations = {
-            en: {
-                salesTeam: "Sales Team",
-                logout: "Logout",
-                quickServices: "Quick Services",
-                selectSection: "Select the required section to proceed",
-                stockCheck: "Stock Check",
-                stockCheckDesc: "Stock Check & Barcode Search",
-                accessCheck: "Open Check",
-                branchOperations: "Branch Operations",
-                requiresLogin: "Requires Login",
-                branchOpsDesc: "Branch Operations & Analytics",
-                viewOperations: "View Operations",
-                backToMain: "Back to Main",
-                branchOperationsTitle: "🏪 Branch Operations",
-                branchOpsSubDesc: "Select the desired operation to view branch specific details and reports",
-                salesAnalytics: "Sales Analytics",
-                salesAnalyticsDesc: "Branch Sales Analytics & Performance",
-                pendingTransfers: "Pending Transfers",
-                pendingTransfersDesc: "Pending Transfers (In/Out)",
-                materialRequests: "Material Requests",
-                materialRequestsDesc: "Material Requests Status",
-                stockCheckTitle: "Stock Check & Barcode Search",
-                searchMethod: "Search Method:",
-                itemCodeUpc: "Item Code / UPC",
-                modelName: "Model",
-                cameraScan: "Camera Scan",
-                searchBtn: "Search",
-                pointCamera: "Point camera at barcode or UPC",
-                close: "Close",
-                productDetails: "Product Basic Details",
-                availableVariants: "Available Variants for this Model:",
-                stockPrompt: "Enter item code, UPC or scan it with camera to view product details and branch balances.",
-                backToOperations: "Back to Operations",
-                salesAnalyticsTitle: "📊 Branch Sales Analytics",
-                optMonth: "This Month",
-                optToday: "Today",
-                optYesterday: "Yesterday",
-                optWeek: "This Week",
-                optYear: "This Year",
-                fromDate: "From:",
-                toDate: "To:",
-                applyFilter: "Apply",
-                totalSalesPeriod: "Total Completed Sales for Period",
-                completedInvoicesCount: "Completed Invoices Count",
-                salesmenRanking: "Salesmen Ranking",
-                salesPrompt: "Select date range and click Apply Filter to view ranking.",
-                pendingTransfersTitle: "🔄 Pending Transfers",
-                loadingTransfers: "Fetching pending transfer vouchers...",
-                materialRequestsTitle: "📋 Material Requests Status",
-                loadingRequests: "Loading material requests...",
-                authTitle: "ERPNext Authentication",
-                authSubtitle: "Enter account credentials to access branch operations",
-                emailLabel: "ERPNext Email:",
-                passwordLabel: "Password:",
-                loginBtn: "Login",
-                cancel: "Cancel",
-                notLoggedIn: "Not Logged In",
-                branchNotAssigned: "Branch: Not Assigned",
-                availableBadge: "Available"
-            },
-            ar: {
-                salesTeam: "فريق المبيعات",
-                logout: "خروج",
-                quickServices: "الخدمات السريعة",
-                selectSection: "اختر القسم المطلوب للمتابعة والعمليات",
-                stockCheck: "فحص المخزون",
-                stockCheckDesc: "فحص المخزون والبحث بالباركود",
-                accessCheck: "الدخول للفحص",
-                branchOperations: "عمليات الفروع",
-                requiresLogin: "يتطلب دخول",
-                branchOpsDesc: "التحليلات وعمليات الفروع",
-                viewOperations: "عرض قائمة العمليات",
-                backToMain: "العودة للقائمة الرئيسية",
-                branchOperationsTitle: "🏪 عمليات الفروع",
-                branchOpsSubDesc: "اختر العملية المطلوبة لعرض التفاصيل والتقارير المخصصة لفرعك",
-                salesAnalytics: "الاطلاع على المبيعات",
-                salesAnalyticsDesc: "تحليلات مبيعات الفرع والأداء",
-                pendingTransfers: "التحويلات المعلقة",
-                pendingTransfersDesc: "أذون التحويل المعلقة (صادر/وارد)",
-                materialRequests: "طلبات المواد",
-                materialRequestsDesc: "حالة طلبات المواد للمستودعات",
-                stockCheckTitle: "فحص المخزون والباركود",
-                searchMethod: "طريقة البحث:",
-                itemCodeUpc: "كود المنتج / UPC",
-                modelName: "الموديل (Model)",
-                cameraScan: "المسح بالكاميرا",
-                searchBtn: "بحث",
-                pointCamera: "وجّه الكاميرا نحو الباركود أو الـ UPC",
-                close: "إغلاق",
-                productDetails: "تفاصيل المنتج الأساسية",
-                availableVariants: "المقاسات والألوان المتاحة لهذا الموديل:",
-                stockPrompt: "أدخل كود المنتج أو الـ UPC أو امسحه بالكاميرا لعرض تفاصيل المنتج ورصيد الفروع.",
-                backToOperations: "العودة لقائمة عمليات الفروع",
-                salesAnalyticsTitle: "📊 ملخص مبيعات الفرع",
-                optMonth: "هذا الشهر",
-                optToday: "اليوم",
-                optYesterday: "أمس",
-                optWeek: "هذا الأسبوع",
-                optYear: "هذه السنة",
-                fromDate: "من:",
-                toDate: "إلى:",
-                applyFilter: "تطبيق",
-                totalSalesPeriod: "إجمالي المبيعات المكتملة للفترة",
-                completedInvoicesCount: "عدد الفواتير المكتملة",
-                salesmenRanking: "ترتيب رجال المبيعات",
-                salesPrompt: "اختر النطاق الزمني واضغط تطبيق الفلتر لعرض الترتيب.",
-                pendingTransfersTitle: "🔄 التحويلات المعلقة",
-                loadingTransfers: "جاري جلب أذون التحويل المعلقة...",
-                materialRequestsTitle: "📋 حالات طلبات المواد",
-                loadingRequests: "جاري تحميل طلبات المواد...",
-                authTitle: "مصادقة ERPNext",
-                authSubtitle: "أدخل معلومات حسابك للوصول لعمليات الفروع",
-                emailLabel: "البريد الإلكتروني:",
-                passwordLabel: "كلمة المرور:",
-                loginBtn: "تسجيل الدخول",
-                cancel: "إلغاء",
-                notLoggedIn: "غير مسجل الدخول",
-                branchNotAssigned: "الفرع: لم يتم تحديد الفرع",
-                availableBadge: "متاح"
-            }
+            en: { brandTitle: "ALMOOSA TRADING", quickServices: "Quick Services", selectSection: "Select the required section to proceed", stockCheck: "Stock Check", stockCheckDesc: "Stock Check & Barcode Search", accessCheck: "Open Check", requiresLogin: "Requires Login", branchOpsDesc: "Branch Operations & Analytics", viewOperations: "View Operations", logout: "Logout", pendingTransfers: "Pending Transfers", pendingTransfersDesc: "View transfers (In/Out)", materialRequests: "Material Requests", materialRequestsDesc: "Requests status", salesAnalytics: "Sales Analytics", salesAnalyticsDesc: "Performance & Summary", branchOperationsTitle: "Store Operations Menus & Reports", authTitle: "ERPNext Authentication", emailLabel: "ERPNext Email:", passwordLabel: "Password:", loginBtn: "Login", cancel: "Cancel" },
+            ar: { brandTitle: "شركة الموسى التجارية", quickServices: "الخدمات السريعة", selectSection: "اختر القسم المطلوب للمتابعة والعمليات", stockCheck: "فحص المخزون", stockCheckDesc: "فحص المخزون والبحث بالباركود", accessCheck: "الدخول للفحص", requiresLogin: "يتطلب دخول", branchOpsDesc: "التحليلات وعمليات الفروع", viewOperations: "عرض القوائم", logout: "خروج", pendingTransfers: "التحويلات المعلقة", pendingTransfersDesc: "عرض أذون التحويل (صادر/وارد)", materialRequests: "طلبات المواد", materialRequestsDesc: "حالة الطلبات للمستودعات", salesAnalytics: "تحليلات المبيعات", salesAnalyticsDesc: "ملخص الأداء والمبيعات", branchOperationsTitle: "قوائم وتقارير عمليات الفروع", authTitle: "مصادقة ERPNext", emailLabel: "البريد الإلكتروني:", passwordLabel: "كلمة المرور:", loginBtn: "تسجيل الدخول", cancel: "إلغاء" },
+            hi: { brandTitle: "अलमूसा ट्रेडिंग", quickServices: "त्वरित सेवाएं", selectSection: "आगे बढ़ने के लिए आवश्यक अनुभाग का चयन करें", stockCheck: "स्टॉक जांच", requiresLogin: "लॉगिन आवश्यक है", logout: "लॉग आउट", pendingTransfers: "लंबित स्थानांतरण", materialRequests: "सामग्री अनुरोध", salesAnalytics: "बिक्री विश्लेषण", authTitle: "ERPNext प्रमाणीकरण", emailLabel: "ईमेल:", passwordLabel: "पासवर्ड:", loginBtn: "लॉगin", cancel: "रद्द करें" },
+            ur: { brandTitle: "ال موسی ٹریڈنگ", quickServices: "فوری خدمات", selectSection: "آگے بڑھنے کے لیے مطلوبہ سیکشن منتخب کریں", stockCheck: "اسٹاک چیک", requiresLogin: "لاگ ان درکار ہے", logout: "لاگ آؤٹ", pendingTransfers: "زالت التوا منتقلی", materialRequests: "مٹیریل کی درخواستیں", salesAnalytics: "سیلز تجزیات", authTitle: "ERPNext توثیق", emailLabel: "ای میل:", passwordLabel: "पासवर्ड:", loginBtn: "لاگ ان", cancel: "منسوخ" }
         };
 
         let currentLang = localStorage.getItem('app_lang') || 'en';
+        let isAuthenticated = false;
 
-        function toggleLanguage() {
-            currentLang = currentLang === 'en' ? 'ar' : 'en';
+        function changeLanguage(langCode) {
+            currentLang = langCode;
             localStorage.setItem('app_lang', currentLang);
             applyLanguage();
-            
-            // إعادة رسم المبيعات أو القوائم الحالية لترجمة الجداول ديناميكياً
-            const salesView = document.getElementById('view-sales');
-            if (salesView && !salesView.classList.contains('hidden')) {
-                fetchSalesData();
-            }
         }
 
         function applyLanguage() {
             const htmlRoot = document.getElementById('html-root');
-            const langBtnText = document.getElementById('lang-btn-text');
-
-            if (currentLang === 'ar') {
-                htmlRoot.setAttribute('lang', 'ar');
-                htmlRoot.setAttribute('dir', 'rtl');
-                langBtnText.innerText = 'English';
-            } else {
-                htmlRoot.setAttribute('lang', 'en');
-                htmlRoot.setAttribute('dir', 'ltr');
-                langBtnText.innerText = 'العربية';
-            }
+            document.getElementById('lang-selector').value = currentLang;
+            htmlRoot.setAttribute('lang', currentLang);
+            htmlRoot.setAttribute('dir', (currentLang === 'ar' || currentLang === 'ur') ? 'rtl' : 'ltr');
 
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
-                if (translations[currentLang][key]) {
-                    el.innerText = translations[currentLang][key];
-                }
-            });
-
-            const stockInput = document.getElementById('stock-search-input');
-            if (stockInput) {
-                stockInput.placeholder = currentLang === 'ar' ? "أدخل كود المنتج، الباركود، أو رقم الـ UPC..." : "Enter item code, barcode or UPC...";
-            }
-            const loginEmailInput = document.getElementById('login-email');
-            if (loginEmailInput) {
-                loginEmailInput.placeholder = currentLang === 'ar' ? "مثال: 001a@almoosa.com.sa" : "e.g. 001a@almoosa.com.sa";
-            }
-        }
-
-        let currentAbortController = null;
-        let isAuthenticatedUser = false;
-        let html5QrCode = null;
-        let isScannerRunning = false;
-
-        function setSalesDateRange(rangeType) {
-            const now = new Date();
-            const year = now.getFullYear();
-            const month = String(now.getMonth() + 1).padStart(2, '0');
-            const day = String(now.getDate()).padStart(2, '0');
-            const todayStr = `${year}-${month}-${day}`;
-
-            let fromStr = todayStr;
-            let toStr = todayStr;
-
-            if (rangeType === 'today') {
-                fromStr = todayStr;
-                toStr = todayStr;
-            } else if (rangeType === 'yesterday') {
-                const prev = new Date(now);
-                prev.setDate(now.getDate() - 1);
-                const pY = prev.getFullYear();
-                const pM = String(prev.getMonth() + 1).padStart(2, '0');
-                const pD = String(prev.getDate()).padStart(2, '0');
-                fromStr = `${pY}-${pM}-${pD}`;
-                toStr = fromStr;
-            } else if (rangeType === 'week') {
-                const dayOfWeek = now.getDay();
-                const firstDay = new Date(now);
-                firstDay.setDate(now.getDate() - dayOfWeek);
-                const fY = firstDay.getFullYear();
-                const fM = String(firstDay.getMonth() + 1).padStart(2, '0');
-                const fD = String(firstDay.getDate()).padStart(2, '0');
-                fromStr = `${fY}-${fM}-${fD}`;
-                toStr = todayStr;
-            } else if (rangeType === 'month') {
-                fromStr = `${year}-${month}-01`;
-                toStr = todayStr;
-            } else if (rangeType === 'year') {
-                fromStr = `${year}-01-01`;
-                toStr = todayStr;
-            }
-
-            document.getElementById('sales-from-date').value = fromStr;
-            document.getElementById('sales-to-date').value = toStr;
-
-            fetchSalesData();
-        }
-
-        function handleImageError(imgElement, cleanModel, pureColor) {
-            const currentSrc = imgElement.src;
-            const colorPart = pureColor ? `-${pureColor}` : '';
-            
-            if (currentSrc.includes('.jpg')) {
-                const nextUrl = `http://almoosa3537115.drayddns.com:6035/${cleanModel}${colorPart}.png`;
-                imgElement.src = `https://images.weserv.nl/?url=${encodeURIComponent(nextUrl.replace('http://', ''))}&w=400&h=400&fit=cover&q=85`;
-            } else if (currentSrc.includes('.png')) {
-                const nextUrl = `http://almoosa3537115.drayddns.com:6035/${cleanModel}${colorPart}.webp`;
-                imgElement.src = `https://images.weserv.nl/?url=${encodeURIComponent(nextUrl.replace('http://', ''))}&w=400&h=400&fit=cover&q=85`;
-            } else {
-                imgElement.onerror = null;
-                imgElement.src = 'https://via.placeholder.com/150?text=No+Image';
-            }
-        }
-
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js')
-                    .then(reg => console.log('Service Worker Registered Successfully', reg))
-                    .catch(err => console.error('Service Worker Registration Failed:', err));
+                if (translations[currentLang]?.[key]) el.innerText = translations[currentLang][key];
             });
         }
 
         window.addEventListener('DOMContentLoaded', () => {
             applyLanguage();
-            setSalesDateRange('month');
             checkSavedSession();
         });
 
-        function playSuccessBeep() {
-            try {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (!AudioContext) return;
-                const ctx = new AudioContext();
-                if (ctx.state === 'suspended') ctx.resume();
-
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(950, ctx.currentTime);
-                gain.gain.setValueAtTime(0.2, ctx.currentTime);
-
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-
-                osc.start();
-                osc.stop(ctx.currentTime + 0.2);
-            } catch (e) {
-                console.log("Audio play error:", e);
-            }
-        }
-
-        function toggleScanner() {
-            const box = document.getElementById('scanner-container-box');
-            
-            if (isScannerRunning) {
-                if (html5QrCode) {
-                    html5QrCode.stop().then(() => {
-                        isScannerRunning = false;
-                        box.classList.add('hidden');
-                    }).catch(err => console.error("Failed to stop scanner", err));
-                } else {
-                    isScannerRunning = false;
-                    box.classList.add('hidden');
-                }
-            } else {
-                box.classList.remove('hidden');
-                if (!html5QrCode) {
-                    html5QrCode = new Html5Qrcode("reader");
-                }
-                
-                const config = {
-                    fps: 20,
-                    qrbox: { width: 280, height: 160 },
-                    formatsToSupport: [
-                        Html5QrcodeSupportedFormats.EAN_13,
-                        Html5QrcodeSupportedFormats.EAN_8,
-                        Html5QrcodeSupportedFormats.UPC_A,
-                        Html5QrcodeSupportedFormats.UPC_E,
-                        Html5QrcodeSupportedFormats.CODE_128,
-                        Html5QrcodeSupportedFormats.CODE_39,
-                        Html5QrcodeSupportedFormats.QR_CODE
-                    ]
-                };
-                
-                html5QrCode.start(
-                    { facingMode: "environment" },
-                    config,
-                    (decodedText) => {
-                        document.getElementById('stock-search-input').value = decodedText;
-                        toggleScanner();
-                        playSuccessBeep();
-                        fetchStockData();
-                    },
-                    (errorMessage) => {}
-                ).then(() => {
-                    isScannerRunning = true;
-                }).catch(err => {
-                    alert(currentLang === 'ar' ? "تعذر تشغيل الكاميرا، يرجى التأكد من منح الإذن للمتصفح." : "Failed to start camera. Please ensure permissions are granted.");
-                    box.classList.add('hidden');
-                    isScannerRunning = false;
-                });
-            }
-        }
-
         function checkSavedSession() {
             const savedEmail = localStorage.getItem('erp_user_email');
+            const savedFullName = localStorage.getItem('erp_user_fullname');
             const savedBranch = localStorage.getItem('erp_user_branch');
-
             if (savedEmail) {
-                isAuthenticatedUser = true;
-                updateHeaderUI(savedEmail, savedBranch);
-            } else {
-                updateHeaderUI(null, null);
+                isAuthenticated = true;
+                updateCardAndUI(savedFullName || savedEmail, savedBranch);
+                document.getElementById('store-ops-dropdown-container').classList.remove('hidden');
             }
-        }
-
-        function getBranchCodeFromEmail(email) {
-            if (!email) return "";
-            const clean = email.trim().toLowerCase();
-            for (const code in BRANCH_MAP) {
-                if (clean.startsWith(code)) {
-                    return code;
-                }
-            }
-            return "";
         }
 
         function getBranchInfo(email) {
-            const code = getBranchCodeFromEmail(email);
-            if (code && BRANCH_MAP[code]) {
-                return BRANCH_MAP[code];
+            if (!email) return "N/A";
+            const clean = email.trim().toLowerCase();
+            for (const code in BRANCH_MAP) {
+                if (clean.startsWith(code)) return BRANCH_MAP[code];
             }
-            return { code: "", name: email, warehouse: "" };
+            return email;
         }
 
-        function updateHeaderUI(email, branchName) {
-            const nameEl = document.getElementById('user-display-name');
-            const branchTagEl = document.getElementById('header-branch-tag');
-            const lockBadgeEl = document.getElementById('lock-badge');
-            const logoutBtn = document.getElementById('logout-btn');
+        function updateCardAndUI(fullName, branchName) {
+            const badge = document.getElementById('lock-badge');
+            const logout = document.getElementById('logout-btn');
+            const cardInfoBox = document.getElementById('card-user-branch-info');
+            const mainTitle = document.getElementById('card-main-title');
 
-            if (email && isAuthenticatedUser) {
-                const info = getBranchInfo(email);
-                const displayTitle = branchName || info.name;
-
-                nameEl.innerText = displayTitle;
-                branchTagEl.innerText = `Branch: ${displayTitle}`;
-                branchTagEl.classList.remove('bg-slate-800', 'text-slate-300');
-                branchTagEl.classList.add('bg-indigo-900', 'text-indigo-200', 'border-indigo-600');
+            if (isAuthenticated) {
+                const name = branchName || "Branch: N/A";
                 
-                if (lockBadgeEl) {
-                    lockBadgeEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> ${translations[currentLang].availableBadge}`;
-                    lockBadgeEl.className = 'text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md font-bold';
-                }
-                logoutBtn.classList.remove('hidden');
-            } else {
-                nameEl.innerText = translations[currentLang].notLoggedIn;
-                branchTagEl.innerText = translations[currentLang].branchNotAssigned;
-                branchTagEl.classList.remove('bg-indigo-900', 'text-indigo-200', 'border-indigo-600');
-                branchTagEl.classList.add('bg-slate-800', 'text-slate-300');
+                mainTitle.innerText = fullName;
+                cardInfoBox.innerHTML = `
+                    <div class="text-xs font-bold text-indigo-600 mt-0.5 flex items-center gap-1.5">
+                        <i class="fa-solid fa-location-dot text-indigo-500"></i> <span>${name}</span>
+                    </div>
+                `;
 
-                if (lockBadgeEl) {
-                    lockBadgeEl.innerHTML = `<i class="fa-solid fa-shield-halved"></i> ${translations[currentLang].requiresLogin}`;
-                    lockBadgeEl.className = 'text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md font-bold';
-                }
-                logoutBtn.classList.add('hidden');
+                // تحويل المربع إلى علامة صح كبيرة وواضحة (بدون كلمة Available)
+                badge.innerHTML = `<i class="fa-solid fa-check text-emerald-700 text-sm font-black"></i>`;
+                badge.className = 'w-7 h-7 flex items-center justify-center bg-emerald-100 rounded-lg shadow-inner';
+                logout.classList.remove('hidden');
+            } else {
+                mainTitle.innerText = "Store Operations";
+                cardInfoBox.innerHTML = `
+                    <p class="text-xs text-slate-500">Branch Operations & Analytics</p>
+                    <span class="inline-flex items-center text-xs font-bold text-indigo-600 mt-1"><span>View Operations</span> <i class="fa-solid fa-chevron-down text-[10px] mx-1"></i></span>
+                `;
+
+                badge.innerHTML = `<i class="fa-solid fa-shield-halved text-xs"></i>`;
+                badge.className = 'w-7 h-7 flex items-center justify-center bg-amber-100 text-amber-800 rounded-lg font-bold';
+                logout.classList.add('hidden');
             }
         }
 
-        function navigateTo(viewName) {
-            if (isScannerRunning && viewName !== 'stock') {
-                toggleScanner();
-            }
-
-            const views = ['dashboard', 'branch-ops', 'stock', 'sales', 'transfers', 'requests'];
-            views.forEach(v => {
-                const el = document.getElementById(`view-${v}`);
-                if (el) el.classList.add('hidden');
-            });
-
-            const targetView = document.getElementById(`view-${viewName}`);
-            if (targetView) targetView.classList.remove('hidden');
-
-            if (viewName === 'sales') fetchSalesData();
-            if (viewName === 'transfers') fetchTransfersData();
-            if (viewName === 'requests') fetchRequestsData();
-        }
-
-        function openAuthModal() {
-            if (isAuthenticatedUser) {
-                navigateTo('branch-ops');
+        function handleStoreOpsClick() {
+            if (isAuthenticated) {
+                document.getElementById('store-ops-dropdown-container').classList.toggle('hidden');
             } else {
-                document.getElementById('auth-error-msg').classList.add('hidden');
                 document.getElementById('auth-modal').classList.remove('hidden');
             }
         }
 
-        function closeAuthModal() {
-            document.getElementById('auth-modal').classList.add('hidden');
-        }
-
-        function handleLogout() {
-            localStorage.removeItem('erp_user_email');
-            localStorage.removeItem('erp_user_branch');
-            isAuthenticatedUser = false;
-            updateHeaderUI(null, null);
-            navigateTo('dashboard');
-        }
+        function closeAuthModal() { document.getElementById('auth-modal').classList.add('hidden'); }
 
         async function handleERPNextLogin(e) {
             e.preventDefault();
             const email = document.getElementById('login-email').value.trim();
             const password = document.getElementById('login-password').value;
-            const errorMsg = document.getElementById('auth-error-msg');
-            const loginBtn = document.getElementById('login-btn');
+            const btn = document.getElementById('login-btn');
+            const err = document.getElementById('auth-error-msg');
 
-            errorMsg.classList.add('hidden');
-            loginBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying...';
-            loginBtn.disabled = true;
+            err.classList.add('hidden');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying...';
 
             try {
-                const response = await fetch(`${SERVER_URL}/api/method/login`, {
+                const res = await fetch(`${SERVER_URL}/api/method/login`, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        usr: email,
-                        pwd: password
-                    })
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ usr: email, pwd: password })
                 });
 
-                if (response.ok) {
-                    isAuthenticatedUser = true;
-                    const info = getBranchInfo(email);
-
-                    localStorage.setItem('erp_user_email', email);
-                    localStorage.setItem('erp_user_branch', info.name);
-
-                    updateHeaderUI(email, info.name);
-                    closeAuthModal();
-                    navigateTo('branch-ops');
-                } else {
-                    errorMsg.innerText = currentLang === 'ar' ? "البريد الإلكتروني أو كلمة المرور غير صحيحة على ERPNext." : "Invalid email or password on ERPNext.";
-                    errorMsg.classList.remove('hidden');
-                }
-            } catch (err) {
-                console.error("Login Error:", err);
-                errorMsg.innerText = currentLang === 'ar' ? "تعذر الاتصال بسيرفر ERPNext." : "Could not connect to ERPNext server.";
-                errorMsg.classList.remove('hidden');
-            } finally {
-                loginBtn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i> ${translations[currentLang].loginBtn}`;
-                loginBtn.disabled = false;
-            }
-        }
-
-        function updateSearchPlaceholder() {
-            const searchType = document.querySelector('input[name="search_type"]:checked').value;
-            const input = document.getElementById('stock-search-input');
-            if (searchType === 'item') {
-                input.placeholder = currentLang === 'ar' ? "أدخل كود المنتج، الباركود، أو رقم الـ UPC..." : "Enter item code, barcode or UPC...";
-            } else {
-                input.placeholder = currentLang === 'ar' ? "أدخل اسم الموديل Model..." : "Enter Model name (e.g. 1065219)...";
-            }
-        }
-
-        function handleKeyPress(e) {
-            if (e.key === 'Enter') {
-                fetchStockData();
-            }
-        }
-
-        async function fetchWithAuth(url, options = {}) {
-            if (currentAbortController) {
-                currentAbortController.abort();
-            }
-            currentAbortController = new AbortController();
-            
-            return fetch(url, {
-                ...options,
-                headers: { ...authHeaders, ...options.headers },
-                signal: currentAbortController.signal
-            });
-        }
-
-        function cleanColorName(colorStr) {
-            if (!colorStr || colorStr === '-') return '';
-            let cleaned = colorStr.replace(/[^a-zA-Z\s]/g, '').trim();
-            let parts = cleaned.split(/\s+/).filter(p => p.length > 0);
-            return parts.length > 0 ? parts[parts.length - 1].toLowerCase() : '';
-        }
-
-        async function fetchStockData() {
-            const searchValue = document.getElementById('stock-search-input').value.trim();
-            const searchType = document.querySelector('input[name="search_type"]:checked').value;
-            const container = document.getElementById('stock-results');
-            const detailsBox = document.getElementById('stock-details');
-            const infoGrid = document.getElementById('item-info-grid');
-            const itemCodeBadge = document.getElementById('item-code-badge');
-            const detailsTitle = document.getElementById('details-title');
-            const variantsContainer = document.getElementById('item-variants-container');
-            const variantsList = document.getElementById('item-variants-list');
-
-            if (!searchValue) return alert(currentLang === 'ar' ? 'برجاء إدخال قيمة البحث' : 'Please enter a search value');
-
-            container.innerHTML = `<p class="text-indigo-600 text-xs sm:text-sm animate-pulse"><i class="fa-solid fa-spinner fa-spin ml-2"></i>${currentLang === 'ar' ? 'جاري البحث...' : 'Searching item or UPC...'}</p>`;
-            detailsBox.classList.add('hidden');
-            infoGrid.innerHTML = '';
-            variantsContainer.classList.add('hidden');
-            variantsList.innerHTML = '';
-
-            try {
-                if (searchType === 'item') {
-                    let item = null;
-                    let realItemCode = searchValue;
-
-                    const apiRes = await fetch(`${SERVER_URL}/api/method/search_item_by_barcode?barcode=${encodeURIComponent(searchValue)}`, {
-                        method: "GET",
-                        headers: {
-                            "Authorization": authHeaders["Authorization"],
-                            "Accept": "application/json"
-                        }
-                    });
-
-                    if (apiRes.ok) {
-                        const json = await apiRes.json();
-                        if (json.message) {
-                            item = json.message;
-                            realItemCode = item.name;
-                        }
-                    }
-
-                    if (!item) {
-                        const searchRes = await fetchWithAuth(`${SERVER_URL}/api/resource/Item?filters=${encodeURIComponent(JSON.stringify([["item_code", "=", searchValue]]))}`);
-                        if (searchRes.ok) {
-                            const searchJson = await searchRes.json();
-                            if (searchJson.data && searchJson.data.length > 0) {
-                                item = searchJson.data[0];
-                                realItemCode = item.name;
-                            }
-                        }
-                    }
-
-                    if (!item) {
-                        container.innerHTML = `<p class="text-amber-600 text-xs sm:text-sm font-semibold bg-amber-50 p-3 rounded-xl border border-amber-200">${currentLang === 'ar' ? 'لم يتم العثور على الصنف المطلوب.' : 'Item not found using entered code or UPC.'}</p>`;
-                        return;
-                    }
-
-                    const variantOfVal = item.variant_of || '-';
-                    let colorVal = item.color || '-';
-                    let sizeVal = item.size || '-';
-                    let rawGroup = item.item_group || '';
-
-                    if (variantOfVal && variantOfVal !== '-') {
-                        const scriptUrl = `${SERVER_URL}/api/method/get_item_variants?search_value=${encodeURIComponent(variantOfVal)}`;
-                        const scriptRes = await fetchWithAuth(scriptUrl).catch(() => null);
-                        if (scriptRes && scriptRes.ok) {
-                            const scriptJson = await scriptRes.json();
-                            const variants = scriptJson.message || [];
-                            const matchedVar = variants.find(v => (v.item_code === realItemCode || v.name === realItemCode));
-                            if (matchedVar) {
-                                colorVal = matchedVar.color || colorVal;
-                                sizeVal = matchedVar.size || sizeVal;
-                                if (matchedVar.item_group) rawGroup = matchedVar.item_group;
-                            }
-                        }
-                    }
-
-                    let genderVal = '-';
-                    let categoryVal = '-';
-                    let groupVal = '-';
-                    let subGroupVal = '-';
-
-                    if (rawGroup) {
-                        const parts = rawGroup.split('.').map(p => p.trim()).filter(p => p.toUpperCase() !== 'SALEABLE');
-                        if (parts.length >= 1) genderVal = parts[0];
-                        if (parts.length >= 2) categoryVal = parts[1];
-                        if (parts.length >= 3) groupVal = parts[2];
-                        if (parts.length >= 4) subGroupVal = parts[3];
-                    }
-
-                    detailsTitle.innerHTML = `<i class="fa-solid fa-box-open text-blue-400"></i> ${currentLang === 'ar' ? 'تفاصيل المنتج الأساسية' : 'Product Basic Details'}`;
-                    itemCodeBadge.innerText = realItemCode;
-
-                    const brandVal = item.brand || "COLIN'S";
-
-                    const cleanModel = (variantOfVal !== '-' ? variantOfVal : searchValue).trim();
-                    const pureColor = cleanColorName(colorVal);
+                if (res.ok) {
+                    isAuthenticated = true;
                     
-                    let baseImageName = cleanModel;
-                    if (pureColor) {
-                        baseImageName += `-${pureColor}`;
-                    }
+                    let fullName = email;
+                    try {
+                        const userRes = await fetch(`${SERVER_URL}/api/resource/User/${email}`, { method: "GET", headers: authHeaders });
+                        if (userRes.ok) {
+                            const userData = await userRes.json();
+                            if (userData.data && userData.data.full_name) {
+                                fullName = userData.data.full_name;
+                            }
+                        }
+                    } catch(err) {}
 
-                    const originalUrl = `http://almoosa3537115.drayddns.com:6035/${baseImageName}.jpg`;
-                    const proxyImageUrl = `https://images.weserv.nl/?url=${encodeURIComponent(originalUrl.replace('http://', ''))}&w=400&h=400&fit=cover&q=85`;
+                    const branchName = getBranchInfo(email);
+                    localStorage.setItem('erp_user_email', email);
+                    localStorage.setItem('erp_user_fullname', fullName);
+                    localStorage.setItem('erp_user_branch', branchName);
 
-                    infoGrid.innerHTML = `
-                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner col-span-2 flex flex-col items-center justify-center space-y-2">
-                            <span class="text-blue-300 block text-[11px] font-semibold">
-                                <i class="fa-solid fa-image text-cyan-400"></i> ${currentLang === 'ar' ? 'صورة المنتج (انقر للفتح/التحميل)' : 'Product Image (Click to open/download)'}
-                            </span>
-                            <a href="${originalUrl}" target="_blank" download="${baseImageName}.jpg" class="w-32 h-32 sm:w-40 sm:h-40 bg-slate-900 rounded-lg overflow-hidden border border-blue-600 hover:border-cyan-400 transition flex items-center justify-center p-0.5 group relative">
-                                <img src="${proxyImageUrl}" alt="Product Image" class="w-full h-full object-cover rounded group-hover:scale-105 transition duration-200" onerror="handleImageError(this, '${cleanModel}', '${pureColor}')">
-                                <div class="absolute inset-0 bg-blue-900/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-bold gap-1">
-                                    <i class="fa-solid fa-download"></i> ${currentLang === 'ar' ? 'تحميل' : 'Download'}
-                                </div>
-                            </a>
-                        </div>
+                    updateCardAndUI(fullName, branchName);
+                    closeAuthModal();
 
-                        <div onclick="searchByModel('${variantOfVal}')" class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner col-span-2 sm:col-span-1 cursor-pointer hover:border-cyan-400 hover:bg-blue-900 transition">
-                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold flex items-center justify-between">
-                                <span><i class="fa-solid fa-diagram-project text-amber-400"></i> Model / Variant Of</span>
-                                <i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-cyan-300"></i>
-                            </span>
-                            <span class="font-extrabold text-amber-300 text-xs sm:text-sm font-mono break-all underline decoration-dotted">${variantOfVal}</span>
-                        </div>
-                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner">
-                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-venus-mars text-blue-400"></i> Gender</span>
-                            <span class="font-bold text-white text-xs break-all">${genderVal}</span>
-                        </div>
-                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner">
-                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-layer-group text-blue-400"></i> Category</span>
-                            <span class="font-bold text-white text-xs break-all">${categoryVal}</span>
-                        </div>
-                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner">
-                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-folder text-blue-400"></i> Group</span>
-                            <span class="font-bold text-white text-xs break-all">${groupVal}</span>
-                        </div>
-                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner">
-                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-list-check text-blue-400"></i> Sub Group</span>
-                            <span class="font-bold text-white text-xs break-all">${subGroupVal}</span>
-                        </div>
-                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner">
-                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-palette text-blue-400"></i> Color</span>
-                            <span class="font-extrabold text-cyan-300 text-xs break-all">${colorVal}</span>
-                        </div>
-                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner">
-                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-ruler-combined text-blue-400"></i> Size</span>
-                            <span class="font-extrabold text-cyan-300 text-xs break-all">${sizeVal}</span>
-                        </div>
-                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner">
-                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-copyright text-blue-400"></i> Brand</span>
-                            <span class="font-bold text-white text-xs break-all">${brandVal}</span>
-                        </div>
-                    `;
-                    detailsBox.classList.remove('hidden');
-
-                    const binFilters = JSON.stringify([["item_code", "=", realItemCode], ["actual_qty", ">", 0]]);
-                    const binUrl = `${SERVER_URL}/api/resource/Bin?filters=${encodeURIComponent(binFilters)}&fields=${encodeURIComponent(JSON.stringify(["warehouse", "actual_qty"]))}`;
-                    const binRes = await fetchWithAuth(binUrl);
-                    const binJson = await binRes.json();
-
-                    if (binJson.data && binJson.data.length > 0) {
-                        let html = `
-                        <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
-                            <table class="w-full text-xs text-right bg-white">
-                                <thead class="bg-slate-800 text-white whitespace-nowrap">
-                                    <tr><th class="p-2.5">${currentLang === 'ar' ? 'المستودع / الفرع' : 'Warehouse / Branch'}</th><th class="p-2.5">${currentLang === 'ar' ? 'الرصيد المتاح' : 'Available Qty'}</th></tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-100">`;
-                        binJson.data.forEach(row => {
-                            html += `<tr class="hover:bg-slate-50"><td class="p-2.5 font-semibold text-slate-800 whitespace-nowrap">${row.warehouse}</td><td class="p-2.5 text-indigo-600 font-bold text-sm whitespace-nowrap">${row.actual_qty}</td></tr>`;
-                        });
-                        container.innerHTML = html + `</tbody></table></div>`;
-                    } else {
-                        container.innerHTML = `<p class="text-amber-600 text-xs sm:text-sm font-semibold bg-amber-50 p-3 rounded-xl border border-amber-200">${currentLang === 'ar' ? 'لا توجد أرصدة متاحة في أي فرع.' : 'No available stock in any branch.'}</p>`;
-                    }
-
-                    playSuccessBeep();
-
+                    document.getElementById('store-ops-dropdown-container').classList.remove('hidden');
                 } else {
-                    detailsTitle.innerHTML = `<i class="fa-solid fa-layer-group text-blue-400"></i> ${currentLang === 'ar' ? 'تفاصيل الموديل الرئيسي' : 'Main Model Details'}`;
-                    itemCodeBadge.innerText = `Model: ${searchValue}`;
-
-                    infoGrid.innerHTML = `
-                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner col-span-2">
-                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-diagram-project text-blue-400"></i> Variant Of</span>
-                            <span class="font-extrabold text-amber-300 text-xs sm:text-sm font-mono">${searchValue}</span>
-                        </div>
-                    `;
-                    detailsBox.classList.remove('hidden');
-
-                    let variantData = [];
-                    const scriptUrl = `${SERVER_URL}/api/method/get_item_variants?search_value=${encodeURIComponent(searchValue)}`;
-                    const scriptRes = await fetchWithAuth(scriptUrl).catch(() => null);
-
-                    if (scriptRes && scriptRes.ok) {
-                        const scriptJson = await scriptRes.json();
-                        variantData = scriptJson.message || [];
-                    }
-
-                    if (variantData.length > 0) {
-                        let html = `<div class="mb-2.5 flex justify-between items-center"><h4 class="font-bold text-slate-700 text-xs sm:text-sm">${currentLang === 'ar' ? 'الأصناف التابعة للموديل' : 'Variants of Model'} (${variantData.length}):</h4></div>`;
-                        html += `
-                        <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
-                            <table class="w-full text-xs text-right bg-white">
-                                <thead class="bg-slate-800 text-white whitespace-nowrap">
-                                    <tr><th class="p-2.5">${currentLang === 'ar' ? 'كود المنتج' : 'Item Code'}</th><th class="p-2.5">${currentLang === 'ar' ? 'اللون' : 'Color'}</th><th class="p-2.5">${currentLang === 'ar' ? 'المقاس' : 'Size'}</th><th class="p-2.5 text-center">${currentLang === 'ar' ? 'الإجراء' : 'Action'}</th></tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-100">`;
-                        
-                        variantData.forEach(row => {
-                            const itemCode = row.item_code || row.name;
-                            html += `<tr class="hover:bg-indigo-50 transition"><td class="p-2.5 font-bold text-indigo-600 font-mono whitespace-nowrap">${itemCode}</td><td class="p-2.5 font-semibold text-slate-700 whitespace-nowrap">${row.color || '-'}</td><td class="p-2.5 font-semibold text-slate-700 whitespace-nowrap">${row.size || '-'}</td><td class="p-2.5 text-center whitespace-nowrap"><button onclick="selectItemDirectly('${itemCode}')" class="bg-indigo-100 hover:bg-indigo-600 hover:text-white text-indigo-700 px-2.5 py-1 rounded-lg text-[11px] font-bold transition">${currentLang === 'ar' ? 'عرض المخزون' : 'Check Stock'} <i class="fa-solid fa-arrow-left mx-1"></i></button></td></tr>`;
-                        });
-                        container.innerHTML = html + `</tbody></table></div>`;
-                    } else {
-                        container.innerHTML = `<p class="text-amber-600 text-xs sm:text-sm font-semibold bg-amber-50 p-3 rounded-xl border border-amber-200">${currentLang === 'ar' ? 'لم يتم العثور على أي أصناف تابعة لهذا الموديل.' : 'No variants found for this model.'}</p>`;
-                    }
-
-                    playSuccessBeep();
+                    err.innerText = "Invalid credentials";
+                    err.classList.remove('hidden');
                 }
-            } catch (err) {
-                if (err.name === 'AbortError') return;
-                console.error("Stock Error:", err);
-                container.innerHTML = `<div class="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl"><b>Error:</b> ${err.message}.</div>`;
+            } catch (e) {
+                err.innerText = "Connection Error";
+                err.classList.remove('hidden');
+            } finally {
+                btn.innerHTML = translations[currentLang].loginBtn;
             }
         }
 
-        function searchByModel(modelCode) {
-            if (!modelCode || modelCode === '-' || modelCode === 'undefined') return;
-            
-            const cleanModel = modelCode.trim();
-            document.getElementById('stock-results').innerHTML = '';
-            
-            const radioButtons = document.querySelectorAll('input[name="search_type"]');
-            if (radioButtons.length > 1) {
-                radioButtons[1].checked = true;
-                updateSearchPlaceholder();
-            }
-
-            document.getElementById('stock-search-input').value = cleanModel;
-            fetchStockData();
-        }
-
-        function selectItemDirectly(itemCode) {
-            document.querySelectorAll('input[name="search_type"]')[0].checked = true;
-            document.getElementById('stock-search-input').value = itemCode;
-            fetchStockData();
-        }
-
-        // 2. شاشة المبيعات التفاعلية
-        async function fetchSalesData() {
-            const totalContainer = document.getElementById('sales-total-val');
-            const countContainer = document.getElementById('sales-count-val');
-            const salesmenContainer = document.getElementById('salesmen-results');
-            const branchSubtitle = document.getElementById('sales-branch-name-subtitle');
-
-            const savedEmail = localStorage.getItem('erp_user_email') || "";
-            const branchInfo = getBranchInfo(savedEmail);
-            const branchCode = branchInfo.code;
-
-            branchSubtitle.innerText = `Assigned Branch: ${branchInfo.name} (Code: ${branchCode || 'N/A'})`;
-
-            const fromDate = document.getElementById('sales-from-date').value || new Date().toISOString().split('T')[0];
-            const toDate = document.getElementById('sales-to-date').value || new Date().toISOString().split('T')[0];
-
-            totalContainer.innerText = currentLang === 'ar' ? "جاري الحساب..." : "Calculating...";
-            countContainer.innerText = "...";
-            salesmenContainer.innerHTML = `<p class="text-indigo-600 text-xs sm:text-sm animate-pulse"><i class="fa-solid fa-spinner fa-spin ml-2"></i>${currentLang === 'ar' ? 'جاري جلب الفواتير...' : 'Fetching branch invoices...'}</p>`;
-
-            try {
-                const response = await fetch(`${SERVER_URL}/api/method/get_branch_sales_summary`, {
-                    method: "POST",
-                    headers: authHeaders,
-                    body: JSON.stringify({
-                        from_date: fromDate,
-                        to_date: toDate,
-                        branch_code: branchCode
-                    })
-                });
-
-                if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
-
-                const resData = await response.json();
-                const resultMessage = resData.message || { pos: [], sales: [] };
-
-                let branchInvoices = [...(resultMessage.pos || []), ...(resultMessage.sales || [])];
-
-                const salesmenMap = {};
-                let validTotalSales = 0;
-                let validInvoicesCount = 0;
-
-                const EXCLUDED_SALESMEN = ['administrator', 'guest', 'apiuser@almousatrading.com', 'none', 'غير محدد'];
-
-                branchInvoices.forEach(inv => {
-                    let seller = inv.custom_sales_person || inv.sales_partner || inv.owner;
-
-                    if (!seller || seller.trim() === "" || seller === "-") {
-                        seller = "N/A";
-                    }
-
-                    const cleanSellerLower = seller.trim().toLowerCase();
-
-                    if (EXCLUDED_SALESMEN.includes(cleanSellerLower)) {
-                        return;
-                    }
-
-                    validTotalSales += (inv.grand_total || 0);
-                    validInvoicesCount += 1;
-
-                    if (!salesmenMap[seller]) {
-                        salesmenMap[seller] = { count: 0, total: 0, qty: 0 };
-                    }
-                    salesmenMap[seller].count += 1;
-                    salesmenMap[seller].total += (inv.grand_total || 0);
-                    salesmenMap[seller].qty += (inv.total_qty || 0);
-                });
-
-                totalContainer.innerText = `${validTotalSales.toLocaleString('en-US', { minimumFractionDigits: 2 })} SAR`;
-                countContainer.innerText = validInvoicesCount;
-
-                const sortedSalesmen = Object.keys(salesmenMap).map(key => ({
-                    name: key,
-                    count: salesmenMap[key].count,
-                    total: salesmenMap[key].total,
-                    qty: salesmenMap[key].qty
-                })).sort((a, b) => b.total - a.total);
-
-                if (sortedSalesmen.length > 0) {
-                    let html = `
-                        <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
-                        <table class="w-full text-xs sm:text-sm text-right bg-white">
-                            <thead class="bg-slate-800 text-white whitespace-nowrap">
-                                <tr>
-                                    <th class="p-2.5 text-center w-12">${currentLang === 'ar' ? 'الترتيب' : 'Rank'}</th>
-                                    <th class="p-2.5">${currentLang === 'ar' ? 'اسم الموظف' : 'Salesman Name'}</th>
-                                    <th class="p-2.5 text-center">${currentLang === 'ar' ? 'عدد الفواتير' : 'Invoices Count'}</th>
-                                    <th class="p-2.5 text-center">${currentLang === 'ar' ? 'الكميات المباعة' : 'Sold Qty'}</th>
-                                    <th class="p-2.5">${currentLang === 'ar' ? 'إجمالي المبيعات' : 'Total Sales'}</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100">
-                    `;
-
-                    sortedSalesmen.forEach((sm, idx) => {
-                        let badgeColor = "bg-slate-100 text-slate-700";
-                        let icon = `#${idx + 1}`;
-                        if (idx === 0) { badgeColor = "bg-amber-100 text-amber-800 border border-amber-300"; icon = "🥇 1"; }
-                        else if (idx === 1) { badgeColor = "bg-slate-200 text-slate-800"; icon = "🥈 2"; }
-                        else if (idx === 2) { badgeColor = "bg-amber-50 text-amber-900"; icon = "🥉 3"; }
-
-                        html += `
-                            <tr class="hover:bg-slate-50 transition">
-                                <td class="p-2.5 text-center font-bold whitespace-nowrap">
-                                    <span class="px-2 py-0.5 rounded-lg text-[11px] font-black ${badgeColor}">${icon}</span>
-                                </td>
-                                <td class="p-2.5 font-bold text-slate-800 whitespace-nowrap">
-                                    <i class="fa-solid fa-user-tie text-indigo-500 mx-1"></i> ${sm.name}
-                                </td>
-                                <td class="p-2.5 text-center font-semibold text-slate-600 whitespace-nowrap">${sm.count}</td>
-                                <td class="p-2.5 text-center font-bold text-blue-600 whitespace-nowrap">${sm.qty} ${currentLang === 'ar' ? 'قطع' : 'pcs'}</td>
-                                <td class="p-2.5 font-extrabold text-emerald-600 whitespace-nowrap">${sm.total.toLocaleString('en-US', { minimumFractionDigits: 2 })} SAR</td>
-                            </tr>
-                        `;
-                    });
-
-                    salesmenContainer.innerHTML = html + `</tbody></table></div>`;
-                } else {
-                    salesmenContainer.innerHTML = `<p class="text-amber-600 text-xs sm:text-sm font-semibold bg-amber-50 p-3 rounded-xl border border-amber-200">${currentLang === 'ar' ? 'لا توجد مبيعات مسجلة في هذه الفترة.' : 'No sales registered for this period.'}</p>`;
-                }
-
-            } catch (err) {
-                if (err.name === 'AbortError') return;
-                console.error("Sales Error:", err);
-                totalContainer.innerText = "Connection Error";
-                salesmenContainer.innerHTML = `<div class="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl"><b>Error:</b> ${err.message}</div>`;
-            }
-        }
-
-        async function fetchTransfersData() {
-            const container = document.getElementById('transfers-results');
-            container.innerHTML = `<p class="text-indigo-600 text-xs sm:text-sm animate-pulse"><i class="fa-solid fa-spinner fa-spin ml-2"></i>${currentLang === 'ar' ? 'جاري تحميل البيانات...' : 'Loading transfers...'}</p>`;
-
-            try {
-                const response = await fetch(`${SERVER_URL}/api/method/frappe.client.get_list`, {
-                    method: "POST",
-                    headers: authHeaders,
-                    body: JSON.stringify({
-                        doctype: "Stock Entry",
-                        fields: ["name", "from_warehouse", "to_warehouse"],
-                        filters: [
-                            ["docstatus", "=", 0],
-                            ["purpose", "=", "Material Transfer"]
-                        ],
-                        limit_page_length: 50
-                    })
-                });
-
-                if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
-
-                const data = await response.json();
-                let entries = data.message || [];
-
-                if (entries.length > 0) {
-                    let html = `
-                    <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
-                        <table class="w-full text-xs text-right bg-white">
-                            <thead class="bg-slate-800 text-white whitespace-nowrap">
-                                <tr>
-                                    <th class="p-2.5 text-right">Voucher No</th>
-                                    <th class="p-2.5 text-right">From Warehouse</th>
-                                    <th class="p-2.5 text-right">To Warehouse</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100">`;
-                    entries.forEach(row => {
-                        html += `
-                            <tr class="hover:bg-slate-50 transition">
-                                <td class="p-2.5 font-bold font-mono text-indigo-600 whitespace-nowrap">${row.name}</td>
-                                <td class="p-2.5 text-slate-700 whitespace-nowrap">${row.from_warehouse || '-'}</td>
-                                <td class="p-2.5 text-slate-700 whitespace-nowrap">${row.to_warehouse || '-'}</td>
-                            </tr>`;
-                    });
-                    container.innerHTML = html + `</tbody></table></div>`;
-                } else {
-                    container.innerHTML = `<p class="text-slate-500 text-xs sm:text-sm p-2">${currentLang === 'ar' ? 'لا توجد تحويلات معلقة حالياً.' : 'No pending transfers found.'}</p>`;
-                }
-            } catch (err) {
-                if (err.name === 'AbortError') return;
-                console.error("Transfers Error:", err);
-                container.innerHTML = `<p class="text-red-500 text-xs sm:text-sm p-2">Failed to fetch: ${err.message}</p>`;
-            }
-        }
-
-        async function fetchRequestsData() {
-            const container = document.getElementById('requests-results');
-            container.innerHTML = `<p class="text-indigo-600 text-xs sm:text-sm animate-pulse"><i class="fa-solid fa-spinner fa-spin ml-2"></i>${currentLang === 'ar' ? 'جاري تحميل الطلبات...' : 'Loading material requests...'}</p>`;
-
-            try {
-                const response = await fetch(`${SERVER_URL}/api/method/frappe.client.get_list`, {
-                    method: "POST",
-                    headers: authHeaders,
-                    body: JSON.stringify({
-                        doctype: "Material Request",
-                        fields: ["name", "status", "transaction_date"],
-                        filters: [["docstatus", "<", 2]],
-                        limit_page_length: 20
-                    })
-                });
-
-                if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
-
-                const data = await response.json();
-                let requests = data.message || [];
-
-                if (requests.length > 0) {
-                    let html = `
-                    <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
-                        <table class="w-full text-xs text-right bg-white">
-                            <thead class="bg-slate-800 text-white whitespace-nowrap">
-                                <tr>
-                                    <th class="p-2.5">Request ID</th>
-                                    <th class="p-2.5">Date</th>
-                                    <th class="p-2.5">Status</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100">`;
-                    requests.forEach(row => {
-                        html += `
-                            <tr class="hover:bg-slate-50 transition">
-                                <td class="p-2.5 font-bold font-mono text-indigo-600 whitespace-nowrap">${row.name}</td>
-                                <td class="p-2.5 text-slate-700 whitespace-nowrap">${row.transaction_date}</td>
-                                <td class="p-2.5 whitespace-nowrap"><span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded-lg text-[11px] font-bold">${row.status}</span></td>
-                            </tr>`;
-                    });
-                    container.innerHTML = html + `</tbody></table></div>`;
-                } else {
-                    container.innerHTML = `<p class="text-slate-500 text-xs sm:text-sm p-2">${currentLang === 'ar' ? 'لا توجد طلبات مواد حالياً.' : 'No material requests found.'}</p>`;
-                }
-            } catch (err) {
-                if (err.name === 'AbortError') return;
-                console.error("Requests Error:", err);
-                container.innerHTML = `<p class="text-red-500 text-xs sm:text-sm p-2">Failed to fetch: ${err.message}</p>`;
-            }
+        function handleLogout() {
+            localStorage.removeItem('erp_user_email');
+            localStorage.removeItem('erp_user_fullname');
+            localStorage.removeItem('erp_user_branch');
+            isAuthenticated = false;
+            updateCardAndUI(null, null);
+            document.getElementById('store-ops-dropdown-container').classList.add('hidden');
         }
     </script>
 </body>
