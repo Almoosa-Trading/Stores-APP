@@ -84,7 +84,6 @@
 
             <!-- Filter & Sort Toolbar with Popover Menu -->
             <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-1">
-                <!-- Source Store Filter -->
                 <div class="w-full sm:w-84">
                     <label class="block text-[11px] font-bold text-slate-600 mb-1.5 uppercase tracking-wider flex items-center gap-1.5">
                         <i class="fa-solid fa-filter text-indigo-500 text-[10px]"></i> Source Store <span class="text-slate-400 font-normal">(الفرع الراسل)</span>:
@@ -107,13 +106,10 @@
                         <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 ml-1"></i>
                     </button>
 
-                    <!-- Popup Dropdown Menu -->
                     <div id="sort-dropdown" class="hidden absolute right-0 mt-2 w-64 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 p-4 space-y-3.5">
                         <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 border-b border-slate-100 pb-2">
                             Sort Configuration
                         </div>
-
-                        <!-- Sort By Field -->
                         <div class="space-y-1">
                             <label class="block text-[11px] font-bold text-slate-600">Sort By (ترتيب حسب):</label>
                             <select id="sort-by" onchange="renderData()" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-slate-50 font-semibold text-slate-700 focus:outline-none focus:border-indigo-600">
@@ -122,8 +118,6 @@
                                 <option value="store">Source Store (الفرع الراسل)</option>
                             </select>
                         </div>
-
-                        <!-- Sort Order -->
                         <div class="space-y-1">
                             <label class="block text-[11px] font-bold text-slate-600">Direction (الاتجاه):</label>
                             <select id="sort-order" onchange="renderData()" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-slate-50 font-semibold text-slate-700 focus:outline-none focus:border-indigo-600">
@@ -152,9 +146,9 @@
 
     </main>
 
-    <!-- Modal تفاصيل المستند والأصناف -->
+    <!-- Modal تفاصيل المستند والأصناف (عرض مرن: جدول للشاشات الكبيرة ومربعات/Cards للشاشات الصغيرة والريسبونسف) -->
     <div id="transfer-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-6xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden transform transition-all">
+        <div class="bg-white rounded-3xl max-w-6xl w-full max-h-[95vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden transform transition-all">
             <!-- Modal Header -->
             <div class="bg-slate-900 text-white p-5 flex justify-between items-center border-b border-slate-800">
                 <div class="flex items-center gap-3">
@@ -187,12 +181,14 @@
                 </div>
             </div>
 
-            <!-- Modal Body (Items Table) -->
-            <div class="p-6 overflow-y-auto flex-grow bg-slate-50/50">
-                <h4 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
+            <!-- Modal Body (يظهر كجدول في الكمبيوتر، ويتحول تلقائياً إلى مربعات Cards في التليفون والشاشات الصغيرة) -->
+            <div class="p-4 sm:p-6 overflow-y-auto flex-grow bg-slate-50/50">
+                <h4 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-4 flex items-center gap-2">
                     <i class="fa-solid fa-list-check text-indigo-600"></i> Included Items Breakdown
                 </h4>
-                <div class="border border-slate-200/80 rounded-2xl overflow-hidden bg-white shadow-xs">
+                
+                <!-- عرض للشاشات الكبيرة (Desktop Table) -->
+                <div class="hidden md:block border border-slate-200/80 rounded-2xl overflow-hidden bg-white shadow-xs">
                     <table class="w-full text-xs text-left">
                         <thead class="bg-slate-100 text-slate-600 uppercase font-bold text-[10px] border-b border-slate-200">
                             <tr>
@@ -211,6 +207,11 @@
                             <!-- Items inserted dynamically -->
                         </tbody>
                     </table>
+                </div>
+
+                <!-- عرض للشاشات الصغيرة والتليفون (Mobile Cards Grid) -->
+                <div id="modal-items-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:hidden">
+                    <!-- Cards inserted dynamically -->
                 </div>
             </div>
 
@@ -271,14 +272,12 @@
             fetchTransfersData(targetWarehouse);
         }
 
-        // فتح وإغلاق قائمة خيارات الترتيب المنبثقة
         function toggleSortMenu(event) {
             event.stopPropagation();
             const dropdown = document.getElementById('sort-dropdown');
             dropdown.classList.toggle('hidden');
         }
 
-        // إغلاق القائمة عند النقر في أي مكان خارجها
         function closeDropdownOutside(event) {
             const dropdown = document.getElementById('sort-dropdown');
             if (!dropdown.contains(event.target) && !event.target.closest('button[onclick="toggleSortMenu(event)"]')) {
@@ -342,13 +341,11 @@
             const sortBy = document.getElementById('sort-by').value;
             const sortOrder = document.getElementById('sort-order').value;
 
-            // 1. تصفية حسب الفرع الراسل
             let filtered = globalIncomingData;
             if (selectedStore !== 'all') {
                 filtered = globalIncomingData.filter(item => item.from_warehouse === selectedStore);
             }
 
-            // 2. تطبيق الترتيب (Sorting)
             filtered.sort((a, b) => {
                 let valA, valB;
 
@@ -442,7 +439,11 @@
             document.getElementById('modal-total-qty').innerText = parseFloat(item.total_qty || 0).toLocaleString();
 
             const tbody = document.getElementById('modal-items-tbody');
-            tbody.innerHTML = `<tr><td colspan="9" class="p-10 text-center text-indigo-600 text-xs"><i class="fa-solid fa-spinner fa-spin text-lg mb-2"></i><br>Loading items details...</td></tr>`;
+            const mobileCards = document.getElementById('modal-items-cards');
+            
+            const loadingHtml = `<tr><td colspan="9" class="p-10 text-center text-indigo-600 text-xs"><i class="fa-solid fa-spinner fa-spin text-lg mb-2"></i><br>Loading items details...</td></tr>`;
+            tbody.innerHTML = loadingHtml;
+            mobileCards.innerHTML = `<div class="col-span-full p-10 text-center text-indigo-600 text-xs"><i class="fa-solid fa-spinner fa-spin text-lg mb-2"></i><br>Loading items details...</div>`;
             
             document.getElementById('transfer-modal').classList.remove('hidden');
 
@@ -462,8 +463,11 @@
                 const items = (data.message && data.message.items) ? data.message.items : [];
 
                 let rowsHtml = '';
+                let cardsHtml = '';
+
                 if (items.length > 0) {
                     items.forEach(it => {
+                        // صف الجدول (للشاشات الكبيرة)
                         rowsHtml += `
                             <tr class="hover:bg-slate-50/80 transition">
                                 <td class="p-3.5 font-mono font-bold text-indigo-600">${it.item_code || '-'}</td>
@@ -481,16 +485,58 @@
                                 <td class="p-3.5 text-center font-extrabold text-indigo-700 text-sm">${parseFloat(it.qty || 0).toLocaleString()}</td>
                             </tr>
                         `;
+
+                        // بطاقة المربع (للهواتف والمربعات)
+                        cardsHtml += `
+                            <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-2xs space-y-3">
+                                <div class="flex justify-between items-start border-b border-slate-100 pb-2.5">
+                                    <div>
+                                        <span class="text-[9px] uppercase font-mono text-slate-400 font-semibold block">Item Code</span>
+                                        <span class="font-mono font-bold text-indigo-600 text-xs">${it.item_code || '-'}</span>
+                                    </div>
+                                    <span class="px-2.5 py-1 bg-indigo-50 text-indigo-700 font-extrabold rounded-xl border border-indigo-100 text-xs">
+                                        Qty: ${parseFloat(it.qty || 0).toLocaleString()}
+                                    </span>
+                                </div>
+                                
+                                <div class="grid grid-cols-2 gap-2 text-xs">
+                                    <div>
+                                        <span class="text-slate-400 text-[10px] block">Model No:</span>
+                                        <span class="font-mono font-semibold text-slate-700 truncate block">${it.model_number || '-'}</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-400 text-[10px] block">Brand:</span>
+                                        <span class="font-semibold text-slate-800 block truncate">${it.brand || '-'}</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-400 text-[10px] block">Gender / Sub Group:</span>
+                                        <span class="text-slate-700 block truncate">${it.gender || '-'} / ${it.sub_group || '-'}</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-400 text-[10px] block">Size & Color:</span>
+                                        <span class="font-bold text-slate-800 block">${it.item_size || '-'} | <span class="font-normal text-slate-600">${it.item_color || '-'}</span></span>
+                                    </div>
+                                </div>
+
+                                <div class="pt-2 border-t border-slate-100 flex justify-between items-center text-xs">
+                                    <span class="text-slate-400 text-[10px]">Price (RSP):</span>
+                                    <span class="font-mono font-extrabold text-emerald-700 text-sm">${parseFloat(it.price || 0).toLocaleString(undefined, {minimumFractionDigits: 2})} SAR</span>
+                                </div>
+                            </div>
+                        `;
                     });
                 } else {
                     rowsHtml = `<tr><td colspan="9" class="p-8 text-center text-slate-400 text-xs">No items found for this document.</td></tr>`;
+                    cardsHtml = `<div class="col-span-full p-8 text-center text-slate-400 text-xs">No items found for this document.</div>`;
                 }
 
                 tbody.innerHTML = rowsHtml;
+                mobileCards.innerHTML = cardsHtml;
 
             } catch (e) {
                 console.error("Modal Error:", e);
                 tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-red-500 text-xs">Failed to load items details.</td></tr>`;
+                mobileCards.innerHTML = `<div class="col-span-full p-8 text-center text-red-500 text-xs">Failed to load items details.</div>`;
             }
         }
 
