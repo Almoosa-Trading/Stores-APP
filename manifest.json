@@ -1,12 +1,13 @@
 {
-  "name": "COLIN'S - بوابة خدمات الفروع",
-  "short_name": "COLIN'S",
-  "description": "بوابة خدمات وتطبيقات الفروع لشركة COLIN'S",
+  "name": "Almoosa Trading - Enterprise Portal",
+  "short_name": "Almoosa ERP",
+  "description": "بوابة خدمات وعمليات الفروع - شركة الموسى التجارية",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
-  "orientation": "portrait",
+  "orientation": "any",
   "icons": [
     {
       "src": "https://cdn-icons-png.flaticon.com/512/3081/3081559.png",

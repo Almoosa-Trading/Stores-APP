@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Almoosa Trading - Stock Check</title>
 
+    <!-- PWA & Mobile App Settings -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -145,7 +152,26 @@
             });
         }
 
-        window.addEventListener('DOMContentLoaded', () => { applyLanguage(); });
+        // إجبار الروابط الداخلية على الفتح داخل نفس نافذة التطبيق (PWA Standalone)
+        document.addEventListener('click', function (e) {
+            const anchor = e.target.closest('a');
+            if (!anchor) return;
+            const href = anchor.getAttribute('href');
+            if (!href || href.startsWith('#') || href.startsWith('http') || anchor.getAttribute('target') === '_blank') {
+                return;
+            }
+            if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
+                e.preventDefault();
+                window.location.href = href;
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            applyLanguage();
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW error:', err));
+            }
+        });
 
         function updateSearchPlaceholder() {
             const searchType = document.querySelector('input[name="search_type"]:checked').value;
@@ -277,7 +303,6 @@
                         if (parts.length >= 4) subGroupVal = parts[3];
                     }
 
-                    // جلب سعر البيع (RSP)
                     let rspValue = item.standard_rate || item.custom_rsp || 0;
                     try {
                         const priceRes = await fetchWithAuth(`${SERVER_URL}/api/resource/Item Price?filters=${encodeURIComponent(JSON.stringify([["item_code", "=", realItemCode]]))}&fields=${encodeURIComponent(JSON.stringify(["price_list_rate"]))}`);
@@ -297,7 +322,7 @@
                     const brandVal = item.brand || "Almoosa";
                     const cleanModel = (variantOfVal !== '-' ? variantOfVal : searchValue).trim();
                     const pureColor = cleanColorName(colorVal);
-                    
+
                     let baseImageName = cleanModel;
                     if (pureColor) baseImageName += `-${pureColor}`;
 
@@ -317,7 +342,6 @@
                             </a>
                         </div>
 
-                        <!-- RSP Price -->
                         <div class="bg-blue-950/70 p-2.5 rounded-xl border border-emerald-500/60 shadow-inner col-span-2">
                             <span class="text-emerald-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-tag text-emerald-400"></i> Retail Selling Price (RSP)</span>
                             <span class="font-black text-emerald-300 text-base sm:text-lg">${Number(rspValue).toLocaleString('en-US', { minimumFractionDigits: 2 })} SAR</span>
@@ -414,7 +438,7 @@
                                     <tr><th class="p-2.5">Item Code</th><th class="p-2.5">Color</th><th class="p-2.5">Size</th><th class="p-2.5 text-center">Action</th></tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-100">`;
-                        
+
                         variantData.forEach(row => {
                             const itemCode = row.item_code || row.name;
                             html += `<tr class="hover:bg-indigo-50 transition"><td class="p-2.5 font-bold text-indigo-600 font-mono whitespace-nowrap">${itemCode}</td><td class="p-2.5 font-semibold text-slate-700 whitespace-nowrap">${row.color || '-'}</td><td class="p-2.5 font-semibold text-slate-700 whitespace-nowrap">${row.size || '-'}</td><td class="p-2.5 text-center whitespace-nowrap"><button onclick="selectItemDirectly('${itemCode}')" class="bg-indigo-100 hover:bg-indigo-600 hover:text-white text-indigo-700 px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Check Stock <i class="fa-solid fa-arrow-left mx-1"></i></button></td></tr>`;

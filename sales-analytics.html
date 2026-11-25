@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Almoosa Trading - Sales Analytics</title>
 
+    <!-- PWA & Mobile App Settings -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -31,7 +38,7 @@
 
                 <div class="flex flex-wrap items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
                     <select id="sales-preset-select" onchange="setSalesDateRange(this.value)" class="bg-white border border-slate-300 px-2 py-1 rounded-lg text-xs font-bold">
-                        <option value="month">This Month</option>
+                        <option value="month" selected>This Month</option>
                         <option value="today">Today</option>
                         <option value="yesterday">Yesterday</option>
                         <option value="week">This Week</option>
@@ -45,10 +52,10 @@
                 </div>
             </div>
 
-            <!-- كروت الإحصائيات العامة -->
+            <!-- كروت الإحصائيات العامة (شاملة الضريبة Incl. VAT) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="p-5 bg-gradient-to-br from-emerald-500 to-teal-700 text-white rounded-2xl shadow-md">
-                    <p class="text-xs text-emerald-100 font-bold mb-1">Total Completed Sales for Period</p>
+                    <p class="text-xs text-emerald-100 font-bold mb-1">Total Grand Total (Incl. VAT)</p>
                     <p id="sales-total-val" class="text-2xl font-black">Calculating...</p>
                 </div>
                 <div class="p-5 bg-slate-800 text-white rounded-2xl shadow-md flex items-center justify-between">
@@ -78,30 +85,72 @@
         </div>
     </main>
 
+    <footer class="bg-white border-t border-slate-200 py-3 text-center text-xs text-slate-400">
+        Almoosa Trading Integration &copy; 2026
+    </footer>
+
     <script>
         const SERVER_URL = "https://87-237-225-155.nip.io";
         const API_KEY = "6f039a5a6130b79";
         const API_SECRET = "9e6d920a8fda252";
         const authHeaders = { "Authorization": `token ${API_KEY}:${API_SECRET}`, "Content-Type": "application/json" };
 
+        // خريطة الفروع الدقيقة المستخرجة من نظام فرابي
         const BRANCH_MAP = {
-            "001": { code: "001", name: "Almoosa Outlet Unaizah" }, "002": { code: "002", name: "Almoosa Unaizah Men" },
-            "004": { code: "004", name: "Almousa - Alrass" }, "005": { code: "005", name: "Jeddah - Colins" },
-            "006": { code: "006", name: "Almousa Hufuf" }, "007": { code: "007", name: "Almousa Buraidah Al Khubaib" },
-            "011": { code: "011", name: "Almousa Hail" }, "015": { code: "015", name: "Jeddah - Almoosa Almahmal" },
-            "019": { code: "019", name: "Jeel Al Anaka" }, "028": { code: "028", name: "Buraidah North" }, "031": { code: "031", name: "Tabuk" }
+            "001": { code: "001", name: "Unaizah - Almoosa" },
+            "002": { code: "002", name: "Unaizah - Almoosa Men" },
+            "004": { code: "004", name: "Alras - Almoosa" },
+            "005": { code: "005", name: "Jeddah - Colins" },
+            "006": { code: "006", name: "Alhfof - Almoosa" },
+            "007": { code: "007", name: "Buridah - Almoosa" },
+            "011": { code: "011", name: "Hail - Almoosa" },
+            "015": { code: "015", name: "Jeddah - Almoosa Almahmal" },
+            "019": { code: "019", name: "Geel Alnaka" },
+            "028": { code: "028", name: "North of Buridah Almoosa" },
+            "031": { code: "031", name: "Al Mousa Tabuk" },
+            "032": { code: "032", name: "ONLINE POS" },
+            "034": { code: "034", name: "Lacaly Jeddah" },
+            "035": { code: "035", name: "Lacaly Hail" },
+            "036": { code: "036", name: "Lacaly Dareen Mall" },
+            "037": { code: "037", name: "Lacaly AlMahmal" }
         };
 
         function getBranchInfo(email) {
-            if (!email) return { code: "001", name: "Almoosa Outlet Unaizah" };
+            if (!email) return { code: "019", name: "Geel Alnaka" };
             const clean = email.trim().toLowerCase();
+
             for (const code in BRANCH_MAP) {
-                if (clean.startsWith(code)) return BRANCH_MAP[code];
+                if (clean.startsWith(code) || clean.includes(code)) {
+                    return BRANCH_MAP[code];
+                }
             }
-            return { code: "001", name: email };
+
+            const potentialCode = clean.substring(0, 3);
+            if (BRANCH_MAP[potentialCode]) {
+                return BRANCH_MAP[potentialCode];
+            }
+
+            return { code: "019", name: email };
         }
 
+        // إجبار الروابط الداخلية على الفتح داخل نفس نافذة التطبيق (PWA Standalone)
+        document.addEventListener('click', function (e) {
+            const anchor = e.target.closest('a');
+            if (!anchor) return;
+            const href = anchor.getAttribute('href');
+            if (!href || href.startsWith('#') || href.startsWith('http') || anchor.getAttribute('target') === '_blank') {
+                return;
+            }
+            if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
+                e.preventDefault();
+                window.location.href = href;
+            }
+        });
+
         window.addEventListener('DOMContentLoaded', () => {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW error:', err));
+            }
             setSalesDateRange('month');
         });
 
@@ -115,8 +164,36 @@
             let fromStr = todayStr;
             let toStr = todayStr;
 
-            if (rangeType === 'month') { fromStr = `${year}-${month}-01`; }
-            else if (rangeType === 'year') { fromStr = `${year}-01-01`; }
+            if (rangeType === 'today') {
+                fromStr = todayStr;
+                toStr = todayStr;
+            }
+            else if (rangeType === 'yesterday') {
+                const yest = new Date();
+                yest.setDate(now.getDate() - 1);
+                const yYear = yest.getFullYear();
+                const yMonth = String(yest.getMonth() + 1).padStart(2, '0');
+                const yDay = String(yest.getDate()).padStart(2, '0');
+                fromStr = `${yYear}-${yMonth}-${yDay}`;
+                toStr = fromStr;
+            }
+            else if (rangeType === 'week') {
+                const firstDayOfWeek = new Date(now);
+                firstDayOfWeek.setDate(now.getDate() - now.getDay());
+                const wYear = firstDayOfWeek.getFullYear();
+                const wMonth = String(firstDayOfWeek.getMonth() + 1).padStart(2, '0');
+                const wDay = String(firstDayOfWeek.getDate()).padStart(2, '0');
+                fromStr = `${wYear}-${wMonth}-${wDay}`;
+                toStr = todayStr;
+            }
+            else if (rangeType === 'month') {
+                fromStr = `${year}-${month}-01`;
+                toStr = `${year}-${month}-${new Date(year, month, 0).getDate()}`;
+            }
+            else if (rangeType === 'year') {
+                fromStr = `${year}-01-01`;
+                toStr = `${year}-12-31`;
+            }
 
             document.getElementById('sales-from-date').value = fromStr;
             document.getElementById('sales-to-date').value = toStr;
@@ -138,11 +215,12 @@
 
             totalContainer.innerText = "Calculating...";
             countContainer.innerText = "...";
-            salesmenContainer.innerHTML = `<p class="text-indigo-600 text-xs animate-pulse"><i class="fa-solid fa-spinner fa-spin ml-2"></i> Fetching branch sales...</p>`;
+            salesmenContainer.innerHTML = `<p class="text-indigo-600 text-xs animate-pulse"><i class="fa-solid fa-spinner fa-spin ml-2"></i> Fetching branch Grand Total sales...</p>`;
 
             try {
                 const response = await fetch(`${SERVER_URL}/api/method/get_branch_sales_summary`, {
-                    method: "POST", headers: authHeaders,
+                    method: "POST",
+                    headers: authHeaders,
                     body: JSON.stringify({ from_date: fromDate, to_date: toDate, branch_code: branchInfo.code })
                 });
 
@@ -154,22 +232,27 @@
                 const salesmenMap = {};
                 let validTotalSales = 0;
                 let validInvoicesCount = 0;
-                const EXCLUDED_SALESMEN = ['administrator', 'guest', 'apiuser@almousatrading.com', 'none'];
 
                 branchInvoices.forEach(inv => {
-                    let seller = inv.custom_sales_person || inv.sales_partner || inv.owner || "N/A";
-                    if (EXCLUDED_SALESMEN.includes(seller.trim().toLowerCase())) return;
+                    let seller = inv.custom_sales_person || inv.sales_partner || inv.owner || "Staff";
 
-                    validTotalSales += (inv.grand_total || 0);
+                    let sellerLower = seller.toLowerCase();
+                    if (sellerLower.includes('specialist') || sellerLower.includes('api') || sellerLower.includes('admin')) {
+                        return;
+                    }
+
+                    let grandVal = Number(inv.grand_total ?? inv.calculated_grand_total ?? inv.total ?? 0);
+
+                    validTotalSales += grandVal;
                     validInvoicesCount += 1;
 
                     if (!salesmenMap[seller]) salesmenMap[seller] = { count: 0, total: 0, qty: 0 };
                     salesmenMap[seller].count += 1;
-                    salesmenMap[seller].total += (inv.grand_total || 0);
-                    salesmenMap[seller].qty += (inv.total_qty || 0);
+                    salesmenMap[seller].total += grandVal;
+                    salesmenMap[seller].qty += Number(inv.total_qty || 0);
                 });
 
-                totalContainer.innerText = `${validTotalSales.toLocaleString('en-US', { minimumFractionDigits: 2 })} SAR`;
+                totalContainer.innerText = `${validTotalSales.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR`;
                 countContainer.innerText = validInvoicesCount;
 
                 const sortedSalesmen = Object.keys(salesmenMap).map(key => ({
@@ -177,7 +260,6 @@
                 })).sort((a, b) => b.total - a.total);
 
                 if (sortedSalesmen.length > 0) {
-                    // إنشاء شبكة مربعات 3 بالصف لكل للشاشات المتوسطة والكبيرة
                     let html = `<div class="grid grid-cols-1 md:grid-cols-3 gap-4">`;
 
                     sortedSalesmen.forEach((sm, idx) => {
@@ -185,7 +267,6 @@
                         let cardBorder = 'border-slate-200';
                         let rankBg = 'bg-slate-100 text-slate-700';
 
-                        // تمييز المراكز الثلاثة الأولى بالكامل
                         if (idx === 0) {
                             rankBadge = `<span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-300">🏆 #1 Top Seller</span>`;
                             cardBorder = 'border-amber-300 shadow-md bg-gradient-to-b from-amber-50/40 to-white';
@@ -227,8 +308,8 @@
                                         <span class="font-bold text-blue-600">${sm.qty} pcs</span>
                                     </div>
                                     <div class="flex justify-between items-center text-xs pt-1 border-t border-dashed border-slate-100">
-                                        <span class="text-slate-500 font-bold">Total Sales:</span>
-                                        <span class="font-black text-sm text-emerald-600">${sm.total.toLocaleString('en-US', { minimumFractionDigits: 2 })} SAR</span>
+                                        <span class="text-slate-500 font-bold">Grand Total:</span>
+                                        <span class="font-black text-sm text-emerald-600">${sm.total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR</span>
                                     </div>
                                 </div>
                             </div>
@@ -238,7 +319,10 @@
                     html += `</div>`;
                     salesmenContainer.innerHTML = html;
                 } else { salesmenContainer.innerHTML = `<p class="text-amber-600 text-xs p-3 bg-amber-50 rounded-xl">No sales registered for this period.</p>`; }
-            } catch (err) { salesmenContainer.innerHTML = `<p class="text-red-500 text-xs p-3">Error loading sales data.</p>`; }
+            } catch (err) {
+                console.error(err);
+                salesmenContainer.innerHTML = `<p class="text-red-500 text-xs p-3">Error loading sales data.</p>`;
+            }
         }
     </script>
 </body>

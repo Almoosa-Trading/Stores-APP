@@ -4,148 +4,238 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Almoosa Trading - Enterprise Portal</title>
-    
+
+    <!-- PWA & Desktop/Mobile App Settings -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style> body { font-family: 'Inter', 'Cairo', sans-serif; } </style>
-</head>
-<body class="bg-slate-100 min-h-screen flex flex-col justify-between text-slate-800">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Cairo', 'Noto Sans Devanagari', 'Noto Nastaliq Urdu', sans-serif;
+            background-color: #f4f6fa;
+            color: #1e293b;
+        }
+        html[lang="ur"] body { font-family: 'Noto Nastaliq Urdu', 'Cairo', sans-serif; }
+        html[lang="hi"] body { font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; }
 
-    <!-- Header -->
-    <header class="bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 text-white shadow-xl sticky top-0 z-50 border-t-2 border-indigo-500">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex justify-between items-center gap-2">
+        .erp-panel {
+            background: #ffffff;
+            border: 1px solid #e6ebf2;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+            transition: all 0.22s ease;
+        }
+        .erp-tile:hover {
+            transform: translateY(-3px);
+            border-color: #6366f1;
+            box-shadow: 0 12px 24px -8px rgba(79, 70, 229, 0.14);
+        }
+        .erp-btn-primary {
+            background: #4f46e5;
+            color: #fff;
+            border-radius: 10px;
+            transition: all 0.18s ease;
+        }
+        .erp-btn-primary:hover {
+            background: #4338ca;
+            box-shadow: 0 6px 14px rgba(79, 70, 229, 0.25);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/90 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex justify-between items-center gap-3">
             <div class="flex items-center gap-3">
-                <div class="flex items-center gap-2.5 select-none">
-                    <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg">
-                        <i class="fa-solid fa-building-columns text-lg"></i>
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                    <i class="fa-solid fa-cubes text-base"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-sm sm:text-base text-slate-900 tracking-tight" data-i18n="brandTitle">ALMOOSA TRADING</span>
+                        <span class="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100">ERP</span>
                     </div>
-                    <div class="flex flex-col">
-                        <span class="font-extrabold text-base tracking-wide text-white" id="header-logo-title">ALMOOSA TRADING</span>
-                        <span class="text-[9px] text-indigo-300 font-semibold uppercase">Enterprise Portal</span>
-                    </div>
+                    <p class="text-[11px] text-slate-500 font-medium" data-i18n="portalSubtitle">Retail Operations Workspace</p>
                 </div>
             </div>
-            
-            <div class="flex items-center gap-3">
-                <select id="lang-selector" onchange="changeLanguage(this.value)" class="bg-slate-800 text-indigo-300 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">
+
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <button id="install-app-btn" onclick="installDesktopOrMobileApp()" class="hidden text-xs bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 hover:border-indigo-600 px-3 py-1.5 rounded-xl font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-download text-[11px]"></i>
+                    <span data-i18n="installApp">Install App</span>
+                </button>
+
+                <select id="lang-selector" onchange="changeLanguage(this.value)" class="bg-slate-100 hover:bg-slate-200/70 text-slate-800 border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
                     <option value="en">English</option>
                     <option value="ar">العربية</option>
                     <option value="hi">हिन्दी</option>
                     <option value="ur">اردو</option>
                 </select>
 
-                <button id="logout-btn" onclick="handleLogout()" class="hidden text-xs bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shadow-sm">
-                    <i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="logout">Logout</span>
+                <button id="logout-btn" onclick="handleLogout()" class="hidden text-xs bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 px-3 py-1.5 rounded-xl font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
+                    <span data-i18n="logout">Logout</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="max-w-7xl mx-auto px-3 sm:px-4 py-6 flex-grow w-full space-y-6">
-        <div>
-            <h1 class="text-xl sm:text-2xl font-bold text-slate-800" data-i18n="quickServices">Quick Services</h1>
-            <p class="text-xs sm:text-sm text-slate-500" data-i18n="selectSection">Select the required section to proceed</p>
+    <!-- Main Workspace -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-7 flex-grow w-full space-y-6">
+
+        <!-- Hero / Workspace Summary Strip -->
+        <div class="erp-panel p-5 sm:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-gradient-to-r from-white via-white to-indigo-50/40">
+            <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 block mb-1" data-i18n="workspaceBadge">Operations Hub</span>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight" data-i18n="quickServices">Quick Services</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1" data-i18n="selectSection">Choose a workspace module below to get started</p>
+            </div>
+
+            <div class="flex items-center gap-3 self-start md:self-auto">
+                <div class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-xs font-bold flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span data-i18n="systemStatus">System Active</span>
+                </div>
+            </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 max-w-4xl">
-            <!-- Stock Check Card -->
-            <a href="./stock-check.html" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl transition flex items-center gap-4 group">
-                <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-3xl group-hover:bg-blue-600 group-hover:text-white transition shrink-0">
+        <!-- Primary Modules Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Stock Check Module -->
+            <a href="./stock-check.html" class="erp-panel erp-tile p-6 flex items-start gap-4 group">
+                <div class="w-14 h-14 rounded-2xl bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center text-2xl group-hover:bg-sky-600 group-hover:text-white transition shrink-0">
                     <i class="fa-solid fa-barcode"></i>
                 </div>
-                <div>
-                    <h3 class="text-lg font-bold text-slate-800 mb-1" data-i18n="stockCheck">Stock Check</h3>
-                    <p class="text-xs text-slate-500" data-i18n="stockCheckDesc">Stock Check & Barcode Search</p>
-                    <span class="inline-flex items-center text-xs font-bold text-blue-600 mt-2"><span data-i18n="accessCheck">Open Check</span> <i class="fa-solid fa-arrow-right mx-1"></i></span>
+                <div class="flex-grow min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 truncate" data-i18n="stockCheck">Stock Check</h3>
+                        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200/70" data-i18n="inventoryTag">Inventory</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1 leading-relaxed" data-i18n="stockCheckDesc">Search by item code or barcode and inspect live stock across branches</p>
+                    <div class="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold text-sky-700 group-hover:text-sky-800">
+                        <span data-i18n="accessCheck">Open Module</span>
+                        <i class="fa-solid fa-arrow-right text-[11px] transition-transform group-hover:translate-x-1"></i>
+                    </div>
                 </div>
             </a>
 
-            <!-- Store Operations Card -->
-            <div onclick="handleStoreOpsClick()" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl transition cursor-pointer group flex items-center gap-4">
-                <div class="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center text-3xl group-hover:bg-indigo-600 group-hover:text-white transition shrink-0">
+            <!-- Store Operations Module -->
+            <div onclick="handleStoreOpsClick()" class="erp-panel erp-tile p-6 flex items-start gap-4 cursor-pointer group">
+                <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center text-2xl group-hover:bg-indigo-600 group-hover:text-white transition shrink-0">
                     <i class="fa-solid fa-store"></i>
                 </div>
-                <div class="flex-grow">
-                    <div class="flex items-center justify-between mb-1">
-                        <h3 id="card-main-title" class="text-base font-extrabold text-slate-900">Store Operations</h3>
-                        <!-- هنا تم التعديل لعرض علامة صح كبيرة وإزالة كلمة Available -->
-                        <span id="lock-badge" class="w-7 h-7 flex items-center justify-center bg-amber-100 text-amber-800 rounded-lg font-bold transition">
-                            <i class="fa-solid fa-shield-halved text-xs"></i>
+                <div class="flex-grow min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 id="card-main-title" class="text-base sm:text-lg font-extrabold text-slate-900 truncate" data-i18n="storeOperations">Store Operations</h3>
+                        <span id="lock-badge" class="w-8 h-8 flex items-center justify-center bg-amber-50 text-amber-700 border border-amber-200 rounded-xl font-bold transition shrink-0">
+                            <i class="fa-solid fa-lock text-xs"></i>
                         </span>
                     </div>
-                    
-                    <div id="card-user-branch-info" class="text-xs text-slate-500">
-                        <p data-i18n="branchOpsDesc">Branch Operations & Analytics</p>
-                        <span class="inline-flex items-center text-xs font-bold text-indigo-600 mt-1"><span data-i18n="viewOperations">View Operations</span> <i class="fa-solid fa-chevron-down text-[10px] mx-1"></i></span>
+
+                    <div id="card-user-branch-info" class="text-xs text-slate-500 mt-1">
+                        <p class="leading-relaxed" data-i18n="branchOpsDesc">Manage branch transfers, material requests, and daily sales analytics</p>
+                        <div class="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold text-indigo-600 group-hover:text-indigo-700">
+                            <span data-i18n="viewOperations">Open Workspace</span>
+                            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- القوائم المنسدلة للعمليات -->
-        <div id="store-ops-dropdown-container" class="hidden space-y-4 transition-all duration-300">
-            <div class="border-t border-slate-200 pt-4">
-                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2 mb-3">
-                    <i class="fa-solid fa-list-check text-indigo-600"></i> <span data-i18n="branchOperationsTitle">Store Operations Menus & Reports</span>
+        <!-- Store Operations Sub-Modules -->
+        <div id="store-ops-dropdown-container" class="hidden space-y-4 pt-1">
+            <div class="flex items-center justify-between">
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-2">
+                    <span class="w-2 h-5 rounded-full bg-indigo-600 inline-block"></span>
+                    <span data-i18n="branchOperationsTitle">Store Operations Sub-Modules</span>
                 </h2>
-                
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <a href="./pending-transfers.html" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:border-indigo-500 transition flex items-center gap-3 group">
-                        <div class="w-10 h-10 bg-amber-50 text-amber-600 rounded-lg flex items-center justify-center text-lg"><i class="fa-solid fa-boxes-packing"></i></div>
-                        <div>
-                            <h4 class="font-bold text-slate-800 text-sm" data-i18n="pendingTransfers">Pending Transfers</h4>
-                            <p class="text-[11px] text-slate-500" data-i18n="pendingTransfersDesc">View transfers (In/Out)</p>
-                        </div>
-                    </a>
+            </div>
 
-                    <a href="./material-requests.html" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:border-indigo-500 transition flex items-center gap-3 group">
-                        <div class="w-10 h-10 bg-purple-50 text-purple-600 rounded-lg flex items-center justify-center text-lg"><i class="fa-solid fa-clipboard-check"></i></div>
-                        <div>
-                            <h4 class="font-bold text-slate-800 text-sm" data-i18n="materialRequests">Material Requests</h4>
-                            <p class="text-[11px] text-slate-500" data-i18n="materialRequestsDesc">Requests status</p>
-                        </div>
-                    </a>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <a href="./branch-stock-check.html" class="erp-panel erp-tile p-4 flex items-center gap-3.5 group">
+                    <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 border border-sky-200/70 flex items-center justify-center text-lg shrink-0 group-hover:bg-sky-600 group-hover:text-white transition">
+                        <i class="fa-solid fa-boxes-stacked"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h4 class="font-extrabold text-slate-900 text-sm truncate" data-i18n="branchStockCheck">Branch Stock Check</h4>
+                        <p class="text-[11px] text-slate-500 truncate mt-0.5" data-i18n="branchStockCheckDesc">Search stock in logged-in branch only</p>
+                    </div>
+                </a>
 
-                    <a href="./sales-analytics.html" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:border-indigo-500 transition flex items-center gap-3 group">
-                        <div class="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center text-lg"><i class="fa-solid fa-chart-line"></i></div>
-                        <div>
-                            <h4 class="font-bold text-slate-800 text-sm" data-i18n="salesAnalytics">Sales Analytics</h4>
-                            <p class="text-[11px] text-slate-500" data-i18n="salesAnalyticsDesc">Performance & Summary</p>
-                        </div>
-                    </a>
-                </div>
+                <a href="./pending-transfers.html" class="erp-panel erp-tile p-4 flex items-center gap-3.5 group">
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/70 flex items-center justify-center text-lg shrink-0 group-hover:bg-amber-500 group-hover:text-white transition">
+                        <i class="fa-solid fa-boxes-packing"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h4 class="font-extrabold text-slate-900 text-sm truncate" data-i18n="pendingTransfers">Pending Transfers</h4>
+                        <p class="text-[11px] text-slate-500 truncate mt-0.5" data-i18n="pendingTransfersDesc">Track incoming & outgoing stock</p>
+                    </div>
+                </a>
+
+                <a href="./material-requests.html" class="erp-panel erp-tile p-4 flex items-center gap-3.5 group">
+                    <div class="w-12 h-12 rounded-xl bg-violet-50 text-violet-600 border border-violet-200/70 flex items-center justify-center text-lg shrink-0 group-hover:bg-violet-600 group-hover:text-white transition">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h4 class="font-extrabold text-slate-900 text-sm truncate" data-i18n="materialRequests">Material Requests</h4>
+                        <p class="text-[11px] text-slate-500 truncate mt-0.5" data-i18n="materialRequestsDesc">Pending & transferred requests</p>
+                    </div>
+                </a>
+
+                <a href="./sales-analytics.html" class="erp-panel erp-tile p-4 flex items-center gap-3.5 group">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/70 flex items-center justify-center text-lg shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h4 class="font-extrabold text-slate-900 text-sm truncate" data-i18n="salesAnalytics">Sales Analytics</h4>
+                        <p class="text-[11px] text-slate-500 truncate mt-0.5" data-i18n="salesAnalyticsDesc">Revenue & salesman leaderboard</p>
+                    </div>
+                </a>
             </div>
         </div>
     </main>
 
-    <!-- Modal Login -->
-    <div id="auth-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <!-- Authentication Modal -->
+    <div id="auth-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
-            <div class="bg-slate-900 text-white p-4 flex justify-between items-center">
-                <h3 class="font-bold text-sm" data-i18n="authTitle">ERPNext Authentication</h3>
-                <button onclick="closeAuthModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <h3 class="font-extrabold text-sm text-slate-900" data-i18n="authTitle">ERPNext Authentication</h3>
+                </div>
+                <button onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-700 w-8 h-8 rounded-lg hover:bg-slate-200/60 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
             </div>
             <form onsubmit="handleERPNextLogin(event)" class="p-5 space-y-4">
-                <div id="auth-error-msg" class="hidden p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl font-semibold"></div>
+                <div id="auth-error-msg" class="hidden p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-semibold"></div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="emailLabel">ERPNext Email:</label>
-                    <input type="text" id="login-email" required placeholder="e.g. 001a@almoosa.com.sa" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="emailLabel">ERPNext Email:</label>
+                    <input type="text" id="login-email" required data-i18n-placeholder="emailPlaceholder" placeholder="e.g. 001a@almoosa.com.sa" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500 transition">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="passwordLabel">Password:</label>
-                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="passwordLabel">Password:</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500 transition">
                 </div>
-                <div class="pt-2 flex gap-3">
-                    <button type="submit" id="login-btn" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl text-xs" data-i18n="loginBtn">Login</button>
-                    <button type="button" onclick="closeAuthModal()" class="px-4 py-2 border border-slate-300 text-slate-600 rounded-xl text-xs" data-i18n="cancel">Cancel</button>
+                <div class="pt-2 flex gap-2.5">
+                    <button type="submit" id="login-btn" class="erp-btn-primary flex-1 font-bold py-2.5 px-4 text-xs flex items-center justify-center gap-1.5" data-i18n="loginBtn">Login</button>
+                    <button type="button" onclick="closeAuthModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-bold transition" data-i18n="cancel">Cancel</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <footer class="bg-white border-t border-slate-200 py-3 text-center text-xs text-slate-400">
+    <footer class="bg-white border-t border-slate-200/90 py-3.5 text-center text-xs text-slate-500" data-i18n="footerText">
         Almoosa Trading Integration &copy; 2026
     </footer>
 
@@ -163,14 +253,168 @@
         };
 
         const translations = {
-            en: { brandTitle: "ALMOOSA TRADING", quickServices: "Quick Services", selectSection: "Select the required section to proceed", stockCheck: "Stock Check", stockCheckDesc: "Stock Check & Barcode Search", accessCheck: "Open Check", requiresLogin: "Requires Login", branchOpsDesc: "Branch Operations & Analytics", viewOperations: "View Operations", logout: "Logout", pendingTransfers: "Pending Transfers", pendingTransfersDesc: "View transfers (In/Out)", materialRequests: "Material Requests", materialRequestsDesc: "Requests status", salesAnalytics: "Sales Analytics", salesAnalyticsDesc: "Performance & Summary", branchOperationsTitle: "Store Operations Menus & Reports", authTitle: "ERPNext Authentication", emailLabel: "ERPNext Email:", passwordLabel: "Password:", loginBtn: "Login", cancel: "Cancel" },
-            ar: { brandTitle: "شركة الموسى التجارية", quickServices: "الخدمات السريعة", selectSection: "اختر القسم المطلوب للمتابعة والعمليات", stockCheck: "فحص المخزون", stockCheckDesc: "فحص المخزون والبحث بالباركود", accessCheck: "الدخول للفحص", requiresLogin: "يتطلب دخول", branchOpsDesc: "التحليلات وعمليات الفروع", viewOperations: "عرض القوائم", logout: "خروج", pendingTransfers: "التحويلات المعلقة", pendingTransfersDesc: "عرض أذون التحويل (صادر/وارد)", materialRequests: "طلبات المواد", materialRequestsDesc: "حالة الطلبات للمستودعات", salesAnalytics: "تحليلات المبيعات", salesAnalyticsDesc: "ملخص الأداء والمبيعات", branchOperationsTitle: "قوائم وتقارير عمليات الفروع", authTitle: "مصادقة ERPNext", emailLabel: "البريد الإلكتروني:", passwordLabel: "كلمة المرور:", loginBtn: "تسجيل الدخول", cancel: "إلغاء" },
-            hi: { brandTitle: "अलमूसा ट्रेडिंग", quickServices: "त्वरित सेवाएं", selectSection: "आगे बढ़ने के लिए आवश्यक अनुभाग का चयन करें", stockCheck: "स्टॉक जांच", requiresLogin: "लॉगिन आवश्यक है", logout: "लॉग आउट", pendingTransfers: "लंबित स्थानांतरण", materialRequests: "सामग्री अनुरोध", salesAnalytics: "बिक्री विश्लेषण", authTitle: "ERPNext प्रमाणीकरण", emailLabel: "ईमेल:", passwordLabel: "पासवर्ड:", loginBtn: "लॉगin", cancel: "रद्द करें" },
-            ur: { brandTitle: "ال موسی ٹریڈنگ", quickServices: "فوری خدمات", selectSection: "آگے بڑھنے کے لیے مطلوبہ سیکشن منتخب کریں", stockCheck: "اسٹاک چیک", requiresLogin: "لاگ ان درکار ہے", logout: "لاگ آؤٹ", pendingTransfers: "زالت التوا منتقلی", materialRequests: "مٹیریل کی درخواستیں", salesAnalytics: "سیلز تجزیات", authTitle: "ERPNext توثیق", emailLabel: "ای میل:", passwordLabel: "पासवर्ड:", loginBtn: "لاگ ان", cancel: "منسوخ" }
+            en: {
+                pageTitle: "Almoosa Trading - Enterprise Portal",
+                brandTitle: "ALMOOSA TRADING",
+                portalSubtitle: "Retail Operations Workspace",
+                workspaceBadge: "Operations Hub",
+                systemStatus: "System Active",
+                quickServices: "Quick Services",
+                selectSection: "Choose a workspace module below to get started",
+                inventoryTag: "Inventory",
+                stockCheck: "Stock Check",
+                stockCheckDesc: "Search by item code or barcode and inspect live stock across branches",
+                accessCheck: "Open Module",
+                storeOperations: "Store Operations",
+                branchOpsDesc: "Manage branch transfers, material requests, and daily sales analytics",
+                viewOperations: "Open Workspace",
+                installApp: "Install App",
+                logout: "Logout",
+                branchStockCheck: "Branch Stock Check",
+                branchStockCheckDesc: "Search stock in logged-in branch only",
+                pendingTransfers: "Pending Transfers",
+                pendingTransfersDesc: "Track incoming & outgoing stock",
+                materialRequests: "Material Requests",
+                materialRequestsDesc: "Pending & transferred requests",
+                salesAnalytics: "Sales Analytics",
+                salesAnalyticsDesc: "Revenue & salesman leaderboard",
+                branchOperationsTitle: "Store Operations Sub-Modules",
+                authTitle: "ERPNext Authentication",
+                emailLabel: "ERPNext Email:",
+                emailPlaceholder: "e.g. 001a@almoosa.com.sa",
+                passwordLabel: "Password:",
+                loginBtn: "Login",
+                verifyingBtn: "Verifying...",
+                invalidCreds: "Invalid credentials",
+                connError: "Connection Error",
+                cancel: "Cancel",
+                branchPrefix: "Branch",
+                footerText: "Almoosa Trading Integration © 2026"
+            },
+            ar: {
+                pageTitle: "شركة الموسى التجارية - بوابة المؤسسة",
+                brandTitle: "شركة الموسى التجارية",
+                portalSubtitle: "مساحة عمل عمليات الفروع",
+                workspaceBadge: "مركز العمليات",
+                systemStatus: "النظام نشط",
+                quickServices: "الخدمات السريعة",
+                selectSection: "اختر وحدة العمل المناسبة للبدء",
+                inventoryTag: "المخزون",
+                stockCheck: "فحص المخزون",
+                stockCheckDesc: "ابحث بالكود أو الباركود واستعرض الأرصدة اللحظية عبر الفروع",
+                accessCheck: "فتح الوحدة",
+                storeOperations: "عمليات الفروع",
+                branchOpsDesc: "إدارة تحويلات الفروع وطلبات المواد وتحليلات المبيعات",
+                viewOperations: "فتح مساحة العمل",
+                installApp: "تثبيت التطبيق",
+                logout: "خروج",
+                branchStockCheck: "بحث المخزون داخل الفروع",
+                branchStockCheckDesc: "الاستعلام عن رصيد الفرع المسجل فقط",
+                pendingTransfers: "التحويلات المعلقة",
+                pendingTransfersDesc: "متابعة التحويلات الواردة والصادرة",
+                materialRequests: "طلبات المواد",
+                materialRequestsDesc: "الطلبات المعلقة والمحوّلة",
+                salesAnalytics: "تحليلات المبيعات",
+                salesAnalyticsDesc: "الإيرادات وترتيب البائعين",
+                branchOperationsTitle: "وحدات عمليات الفروع",
+                authTitle: "مصادقة ERPNext",
+                emailLabel: "البريد الإلكتروني:",
+                emailPlaceholder: "مثال: 001a@almoosa.com.sa",
+                passwordLabel: "كلمة المرور:",
+                loginBtn: "تسجيل الدخول",
+                verifyingBtn: "جاري التحقق...",
+                invalidCreds: "بيانات الدخول غير صحيحة",
+                connError: "خطأ في الاتصال بالخادم",
+                cancel: "إلغاء",
+                branchPrefix: "الفرع",
+                footerText: "تكامل شركة الموسى التجارية © 2026"
+            },
+            hi: {
+                pageTitle: "अलमूसा ट्रेडिंग - एंटरप्राइज पोर्टल",
+                brandTitle: "अलमूसा ट्रेडिंग",
+                portalSubtitle: "रिटेल ऑपरेशंस वर्कस्पेस",
+                workspaceBadge: "ऑपरेशंस हब",
+                systemStatus: "सिस्टम सक्रिय",
+                quickServices: "त्वरित सेवाएं",
+                selectSection: "शुरू करने के लिए नीचे एक मॉड्यूल चुनें",
+                inventoryTag: "इन्वेंटरी",
+                stockCheck: "स्टॉक जांच",
+                stockCheckDesc: "आइटम कोड या बारकोड से खोजें और शाखाओं में लाइव स्टॉक देखें",
+                accessCheck: "मॉड्यूल खोलें",
+                storeOperations: "स्टोर संचालन",
+                branchOpsDesc: "शाखा स्थानांतरण, सामग्री अनुरोध और बिक्री विश्लेषण प्रबंधित करें",
+                viewOperations: "वर्कस्पेस खोलें",
+                installApp: "ऐप इंस्टॉल करें",
+                logout: "लॉग आउट",
+                branchStockCheck: "शाखा स्टॉक जांच",
+                branchStockCheckDesc: "केवल लॉग-इन शाखा में स्टॉक खोजें",
+                pendingTransfers: "लंबित स्थानांतरण",
+                pendingTransfersDesc: "आवक और जावक स्टॉक ट्रैक करें",
+                materialRequests: "सामग्री अनुरोध",
+                materialRequestsDesc: "लंबित और स्थानांतरित अनुरोध",
+                salesAnalytics: "बिक्री विश्लेषण",
+                salesAnalyticsDesc: "राजस्व और विक्रेता लीडरबोर्ड",
+                branchOperationsTitle: "स्टोर संचालन सब-मॉड्यूल",
+                authTitle: "ERPNext प्रमाणीकरण",
+                emailLabel: "ERPNext ईमेल:",
+                emailPlaceholder: "उदा. 001a@almoosa.com.sa",
+                passwordLabel: "पासवर्ड:",
+                loginBtn: "लॉगिन",
+                verifyingBtn: "सत्यापित किया जा रहा है...",
+                invalidCreds: "अमान्य लॉगिन विवरण",
+                connError: "कनेक्शन त्रुटि",
+                cancel: "रद्द करें",
+                branchPrefix: "शाखा",
+                footerText: "अलमूसा ट्रेडिंग इंटीग्रेशन © 2026"
+            },
+            ur: {
+                pageTitle: "الموسیٰ ٹریڈنگ - انٹرپرائز پورٹل",
+                brandTitle: "الموسیٰ ٹریڈنگ",
+                portalSubtitle: "ریٹیل آپریشنز ورک اسپیس",
+                workspaceBadge: "آپریشنز ہب",
+                systemStatus: "سسٹم فعال ہے",
+                quickServices: "فوری خدمات",
+                selectSection: "شروع کرنے کے لیے نیچے سے کوئی ماڈیول منتخب کریں",
+                inventoryTag: "انوینٹری",
+                stockCheck: "اسٹاک چیک",
+                stockCheckDesc: "آئٹم کوڈ یا بارکوڈ سے تلاش کریں اور برانچز میں لائیو اسٹاک دیکھیں",
+                accessCheck: "ماڈیول کھولیں",
+                storeOperations: "اسٹور آپریشنز",
+                branchOpsDesc: "برانچ ٹرانسفرز، مٹیریل درخواستیں اور سیلز تجزیات منظم کریں",
+                viewOperations: "ورک اسپیس کھولیں",
+                installApp: "ایپ انسٹال کریں",
+                logout: "لاگ آؤٹ",
+                branchStockCheck: "برانچ اسٹاک چیک",
+                branchStockCheckDesc: "صرف لاگ ان برانچ میں اسٹاک تلاش کریں",
+                pendingTransfers: "زیر التوا منتقلی",
+                pendingTransfersDesc: "آمد اور روانگی اسٹاک ٹریک کریں",
+                materialRequests: "مٹیریل کی درخواستیں",
+                materialRequestsDesc: "زیر التوا اور منتقل شدہ درخواستیں",
+                salesAnalytics: "سیلز تجزیات",
+                salesAnalyticsDesc: "آمدنی اور سیلز مین لیڈر بورڈ",
+                branchOperationsTitle: "اسٹور آپریشنز سب ماڈیولز",
+                authTitle: "ERPNext توثیق",
+                emailLabel: "ERPNext ای میل:",
+                emailPlaceholder: "مثال: 001a@almoosa.com.sa",
+                passwordLabel: "پاس ورڈ:",
+                loginBtn: "لاگ ان",
+                verifyingBtn: "تصدیق جاری ہے...",
+                invalidCreds: "غلط لاگ ان تفصیلات",
+                connError: "کنکشن میں خرابی",
+                cancel: "منسوخ کریں",
+                branchPrefix: "برانچ",
+                footerText: "الموسیٰ ٹریڈنگ انٹیگریشن © 2026"
+            }
         };
 
         let currentLang = localStorage.getItem('app_lang') || 'en';
         let isAuthenticated = false;
+        let lastAuthErrorKey = null;
+        let deferredInstallPrompt = null;
+
+        function t(key) {
+            return translations[currentLang]?.[key] ?? translations.en[key] ?? key;
+        }
 
         function changeLanguage(langCode) {
             currentLang = langCode;
@@ -180,19 +424,78 @@
 
         function applyLanguage() {
             const htmlRoot = document.getElementById('html-root');
-            document.getElementById('lang-selector').value = currentLang;
+            const langSelector = document.getElementById('lang-selector');
+            if (langSelector) langSelector.value = currentLang;
+
+            document.title = t('pageTitle');
             htmlRoot.setAttribute('lang', currentLang);
             htmlRoot.setAttribute('dir', (currentLang === 'ar' || currentLang === 'ur') ? 'rtl' : 'ltr');
 
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
-                if (translations[currentLang]?.[key]) el.innerText = translations[currentLang][key];
+                if (translations[currentLang]?.[key]) {
+                    el.innerText = translations[currentLang][key];
+                }
             });
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (translations[currentLang]?.[key]) {
+                    el.setAttribute('placeholder', translations[currentLang][key]);
+                }
+            });
+
+            const errBox = document.getElementById('auth-error-msg');
+            if (errBox && !errBox.classList.contains('hidden') && lastAuthErrorKey) {
+                errBox.innerText = t(lastAuthErrorKey);
+            }
+
+            const savedFullName = localStorage.getItem('erp_user_fullname') || localStorage.getItem('erp_user_email');
+            const savedBranch = localStorage.getItem('erp_user_branch');
+            updateCardAndUI(savedFullName, savedBranch);
         }
 
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const installBtn = document.getElementById('install-app-btn');
+            if (installBtn) installBtn.classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            const installBtn = document.getElementById('install-app-btn');
+            if (installBtn) installBtn.classList.add('hidden');
+        });
+
+        async function installDesktopOrMobileApp() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            const installBtn = document.getElementById('install-app-btn');
+            if (installBtn) installBtn.classList.add('hidden');
+        }
+
+        document.addEventListener('click', function (e) {
+            const anchor = e.target.closest('a');
+            if (!anchor) return;
+            const href = anchor.getAttribute('href');
+            if (!href || href.startsWith('#') || href.startsWith('http') || anchor.getAttribute('target') === '_blank') {
+                return;
+            }
+            if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
+                e.preventDefault();
+                window.location.href = href;
+            }
+        });
+
         window.addEventListener('DOMContentLoaded', () => {
-            applyLanguage();
             checkSavedSession();
+            applyLanguage();
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW error:', err));
+            }
         });
 
         function checkSavedSession() {
@@ -222,28 +525,30 @@
             const mainTitle = document.getElementById('card-main-title');
 
             if (isAuthenticated) {
-                const name = branchName || "Branch: N/A";
-                
-                mainTitle.innerText = fullName;
+                const name = branchName || `${t('branchPrefix')}: N/A`;
+
+                mainTitle.innerText = fullName || t('storeOperations');
                 cardInfoBox.innerHTML = `
-                    <div class="text-xs font-bold text-indigo-600 mt-0.5 flex items-center gap-1.5">
-                        <i class="fa-solid fa-location-dot text-indigo-500"></i> <span>${name}</span>
+                    <div class="text-xs font-bold text-indigo-600 mt-1 flex items-center gap-1.5 truncate">
+                        <i class="fa-solid fa-location-dot text-indigo-500 shrink-0"></i> <span class="truncate">${name}</span>
                     </div>
                 `;
 
-                // تحويل المربع إلى علامة صح كبيرة وواضحة (بدون كلمة Available)
                 badge.innerHTML = `<i class="fa-solid fa-check text-emerald-700 text-sm font-black"></i>`;
-                badge.className = 'w-7 h-7 flex items-center justify-center bg-emerald-100 rounded-lg shadow-inner';
+                badge.className = 'w-8 h-8 flex items-center justify-center bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl transition shrink-0';
                 logout.classList.remove('hidden');
             } else {
-                mainTitle.innerText = "Store Operations";
+                mainTitle.innerText = t('storeOperations');
                 cardInfoBox.innerHTML = `
-                    <p class="text-xs text-slate-500">Branch Operations & Analytics</p>
-                    <span class="inline-flex items-center text-xs font-bold text-indigo-600 mt-1"><span>View Operations</span> <i class="fa-solid fa-chevron-down text-[10px] mx-1"></i></span>
+                    <p class="leading-relaxed">${t('branchOpsDesc')}</p>
+                    <div class="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold text-indigo-600 group-hover:text-indigo-700">
+                        <span>${t('viewOperations')}</span>
+                        <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                    </div>
                 `;
 
-                badge.innerHTML = `<i class="fa-solid fa-shield-halved text-xs"></i>`;
-                badge.className = 'w-7 h-7 flex items-center justify-center bg-amber-100 text-amber-800 rounded-lg font-bold';
+                badge.innerHTML = `<i class="fa-solid fa-lock text-xs"></i>`;
+                badge.className = 'w-8 h-8 flex items-center justify-center bg-amber-50 text-amber-700 border border-amber-200 rounded-xl font-bold transition shrink-0';
                 logout.classList.add('hidden');
             }
         }
@@ -256,7 +561,9 @@
             }
         }
 
-        function closeAuthModal() { document.getElementById('auth-modal').classList.add('hidden'); }
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+        }
 
         async function handleERPNextLogin(e) {
             e.preventDefault();
@@ -266,7 +573,8 @@
             const err = document.getElementById('auth-error-msg');
 
             err.classList.add('hidden');
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying...';
+            lastAuthErrorKey = null;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${t('verifyingBtn')}`;
 
             try {
                 const res = await fetch(`${SERVER_URL}/api/method/login`, {
@@ -277,7 +585,7 @@
 
                 if (res.ok) {
                     isAuthenticated = true;
-                    
+
                     let fullName = email;
                     try {
                         const userRes = await fetch(`${SERVER_URL}/api/resource/User/${email}`, { method: "GET", headers: authHeaders });
@@ -287,7 +595,7 @@
                                 fullName = userData.data.full_name;
                             }
                         }
-                    } catch(err) {}
+                    } catch (fetchErr) {}
 
                     const branchName = getBranchInfo(email);
                     localStorage.setItem('erp_user_email', email);
@@ -299,14 +607,16 @@
 
                     document.getElementById('store-ops-dropdown-container').classList.remove('hidden');
                 } else {
-                    err.innerText = "Invalid credentials";
+                    lastAuthErrorKey = 'invalidCreds';
+                    err.innerText = t('invalidCreds');
                     err.classList.remove('hidden');
                 }
-            } catch (e) {
-                err.innerText = "Connection Error";
+            } catch (connErr) {
+                lastAuthErrorKey = 'connError';
+                err.innerText = t('connError');
                 err.classList.remove('hidden');
             } finally {
-                btn.innerHTML = translations[currentLang].loginBtn;
+                btn.innerHTML = t('loginBtn');
             }
         }
 

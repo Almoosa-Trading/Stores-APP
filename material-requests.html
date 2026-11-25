@@ -5,55 +5,856 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Almoosa Trading - Material Requests</title>
 
+    <!-- PWA & Mobile App Settings -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style> body { font-family: 'Inter', 'Cairo', sans-serif; } </style>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <style>
+        body { font-family: 'Inter', 'Cairo', sans-serif; background-color: #f1f5f9; }
+        .glass-header { background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(16px); }
+        .mr-card {
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.04);
+        }
+        .mr-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 30px -8px rgba(79, 70, 229, 0.14);
+            border-color: rgba(99, 102, 241, 0.45);
+        }
+    </style>
 </head>
-<body class="bg-slate-100 min-h-screen flex flex-col justify-between text-slate-800">
+<body class="min-h-screen flex flex-col justify-between text-slate-800">
 
-    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
-            <a href="./index.html" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">
-                <i class="fa-solid fa-arrow-right"></i> Back to Main
-            </a>
-            <span class="font-extrabold text-base tracking-wide">📋 Material Requests</span>
+    <!-- Header -->
+    <header class="glass-header text-white shadow-lg sticky top-0 z-50 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex justify-between items-center gap-2">
+            <div class="flex items-center gap-3">
+                <a href="./index.html" class="flex items-center gap-2 bg-slate-800/90 hover:bg-slate-700 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition border border-slate-700">
+                    <i class="fa-solid fa-arrow-left text-[10px]"></i> <span>Main Dashboard</span>
+                </a>
+                <span class="font-extrabold text-sm sm:text-base tracking-wide hidden sm:inline-flex items-center gap-2">
+                    <i class="fa-solid fa-clipboard-check text-purple-400"></i> Material Requests
+                </span>
+            </div>
+
+            <div class="flex items-center gap-2.5 bg-slate-800/90 border border-slate-700/80 px-3.5 py-1.5 rounded-xl text-xs shadow-inner max-w-[62vw]">
+                <div class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></div>
+                <i class="fa-solid fa-store text-indigo-400 shrink-0"></i>
+                <span id="header-branch-info" class="font-bold text-slate-200 truncate">Loading branch...</span>
+            </div>
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-3 sm:px-4 py-6 flex-grow w-full space-y-4">
-        <div class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <h2 class="text-lg font-bold text-slate-800">Material Requests Status</h2>
-            <div id="requests-results" class="overflow-x-auto">
-                <p class="text-indigo-600 text-xs animate-pulse"><i class="fa-solid fa-spinner fa-spin ml-2"></i> Loading requests...</p>
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 py-6 flex-grow w-full space-y-5">
+
+        <!-- Top Control Card -->
+        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-5">
+
+            <!-- Title & Refresh -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 pb-4">
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                        <span class="p-2 bg-purple-50 text-purple-600 rounded-xl border border-purple-100">
+                            <i class="fa-solid fa-boxes-stacked text-sm"></i>
+                        </span>
+                        <span>Material Requests Management (All History)</span>
+                    </h1>
+                    <p id="direction-subtitle" class="text-xs text-slate-500 mt-1">Showing all Material Requests where Source Shop is loading...</p>
+                </div>
+
+                <button onclick="triggerRefresh()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center gap-2 shadow-sm">
+                    <i id="refresh-icon" class="fa-solid fa-rotate-right text-[11px]"></i> <span>Refresh</span>
+                </button>
+            </div>
+
+            <!-- Primary Direction Tabs: From Your Shop (Default) vs To Your Shop -->
+            <div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-100 rounded-2xl border border-slate-200/80">
+                <button id="tab-dir-from" onclick="switchDirectionTab('from')" class="py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-md">
+                    <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                    <span>From Your Shop</span>
+                </button>
+                <button id="tab-dir-to" onclick="switchDirectionTab('to')" class="py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 hover:bg-white/60">
+                    <i class="fa-solid fa-arrow-down-to-bracket"></i>
+                    <span>To Your Shop</span>
+                </button>
+            </div>
+
+            <!-- Single-Row Date Filters: All | This Week | This Month (Default) | Single Range Input -->
+            <div class="flex flex-wrap items-center gap-2 bg-slate-50/90 border border-slate-200/80 rounded-2xl p-3">
+                <span class="text-[11px] font-bold text-slate-500 flex items-center gap-1.5 mr-1">
+                    <i class="fa-regular fa-calendar-days text-indigo-500"></i>
+                    <span>Date:</span>
+                </span>
+
+                <button id="date-btn-all" onclick="setDatePreset('all')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">
+                    الكل (All)
+                </button>
+                <button id="date-btn-week" onclick="setDatePreset('week')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">
+                    هذا الأسبوع (This Week)
+                </button>
+                <button id="date-btn-month" onclick="setDatePreset('month')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-indigo-600 text-white shadow-2xs">
+                    هذا الشهر (This Month)
+                </button>
+
+                <div class="relative flex items-center">
+                    <input type="text" id="custom-date-range" placeholder="من - إلى (From - To)" readonly class="w-56 text-xs font-bold text-slate-700 bg-white border border-slate-300 focus:border-indigo-600 rounded-xl pl-3 pr-8 py-1.5 shadow-2xs cursor-pointer focus:outline-none">
+                    <i class="fa-solid fa-calendar-range text-indigo-500 text-xs absolute right-2.5 pointer-events-none"></i>
+                </div>
+            </div>
+
+            <!-- Counterpart Branch Filter & Search -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-end justify-between gap-4">
+                <div class="w-full sm:w-96">
+                    <label id="branch-filter-label" class="block text-[11px] font-bold text-slate-600 mb-1.5 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-filter text-indigo-500 text-[10px]"></i>
+                        <span>Receiving Shop (الفرع المستلم):</span>
+                    </label>
+                    <div class="relative">
+                        <select id="counterpart-filter" onchange="renderFilteredRequests()" class="w-full text-xs border border-slate-300 rounded-2xl p-3 bg-slate-50/60 focus:outline-none focus:border-indigo-600 focus:bg-white font-semibold text-slate-700 transition appearance-none cursor-pointer">
+                            <option value="all">All Receiving Shops (جميع الفروع)</option>
+                        </select>
+                        <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-slate-400">
+                            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search by MR ID -->
+                <div class="w-full sm:w-72">
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1.5 uppercase tracking-wider">
+                        Search Request ID:
+                    </label>
+                    <div class="relative">
+                        <input type="text" id="mr-search-input" oninput="renderFilteredRequests()" placeholder="e.g. MAT-MR-..." class="w-full text-xs border border-slate-300 rounded-2xl pl-9 pr-3 py-3 bg-slate-50/60 focus:outline-none focus:border-indigo-600 focus:bg-white font-semibold text-slate-700">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Secondary Status Tabs: ALL | Pending | Transferred -->
+            <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
+                <button id="status-tab-all" onclick="switchStatusTab('all')" class="px-4 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-2 bg-slate-900 text-white shadow-xs">
+                    <span>All</span>
+                    <span id="count-all" class="bg-white/20 text-white px-2 py-0.5 rounded-full text-[10px]">0</span>
+                </button>
+
+                <button id="status-tab-pending" onclick="switchStatusTab('pending')" class="px-4 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    <i class="fa-regular fa-clock text-amber-500"></i>
+                    <span>Pending</span>
+                    <span id="count-pending" class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full text-[10px]">0</span>
+                </button>
+
+                <button id="status-tab-transferred" onclick="switchStatusTab('transferred')" class="px-4 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    <i class="fa-solid fa-circle-check text-emerald-500"></i>
+                    <span>Transferred</span>
+                    <span id="count-transferred" class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[10px]">0</span>
+                </button>
             </div>
         </div>
+
+        <!-- Results Container -->
+        <div id="requests-results" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="col-span-full py-16 text-center text-indigo-600 text-xs font-semibold space-y-2">
+                <i class="fa-solid fa-spinner fa-spin text-2xl"></i>
+                <p class="text-slate-500">Loading Material Requests...</p>
+            </div>
+        </div>
+
     </main>
+
+    <!-- Details Modal -->
+    <div id="mr-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-900 text-white p-5 flex justify-between items-center">
+                <div>
+                    <span class="text-[10px] uppercase font-mono tracking-wider text-purple-300 block">Material Request Items</span>
+                    <h3 id="modal-mr-title" class="text-base font-extrabold font-mono text-white">-</h3>
+                </div>
+                <button onclick="closeMrModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="bg-slate-50 px-6 py-3.5 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div>
+                    <span class="text-slate-400 text-[10px] uppercase font-bold block">Source Warehouse</span>
+                    <span id="modal-mr-source" class="font-bold text-slate-800">-</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 text-[10px] uppercase font-bold block">Receiving (Target) Warehouse</span>
+                    <span id="modal-mr-target" class="font-bold text-slate-800">-</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 text-[10px] uppercase font-bold block">Status & Date</span>
+                    <span id="modal-mr-meta" class="font-bold text-indigo-600">-</span>
+                </div>
+            </div>
+
+            <div class="p-5 overflow-y-auto flex-grow">
+                <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                    <table class="w-full text-xs text-left">
+                        <thead class="bg-slate-100 text-slate-600 uppercase font-bold text-[10px] border-b border-slate-200">
+                            <tr>
+                                <th class="p-3">Item Code</th>
+                                <th class="p-3">Item Name</th>
+                                <th class="p-3 text-center">Requested Qty</th>
+                                <th class="p-3 text-center">Sent Qty</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modal-mr-tbody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white px-6 py-3.5 border-t border-slate-200 flex justify-end">
+                <button onclick="closeMrModal()" class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-2 rounded-xl text-xs font-bold transition">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-white border-t border-slate-200 py-3 text-center text-xs text-slate-400">
+        Almoosa Trading Integration &copy; 2026
+    </footer>
 
     <script>
         const SERVER_URL = "https://87-237-225-155.nip.io";
         const API_KEY = "6f039a5a6130b79";
         const API_SECRET = "9e6d920a8fda252";
-        const authHeaders = { "Authorization": `token ${API_KEY}:${API_SECRET}`, "Content-Type": "application/json" };
+        const authHeaders = {
+            "Authorization": `token ${API_KEY}:${API_SECRET}`,
+            "Content-Type": "application/json"
+        };
 
-        window.addEventListener('DOMContentLoaded', fetchRequestsData);
+        const WAREHOUSE_MAP = {
+            "001": "001 - Unaizah - Almoosa - MAATC",
+            "002": "002 - Unaizah - Almoosa - MAATC",
+            "004": "004 - Alras - Almoosa - MAATC",
+            "005": "005 - Jeddah- Colins - MAATC",
+            "006": "006 - Alhfof - Almoosa - MAATC",
+            "007": "007 - Buridah - Almoosa - MAATC",
+            "011": "011 - Hail - Almoosa - MAATC",
+            "015": "015 - Jeddah- Almoosa Almahmal - MAATC",
+            "019": "019 - Geel Alnaka - MAATC",
+            "028": "028 - North of Buridah Almoosa - MAATC",
+            "031": "031 - Al Mousa Tabuk - MAATC",
+            "032": "032 - ONLINE POS - MAATC",
+            "034": "034 - Lacaly Jeddah - MAATC",
+            "035": "035 - Lacaly Hail - MAATC",
+            "036": "036 - Lacaly Dareen Mall - MAATC",
+            "037": "037 - Lacaly AlMahmal - MAATC"
+        };
+
+        let activeBranchCode = "019";
+        let activeWarehouseName = "";
+        let activeDirection = "from"; // 'from' | 'to'
+        let activeStatusTab = "all";  // 'all' | 'pending' | 'transferred'
+        let activeDatePreset = "month"; // 'all' | 'week' | 'month' (default) | 'custom'
+        let customRangeDates = { from: "", to: "" };
+        let rangePickerInstance = null;
+        let rawRequestsList = [];
+        let currentDirectionList = [];
+        let mrQuantitiesCache = {};
+        let lastApiMeta = { totalFetched: 0, errorMsg: "" };
+
+        function extractBranchCode(rawText) {
+            if (!rawText) return null;
+            const clean = String(rawText).trim().toLowerCase();
+
+            const prefixMatch = clean.match(/^(\d{3})(?=[a-z0-9@._\-\s]|$)/);
+            if (prefixMatch && WAREHOUSE_MAP[prefixMatch[1]]) {
+                return prefixMatch[1];
+            }
+
+            for (const code in WAREHOUSE_MAP) {
+                const tokenRegex = new RegExp(`(?:^|[^0-9])${code}(?:[^0-9]|$)`);
+                if (tokenRegex.test(clean)) {
+                    return code;
+                }
+            }
+            return null;
+        }
+
+        function resolveWarehouseFromSession() {
+            const email = (localStorage.getItem('erp_user_email') || "").trim();
+            const savedBranch = (localStorage.getItem('erp_user_branch') || "").trim();
+
+            const code = extractBranchCode(email) || extractBranchCode(savedBranch) || "019";
+            const warehouse = WAREHOUSE_MAP[code] || savedBranch || "019 - Geel Alnaka - MAATC";
+            return { code, warehouse, email };
+        }
+
+        function matchesBranch(warehouseValue, targetWarehouse, targetCode) {
+            if (!warehouseValue) return false;
+            const cleanVal = String(warehouseValue).trim().toLowerCase();
+            const cleanTarget = String(targetWarehouse || "").trim().toLowerCase();
+            if (cleanTarget && (cleanVal === cleanTarget || cleanVal.includes(cleanTarget))) {
+                return true;
+            }
+            if (targetCode) {
+                const tokenRegex = new RegExp(`(?:^|[^0-9])${targetCode}(?:[^0-9]|$)`);
+                return tokenRegex.test(cleanVal);
+            }
+            return false;
+        }
+
+        function initRangeDatePicker() {
+            const el = document.getElementById('custom-date-range');
+            if (!el || typeof flatpickr === "undefined") return;
+
+            rangePickerInstance = flatpickr(el, {
+                mode: "range",
+                dateFormat: "Y-m-d",
+                onChange: (selectedDates) => {
+                    if (selectedDates.length === 1) {
+                        const d = toYMD(selectedDates[0]);
+                        customRangeDates = { from: d, to: d };
+                        setDatePreset('custom');
+                    } else if (selectedDates.length >= 2) {
+                        const d1 = toYMD(selectedDates[0]);
+                        const d2 = toYMD(selectedDates[1]);
+                        customRangeDates = d1 <= d2 ? { from: d1, to: d2 } : { from: d2, to: d1 };
+                        setDatePreset('custom');
+                    }
+                }
+            });
+        }
+
+        // إجبار الروابط الداخلية على الفتح داخل نفس نافذة التطبيق (PWA Standalone)
+        document.addEventListener('click', function (e) {
+            const anchor = e.target.closest('a');
+            if (!anchor) return;
+            const href = anchor.getAttribute('href');
+            if (!href || href.startsWith('#') || href.startsWith('http') || anchor.getAttribute('target') === '_blank') {
+                return;
+            }
+            if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
+                e.preventDefault();
+                window.location.href = href;
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW error:', err));
+            }
+            initRangeDatePicker();
+
+            const session = resolveWarehouseFromSession();
+            activeBranchCode = session.code;
+            activeWarehouseName = session.warehouse;
+            document.getElementById('header-branch-info').innerText = session.email
+                ? `${activeWarehouseName} (${session.email})`
+                : activeWarehouseName;
+
+            document.getElementById('direction-subtitle').innerText =
+                `Showing all Material Requests where Source Shop is (${activeWarehouseName})`;
+
+            setDatePreset(activeDatePreset);
+            fetchRequestsData();
+        });
+
+        function triggerRefresh() {
+            const icon = document.getElementById('refresh-icon');
+            icon.classList.add('fa-spin');
+            mrQuantitiesCache = {};
+            fetchRequestsData().finally(() => {
+                setTimeout(() => icon.classList.remove('fa-spin'), 500);
+            });
+        }
+
+        function switchDirectionTab(dir) {
+            activeDirection = dir;
+            activeStatusTab = "all";
+
+            const btnFrom = document.getElementById('tab-dir-from');
+            const btnTo = document.getElementById('tab-dir-to');
+            const subtitle = document.getElementById('direction-subtitle');
+            const filterLabel = document.getElementById('branch-filter-label');
+
+            if (dir === 'from') {
+                btnFrom.className = "py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-md";
+                btnTo.className = "py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 hover:bg-white/60";
+                subtitle.innerText = `Showing all Material Requests where Source Shop is (${activeWarehouseName})`;
+                filterLabel.innerHTML = `<i class="fa-solid fa-filter text-indigo-500 text-[10px]"></i> <span>Receiving Shop (الفرع المستلم):</span>`;
+            } else {
+                btnTo.className = "py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-md";
+                btnFrom.className = "py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 hover:bg-white/60";
+                subtitle.innerText = `Showing all Material Requests where Target / Receiving Shop is (${activeWarehouseName})`;
+                filterLabel.innerHTML = `<i class="fa-solid fa-filter text-indigo-500 text-[10px]"></i> <span>Source Shop (الفرع المرسل):</span>`;
+            }
+
+            updateStatusTabsUI();
+            applyDirectionFilterAndRender();
+        }
+
+        function setDatePreset(preset) {
+            activeDatePreset = preset;
+
+            if (preset !== 'custom' && rangePickerInstance) {
+                rangePickerInstance.clear();
+                customRangeDates = { from: "", to: "" };
+            }
+
+            ['all', 'week', 'month'].forEach(p => {
+                const btn = document.getElementById(`date-btn-${p}`);
+                if (p === preset) {
+                    btn.className = "px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-indigo-600 text-white shadow-2xs";
+                } else {
+                    btn.className = "px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100";
+                }
+            });
+
+            const rangeInput = document.getElementById('custom-date-range');
+            if (preset === 'custom') {
+                rangeInput.className = "w-56 text-xs font-extrabold text-indigo-800 bg-indigo-50 border border-indigo-500 rounded-xl pl-3 pr-8 py-1.5 shadow-2xs cursor-pointer focus:outline-none";
+            } else {
+                rangeInput.className = "w-56 text-xs font-bold text-slate-700 bg-white border border-slate-300 focus:border-indigo-600 rounded-xl pl-3 pr-8 py-1.5 shadow-2xs cursor-pointer focus:outline-none";
+            }
+
+            renderFilteredRequests();
+        }
+
+        function toYMD(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function matchesDateFilter(txDateStr) {
+            if (activeDatePreset === "all") return true;
+            if (!txDateStr) return false;
+
+            const cleanDate = String(txDateStr).slice(0, 10);
+            const now = new Date();
+
+            if (activeDatePreset === "week") {
+                const dayOfWeek = now.getDay();
+                const startOfWeek = new Date(now);
+                startOfWeek.setDate(now.getDate() - dayOfWeek);
+                const endOfWeek = new Date(startOfWeek);
+                endOfWeek.setDate(startOfWeek.getDate() + 6);
+                return cleanDate >= toYMD(startOfWeek) && cleanDate <= toYMD(endOfWeek);
+            }
+
+            if (activeDatePreset === "month") {
+                const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+                const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+                return cleanDate >= toYMD(startOfMonth) && cleanDate <= toYMD(endOfMonth);
+            }
+
+            if (activeDatePreset === "custom") {
+                const { from, to } = customRangeDates;
+                if (from && cleanDate < from) return false;
+                if (to && cleanDate > to) return false;
+                return true;
+            }
+
+            return true;
+        }
+
+        function switchStatusTab(statusKey) {
+            activeStatusTab = statusKey;
+            updateStatusTabsUI();
+            renderFilteredRequests();
+        }
+
+        function updateStatusTabsUI() {
+            const tabs = ['all', 'pending', 'transferred'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`status-tab-${t}`);
+                if (t === activeStatusTab) {
+                    btn.className = "px-4 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-2 bg-slate-900 text-white shadow-xs";
+                } else {
+                    btn.className = "px-4 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200";
+                }
+            });
+        }
+
+        function isAllowedStatus(statusStr) {
+            const s = (statusStr || "").trim().toLowerCase();
+            if (!s || s === "draft" || s === "cancelled" || s === "canceled" || s === "stopped") {
+                return false;
+            }
+            return (
+                s === "pending" ||
+                s.includes("transfer") ||
+                s.includes("partial") ||
+                s === "ordered" ||
+                s === "partially ordered"
+            );
+        }
+
+        function classifyStatus(statusStr) {
+            const s = (statusStr || "").trim().toLowerCase();
+            if (s.includes("transfer") || s.includes("partial") || s === "ordered" || s === "partially ordered") {
+                return "transferred";
+            }
+            return "pending";
+        }
+
+        function formatDisplayStatus(statusStr) {
+            const s = (statusStr || "").trim().toLowerCase();
+            if (s.includes("partial")) {
+                return "Partial Transferred";
+            }
+            if (s.includes("transfer") || s === "ordered") {
+                return "Transferred";
+            }
+            return "Pending";
+        }
+
+        async function fetchAllMaterialRequestsBatched() {
+            const batchSize = 500;
+            let start = 0;
+            let allDocs = [];
+
+            while (true) {
+                const res = await fetch(`${SERVER_URL}/api/method/frappe.client.get_list`, {
+                    method: "POST",
+                    headers: authHeaders,
+                    body: JSON.stringify({
+                        doctype: "Material Request",
+                        fields: [
+                            "name",
+                            "status",
+                            "transaction_date",
+                            "schedule_date",
+                            "set_from_warehouse",
+                            "set_warehouse",
+                            "material_request_type",
+                            "per_ordered",
+                            "docstatus"
+                        ],
+                        filters: [
+                            ["docstatus", "=", 1],
+                            ["status", "not in", ["Draft", "Cancelled"]]
+                        ],
+                        order_by: "transaction_date desc, creation desc",
+                        limit_start: start,
+                        limit_page_length: batchSize
+                    })
+                });
+
+                const data = await res.json();
+                if (!res.ok || data.exc || data._server_messages) {
+                    throw new Error(data.message || data._server_messages || `HTTP ${res.status}`);
+                }
+
+                const pageRows = Array.isArray(data.message) ? data.message : [];
+                allDocs = allDocs.concat(pageRows);
+
+                if (pageRows.length < batchSize || allDocs.length >= 5000) {
+                    break;
+                }
+                start += batchSize;
+            }
+
+            return allDocs.filter(r => isAllowedStatus(r.status));
+        }
 
         async function fetchRequestsData() {
             const container = document.getElementById('requests-results');
+            lastApiMeta = { totalFetched: 0, errorMsg: "" };
+
+            container.innerHTML = `
+                <div class="col-span-full py-16 text-center text-indigo-600 text-xs font-semibold space-y-2">
+                    <i class="fa-solid fa-spinner fa-spin text-2xl"></i>
+                    <p class="text-slate-500">Loading Material Requests...</p>
+                </div>`;
+
             try {
-                const res = await fetch(`${SERVER_URL}/api/method/frappe.client.get_list`, {
-                    method: "POST", headers: authHeaders,
-                    body: JSON.stringify({ doctype: "Material Request", fields: ["name", "status", "transaction_date"], filters: [["docstatus", "<", 2]], limit_page_length: 30 })
+                const allDocs = await fetchAllMaterialRequestsBatched();
+                lastApiMeta.totalFetched = allDocs.length;
+                rawRequestsList = allDocs;
+
+                allDocs.forEach(r => {
+                    if (!mrQuantitiesCache[r.name]) {
+                        mrQuantitiesCache[r.name] = {
+                            requested: 0,
+                            sent: 0,
+                            loaded: false
+                        };
+                    }
+                });
+
+                applyDirectionFilterAndRender();
+            } catch (e) {
+                console.error("MR Fetch Error:", e);
+                lastApiMeta.errorMsg = e.message;
+                container.innerHTML = `
+                    <div class="col-span-full p-6 bg-red-50 border border-red-200 rounded-2xl text-center text-red-600 text-xs font-bold">
+                        Error fetching Material Requests: ${e.message}
+                    </div>`;
+            }
+        }
+
+        function applyDirectionFilterAndRender() {
+            currentDirectionList = rawRequestsList.filter(r => {
+                if (activeDirection === "from") {
+                    return matchesBranch(r.set_from_warehouse, activeWarehouseName, activeBranchCode);
+                } else {
+                    return matchesBranch(r.set_warehouse, activeWarehouseName, activeBranchCode);
+                }
+            });
+
+            populateCounterpartDropdown();
+            renderFilteredRequests();
+        }
+
+        function populateCounterpartDropdown() {
+            const select = document.getElementById('counterpart-filter');
+            const prevVal = select.value;
+
+            const fieldKey = activeDirection === "from" ? "set_warehouse" : "set_from_warehouse";
+            const defaultLabel = activeDirection === "from"
+                ? "All Receiving Shops (جميع الفروع المستلمة)"
+                : "All Source Shops (جميع الفروع المرسلة)";
+
+            const branches = [...new Set(currentDirectionList.map(r => r[fieldKey]).filter(Boolean))].sort();
+
+            let html = `<option value="all">${defaultLabel}</option>`;
+            branches.forEach(br => {
+                html += `<option value="${br}">${br}</option>`;
+            });
+            select.innerHTML = html;
+
+            if (branches.includes(prevVal)) {
+                select.value = prevVal;
+            }
+        }
+
+        function getStatusBadgeHTML(statusStr) {
+            const displayLabel = formatDisplayStatus(statusStr);
+            const bucket = classifyStatus(statusStr);
+
+            if (displayLabel === "Partial Transferred") {
+                return `<span class="inline-flex items-center gap-1 bg-sky-100 text-sky-800 border border-sky-200 px-2.5 py-1 rounded-full text-[10px] font-extrabold"><i class="fa-solid fa-circle-half-stroke"></i> Partial Transferred</span>`;
+            }
+            if (bucket === "transferred") {
+                return `<span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full text-[10px] font-extrabold"><i class="fa-solid fa-circle-check"></i> Transferred</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1 bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-full text-[10px] font-extrabold"><i class="fa-regular fa-clock"></i> Pending</span>`;
+        }
+
+        function formatQty(val) {
+            const num = parseFloat(val || 0);
+            return Number.isInteger(num) ? num.toLocaleString() : num.toLocaleString(undefined, { maximumFractionDigits: 2 });
+        }
+
+        async function hydrateQuantitiesForRows(rows) {
+            const targets = rows.filter(r => !mrQuantitiesCache[r.name]?.loaded).slice(0, 40);
+            if (targets.length === 0) return;
+
+            let updatedAny = false;
+            await Promise.all(targets.map(async (r) => {
+                try {
+                    const res = await fetch(`${SERVER_URL}/api/method/frappe.client.get`, {
+                        method: "POST",
+                        headers: authHeaders,
+                        body: JSON.stringify({ doctype: "Material Request", name: r.name })
+                    });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    const doc = data.message || {};
+                    const items = Array.isArray(doc.items) ? doc.items : [];
+
+                    let requested = 0;
+                    let sent = 0;
+
+                    items.forEach(it => {
+                        requested += parseFloat(it.qty || 0);
+                        sent += parseFloat(it.ordered_qty ?? it.transferred_qty ?? 0);
+                    });
+
+                    mrQuantitiesCache[r.name] = { requested, sent, loaded: true };
+                    updatedAny = true;
+                } catch (e) {
+                    // تجاهل الخطأ الفردي
+                }
+            }));
+
+            if (updatedAny) {
+                renderFilteredRequests(false);
+            }
+        }
+
+        function renderFilteredRequests(shouldHydrate = true) {
+            const container = document.getElementById('requests-results');
+            const selectedBranch = document.getElementById('counterpart-filter').value;
+            const searchQuery = document.getElementById('mr-search-input').value.trim().toLowerCase();
+            const counterpartField = activeDirection === "from" ? "set_warehouse" : "set_from_warehouse";
+
+            const baseFiltered = currentDirectionList.filter(r => {
+                const branchMatch = selectedBranch === "all" || r[counterpartField] === selectedBranch;
+                const searchMatch = !searchQuery || (r.name || "").toLowerCase().includes(searchQuery);
+                const dateMatch = matchesDateFilter(r.transaction_date);
+                return branchMatch && searchMatch && dateMatch;
+            });
+
+            const pendingCount = baseFiltered.filter(r => classifyStatus(r.status) === "pending").length;
+            const transferredCount = baseFiltered.filter(r => classifyStatus(r.status) === "transferred").length;
+
+            document.getElementById('count-all').innerText = baseFiltered.length;
+            document.getElementById('count-pending').innerText = pendingCount;
+            document.getElementById('count-transferred').innerText = transferredCount;
+
+            const finalRows = baseFiltered.filter(r => {
+                if (activeStatusTab === "all") return true;
+                return classifyStatus(r.status) === activeStatusTab;
+            });
+
+            if (finalRows.length === 0) {
+                const extraHint = lastApiMeta.totalFetched === 0
+                    ? "No submitted Material Requests found in Pending, Partial Transferred, or Transferred status."
+                    : `Scanned ${lastApiMeta.totalFetched} Material Requests; none matched current branch, date, or status filters.`;
+
+                container.innerHTML = `
+                    <div class="col-span-full p-12 bg-white border border-slate-200 rounded-3xl text-center space-y-2 shadow-xs">
+                        <i class="fa-solid fa-folder-open text-2xl text-slate-300"></i>
+                        <p class="text-slate-700 text-xs font-bold">No Material Requests found in this view.</p>
+                        <p class="text-slate-400 text-[11px]">${extraHint}</p>
+                    </div>`;
+                return;
+            }
+
+            let html = "";
+            finalRows.forEach(r => {
+                const counterpartLabel = activeDirection === "from" ? "Receiving Shop (المستلم)" : "Source Shop (المرسل)";
+                const counterpartValue = r[counterpartField] || "Not Specified";
+                const qInfo = mrQuantitiesCache[r.name] || { requested: 0, sent: 0, loaded: false };
+                const pct = qInfo.requested > 0
+                    ? Math.min(100, Math.round((qInfo.sent / qInfo.requested) * 100))
+                    : Math.min(100, Math.round(parseFloat(r.per_ordered || 0)));
+
+                html += `
+                    <div class="mr-card bg-white border border-slate-200/80 rounded-3xl p-5 flex flex-col justify-between space-y-4">
+                        <div class="flex justify-between items-start gap-2 border-b border-slate-100 pb-3.5">
+                            <div>
+                                <span class="text-[10px] font-mono text-slate-400 uppercase font-bold block">Request ID</span>
+                                <button onclick="openMrDetails('${r.name}')" class="text-xs font-extrabold font-mono text-indigo-600 hover:text-indigo-800 hover:underline flex items-center gap-1.5 mt-0.5 text-left">
+                                    <span>${r.name}</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                                </button>
+                            </div>
+                            ${getStatusBadgeHTML(r.status)}
+                        </div>
+
+                        <div class="space-y-3 text-xs">
+                            <div>
+                                <span class="text-[10px] font-bold text-slate-400 uppercase block mb-1">${counterpartLabel}:</span>
+                                <div class="bg-slate-50 border border-slate-200/70 px-3 py-2 rounded-xl font-bold text-slate-800 flex items-center gap-2 truncate">
+                                    <i class="fa-solid fa-store text-indigo-500 text-[11px] shrink-0"></i>
+                                    <span class="truncate">${counterpartValue}</span>
+                                </div>
+                            </div>
+
+                            <!-- 2 Quantities Breakdown: Requested | Sent -->
+                            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                                <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-2.5 text-center">
+                                    <span class="block text-[9px] font-bold text-indigo-500 uppercase">المطلوبة</span>
+                                    <span class="block text-[10px] text-indigo-400">Requested</span>
+                                    <span class="block text-sm font-extrabold text-indigo-800 mt-0.5">${qInfo.loaded ? formatQty(qInfo.requested) : '...'}</span>
+                                </div>
+
+                                <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-2.5 text-center">
+                                    <span class="block text-[9px] font-bold text-amber-600 uppercase">المرسلة</span>
+                                    <span class="block text-[10px] text-amber-500">Sent</span>
+                                    <span class="block text-sm font-extrabold text-amber-800 mt-0.5">${qInfo.loaded ? formatQty(qInfo.sent) : '...'}</span>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-between items-center pt-1 text-[11px] text-slate-500">
+                                <span><i class="fa-regular fa-calendar text-slate-400 mr-1"></i> ${r.transaction_date || '-'}</span>
+                                <span class="font-bold text-slate-700">Transferred: ${pct}%</span>
+                            </div>
+
+                            <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                                <div class="bg-indigo-600 h-full rounded-full transition-all" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+
+            if (shouldHydrate) {
+                hydrateQuantitiesForRows(finalRows);
+            }
+        }
+
+        async function openMrDetails(mrName) {
+            const modal = document.getElementById('mr-modal');
+            const tbody = document.getElementById('modal-mr-tbody');
+
+            document.getElementById('modal-mr-title').innerText = mrName;
+            document.getElementById('modal-mr-source').innerText = "Loading...";
+            document.getElementById('modal-mr-target').innerText = "Loading...";
+            document.getElementById('modal-mr-meta').innerText = "-";
+            tbody.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-indigo-600 text-xs"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Loading items...</td></tr>`;
+            modal.classList.remove('hidden');
+
+            try {
+                const res = await fetch(`${SERVER_URL}/api/method/frappe.client.get`, {
+                    method: "POST",
+                    headers: authHeaders,
+                    body: JSON.stringify({ doctype: "Material Request", name: mrName })
                 });
                 const data = await res.json();
-                let rows = data.message || [];
-                if (rows.length > 0) {
-                    let html = `<table class="w-full text-xs text-right bg-white rounded-xl overflow-hidden border"><thead class="bg-slate-800 text-white"><tr><th class="p-2.5">Request ID</th><th class="p-2.5">Date</th><th class="p-2.5">Status</th></tr></thead><tbody>`;
-                    rows.forEach(r => { html += `<tr class="border-b hover:bg-slate-50"><td class="p-2.5 font-bold font-mono text-indigo-600">${r.name}</td><td class="p-2.5">${r.transaction_date}</td><td class="p-2.5"><span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded-md font-bold">${r.status}</span></td></tr>`; });
-                    container.innerHTML = html + `</tbody></table>`;
-                } else { container.innerHTML = `<p class="text-slate-500 text-xs p-3">No material requests found.</p>`; }
-            } catch(e) { container.innerHTML = `<p class="text-red-500 text-xs p-3">Error fetching requests.</p>`; }
+                const doc = data.message || {};
+
+                document.getElementById('modal-mr-source').innerText = doc.set_from_warehouse || "-";
+                document.getElementById('modal-mr-target').innerText = doc.set_warehouse || "-";
+                document.getElementById('modal-mr-meta').innerText = `${formatDisplayStatus(doc.status)} • ${doc.transaction_date || '-'}`;
+
+                const items = Array.isArray(doc.items) ? doc.items : [];
+                if (items.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-slate-400 text-xs">No items found.</td></tr>`;
+                    return;
+                }
+
+                let reqSum = 0, sentSum = 0;
+                tbody.innerHTML = items.map(it => {
+                    const q = parseFloat(it.qty || 0);
+                    const s = parseFloat(it.ordered_qty ?? it.transferred_qty ?? 0);
+                    reqSum += q;
+                    sentSum += s;
+
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-3 font-mono font-bold text-indigo-600">${it.item_code || '-'}</td>
+                            <td class="p-3 text-slate-700">${it.item_name || '-'}</td>
+                            <td class="p-3 text-center font-bold text-slate-800">${formatQty(q)}</td>
+                            <td class="p-3 text-center font-bold text-amber-700">${formatQty(s)}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                mrQuantitiesCache[mrName] = { requested: reqSum, sent: sentSum, loaded: true };
+                renderFilteredRequests(false);
+            } catch (e) {
+                tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-red-500 text-xs">Failed to load items.</td></tr>`;
+            }
         }
+
+        function closeMrModal() {
+            document.getElementById('mr-modal').classList.add('hidden');
+        }
+
+        window.addEventListener('click', (e) => {
+            const modal = document.getElementById('mr-modal');
+            if (e.target === modal) closeMrModal();
+        });
     </script>
 </body>
 </html>
