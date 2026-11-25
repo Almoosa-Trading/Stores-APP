@@ -553,7 +553,7 @@
                 const pageRows = Array.isArray(data.message) ? data.message : [];
                 allDocs = allDocs.concat(pageRows);
 
-                if (pageRows.length < batchSize || allDocs.length >= 5000) {
+                if (pageRows.length < batchSize || allDocs.length >= 20000) {
                     break;
                 }
                 start += batchSize;
