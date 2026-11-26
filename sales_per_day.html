@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="htmlRoot">
+<head>
+<link rel="manifest" href="./manifest.json">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title data-i18n="sales_per_day_page_title">المبيعات اليومية - الموسى ERP</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<!-- تضمين مكتبة Chart.js للرسم البياني الاحترافي -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="style.css?v=2026.37">
+<script src="app.js" defer></script>
+<style>
+:root {
+  --navy-sidebar: #0f172a;
+  --navy-topbar: #0b1120;
+  --blue-primary: #1d4ed8;
+  --blue-accent: #2563eb;
+  --bg-body: #f1f5f9;
+  --bg-card: #ffffff;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --radius: 14px;
+  --shadow: 0 4px 14px rgba(15,23,42,0.05);
+}
+[data-theme="dark"] {
+  --bg-body: #0b1120;
+  --bg-card: #1e293b;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --border: #334155;
+}
+body {
+  font-family: 'Cairo', 'Inter', 'Noto Sans Devanagari', 'Noto Nastaliq Urdu', sans-serif;
+  background: var(--bg-body);
+  color: var(--text-main);
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  transition: background 0.3s, color 0.3s;
+}
+.app-layout { display: flex; min-height: 100vh; }
+.sidebar {
+  position: fixed; top: 0; bottom: 0; inset-inline-start: 0; width: 250px;
+  background: var(--navy-sidebar); color: #cbd5e1; z-index: 110; display: flex; flex-direction: column;
+  border-inline-end: 1px solid rgba(255,255,255,0.07); transition: transform 0.25s ease;
+}
+.sidebar-brand-header {
+  height: 60px; padding: 0 18px; display: flex; align-items: center; gap: 11px;
+  background: var(--navy-topbar); border-bottom: 1px solid rgba(255,255,255,0.07); flex-shrink: 0;
+}
+.brand-fogo-icon {
+  width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg,#2563eb 0%,#4f46e5 100%);
+  color: #ffffff; display: grid; place-items: center; font-size: 15px; flex-shrink: 0;
+}
+.brand-text-group .brand-name { font-size: 15px; font-weight: 800; color: #ffffff; display: block; line-height: 1.15; }
+.brand-text-group .brand-sub { font-size: 10.5px; font-weight: 700; color: #60a5fa; display: block; }
+.sidebar-scroll-area { flex: 1; overflow-y: auto; padding: 12px; }
+.sidebar-scroll-area::-webkit-scrollbar { width: 4px; }
+.sidebar-scroll-area::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 4px; }
+.nav-section-caption { font-size: 10.5px; font-weight: 700; color: #64748b; padding: 12px 12px 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+.nav-item { margin-bottom: 4px; }
+.nav-link-btn, .nav-accordion-btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 9.5px 12px;
+  border-radius: 9px; border: 1px solid transparent; background: transparent; color: #cbd5e1;
+  font-family: inherit; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; transition: all 0.15s ease;
+}
+.nav-left { display: flex; align-items: center; gap: 10px; }
+.nav-left i { width: 18px; text-align: center; font-size: 13.5px; color: #94a3b8; }
+.nav-link-btn:hover, .nav-accordion-btn:hover { background: rgba(255,255,255,0.07); color: #ffffff; }
+.nav-link-btn.active { background: #2563eb; color: #ffffff; box-shadow: 0 4px 12px rgba(37,99,235,0.35); }
+.nav-link-btn.active .nav-left i { color: #ffffff; }
+.chevron-icon { font-size: 10px; color: #94a3b8; transition: transform 0.2s ease; }
+.nav-item.open > .nav-accordion-btn .chevron-icon { transform: rotate(-90deg); }
+html[dir="ltr"] .nav-item.open > .nav-accordion-btn .chevron-icon { transform: rotate(90deg); }
+.submenu { display: none; flex-direction: column; gap: 2px; margin-top: 3px; margin-bottom: 6px; padding-inline-start: 14px; border-inline-start: 1.5px solid rgba(255,255,255,0.12); margin-inline-start: 16px; }
+.nav-item.open > .submenu { display: flex; }
+.submenu a { display: flex; align-items: center; gap: 9px; padding: 6.5px 10px; border-radius: 7px; color: #94a3b8; text-decoration: none; font-size: 12px; font-weight: 600; }
+.submenu a:hover { background: rgba(37,99,235,0.22); color: #ffffff; }
+.submenu a.active { color: #38bdf8; background: rgba(56,189,248,0.1); }
+.submenu a i { font-size: 5px; color: #60a5fa; }
+
+/* Topbar Styling */
+.app-topbar {
+  position: fixed; top: 0; inset-inline-start: 250px; inset-inline-end: 0; height: 60px;
+  background: var(--navy-topbar); color: #ffffff; display: flex; align-items: center; justify-content: space-between;
+  padding-inline: 20px; z-index: 100; border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.topbar-right-actions { display: flex; align-items: center; gap: 10px; }
+.topbar-btn {
+  width: 36px; height: 36px; border-radius: 9px; background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.14); color: #e2e8f0; display: grid; place-items: center; cursor: pointer; transition: 0.2s;
+}
+.topbar-btn:hover { background: #2563eb; color: #fff; border-color: #2563eb; }
+.lang-select-top {
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: #ffffff;
+  height: 36px; padding-inline: 10px; border-radius: 9px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; outline: none;
+}
+.lang-select-top option { background: #0f172a; color: #ffffff; }
+
+.app-main-content { flex-grow: 1; margin-inline-start: 250px; margin-top: 60px; padding: 22px; background: var(--bg-body); overflow-y: auto; min-width: 0; }
+.mobile-container { width: 100%; max-width: 1350px; margin: 0 auto; }
+.view-hidden { display: none !important; }
+
+/* Hero Card Modern Redesign */
+.hero-card {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #1d4ed8 100%);
+  color: white; border-radius: 20px; padding: 22px; margin-bottom: 25px;
+  box-shadow: 0 15px 35px -8px rgba(29, 78, 216, 0.45); border: 2px solid #3b82f6; position: relative;
+}
+.hero-embedded-controls {
+  display: flex; flex-direction: column; gap: 14px; padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15); margin-bottom: 16px;
+}
+.period-chips {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%;
+}
+@media (min-width: 768px) {
+  .period-chips { grid-template-columns: repeat(6, 1fr); }
+}
+.chip {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  padding: 8px 6px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  color: #e2e8f0;
+  transition: all 0.2s;
+}
+.chip:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+.chip.active {
+  background: #2563eb;
+  color: white;
+  border-color: #60a5fa;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+.hero-controls-grid {
+  display: grid; grid-template-columns: 1fr; gap: 12px; width: 100%;
+}
+@media(min-width: 992px) { .hero-controls-grid { grid-template-columns: 1fr 1fr; align-items: center; gap: 16px; } }
+.hero-control-group { display: flex; flex-direction: column; gap: 5px; position: relative; width: 100%; }
+.hero-control-label { font-size: 11px; color: #94a3b8; font-weight: 700; }
+.hero-select, .hero-date-btn {
+  background: rgba(15, 23, 42, 0.7); border: 1.5px solid rgba(255, 255, 255, 0.2); color: #fff;
+  padding: 8px 12px; border-radius: 10px; font-size: 11.5px; font-weight: 700; outline: none;
+  cursor: pointer; height: 38px; width: 100%; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box;
+}
+.hero-select option { background: #1e293b; color: #fff; }
+
+.calendar-container {
+  border: 2px solid var(--border); border-radius: 14px; padding: 14px; background: var(--bg-card);
+  display: none; position: absolute; top: 65px; left: 0; z-index: 1000; width: 310px;
+  box-shadow: 0 15px 30px rgba(0,0,0,0.25); color: var(--text-main);
+}
+.calendar-container.open { display: block; }
+.calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 13px; font-weight: 800; color: var(--text-main); }
+.calendar-header button { background: none; border: 2px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 12px; color: var(--text-main); font-weight: 700; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+.calendar-day-name { font-size: 11px; color: var(--text-muted); font-weight: 800; padding-bottom: 6px; }
+.calendar-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: var(--bg-body); color: var(--text-main); border-radius: 8px; cursor: pointer; border: 1px solid var(--border); }
+.calendar-day.selected { background: var(--blue-accent); color: white; border-color: var(--blue-accent); }
+.calendar-day.in-range { background: #bfdbfe; color: var(--blue-primary); }
+
+.hero-grid-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media(min-width: 768px) { .hero-grid-stats { grid-template-columns: repeat(4, 1fr); } }
+.hero-sub-stat-box { background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(10px); padding: 12px 14px; border-radius: 12px; border: 1.5px solid rgba(255, 255, 255, 0.15); }
+.hero-sub-stat-box label { font-size: 11px; color: #cbd5e1; display: block; margin-bottom: 4px; font-weight: 700; }
+.hero-sub-stat-box span { font-size: 13px; font-weight: 800; color: #ffffff; }
+.hero-sub-stat-box.profit-box { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.35); }
+.hero-sub-stat-box.profit-box span { color: #34d399; }
+
+/* Chart Section (Below Hero Card) */
+.chart-section-card {
+  background: var(--bg-card); border-radius: 18px; padding: 22px; box-shadow: var(--shadow);
+  margin-bottom: 25px; border: 2px solid var(--border);
+}
+.chart-container-box { position: relative; width: 100%; height: 320px; }
+
+.section-header-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.section-header { font-size: 15px; font-weight: 800; margin-bottom: 0; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+.view-toggle-group { display: flex; background: var(--bg-card); border: 2px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px; }
+.view-mode-btn { background: transparent; border: none; padding: 6px 12px; border-radius: 8px; font-size: 11.5px; font-weight: 800; color: var(--text-muted); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.view-mode-btn.active { background: var(--blue-accent); color: white; box-shadow: 0 2px 8px rgba(37,99,235,0.25); }
+
+/* Days Cards Layout */
+.days-cards-list { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 30px; align-items: start; }
+.day-card { background: var(--bg-card); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); border: 2px solid var(--border); display: flex; flex-direction: column; gap: 15px; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; cursor: pointer; }
+.day-card:hover { transform: translateY(-2px); border-color: var(--blue-accent); box-shadow: 0 10px 25px rgba(0,0,0,0.12); }
+.day-card.open { border-color: #0284c7; }
+.day-card-header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 12px; border-bottom: 2px dashed var(--border); }
+.day-title-area h3 { font-size: 15px; font-weight: 800; color: var(--text-main); margin: 0 0 6px 0; display: flex; align-items: center; gap: 6px; }
+.day-badge { display: inline-block; background: rgba(37,99,235,0.1); color: var(--blue-accent); border: 1.5px solid rgba(37,99,235,0.25); padding: 3px 10px; border-radius: 8px; font-size: 11px; font-weight: 800; }
+.day-main-amount { text-align: left; }
+.day-main-amount .val { font-size: 17px; font-weight: 800; color: var(--text-main); line-height: 1.2; }
+.day-main-amount .lbl { font-size: 10px; color: var(--text-muted); font-weight: 700; }
+
+.day-boxes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.day-boxes-grid.two-cols { grid-template-columns: repeat(2, 1fr); }
+.mini-square { background: var(--bg-body); padding: 10px 8px; border-radius: 10px; border: 1.5px solid var(--border); text-align: center; }
+.mini-square .s-lbl { font-size: 10px; color: var(--text-muted); margin-bottom: 4px; display: block; font-weight: 700; }
+.mini-square .s-val { font-size: 11.5px; font-weight: 800; color: var(--text-main); }
+.mini-square.disc-sq { background: rgba(239, 68, 68, 0.08); border-color: rgba(239, 68, 68, 0.25); }
+.mini-square.disc-sq .s-lbl, .mini-square.disc-sq .s-val { color: #dc2626; }
+.mini-square.vat-sq { background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.25); }
+.mini-square.vat-sq .s-lbl, .mini-square.vat-sq .s-val { color: #d97706; }
+
+.day-profit-bar { background: rgba(16, 185, 129, 0.1); border: 1.5px solid rgba(16, 185, 129, 0.25); padding: 10px 14px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; }
+.day-profit-bar .p-title { font-size: 12px; font-weight: 800; color: #10b981; display: flex; align-items: center; gap: 6px; }
+.day-profit-bar .p-num { font-size: 13.5px; font-weight: 800; color: #10b981; }
+
+.day-branches-trigger { background: var(--bg-body); border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 11.5px; font-weight: 800; color: var(--blue-accent); display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+.day-branches-panel { display: none; margin-top: 4px; padding-top: 12px; border-top: 2px solid var(--border); flex-direction: column; gap: 8px; }
+.day-card.open .day-branches-panel { display: flex; }
+
+.branch-mini-card { background: var(--bg-body); border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.branch-mini-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; }
+.branch-mini-top .b-sales { color: var(--blue-accent); font-weight: 900; }
+.branch-mini-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.b-metric { background: var(--bg-card); padding: 6px; border-radius: 8px; border: 1px solid var(--border); text-align: center; }
+.b-metric span { display: block; font-size: 9.5px; color: var(--text-muted); font-weight: 700; margin-bottom: 2px; }
+.b-metric strong { font-size: 11px; font-weight: 800; color: var(--text-main); }
+.b-metric.b-profit { background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.25); }
+.b-metric.b-profit span, .b-metric.b-profit strong { color: #047857; }
+
+/* Table View */
+.table-view-card { background: var(--bg-card); border-radius: 16px; border: 2px solid var(--border); box-shadow: var(--shadow); overflow-x: auto; margin-bottom: 30px; }
+.daily-grid-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; }
+.daily-grid-table th, .daily-grid-table td { border-bottom: 1px solid var(--border); padding: 12px 10px; font-weight: 700; white-space: nowrap; color: var(--text-main); }
+.daily-grid-table th { background: var(--navy-sidebar); color: white; font-weight: 800; }
+.branch-sub-row td { background: rgba(2, 132, 199, 0.04) !important; font-size: 11px !important; padding: 8px 10px !important; }
+
+.status-msg { text-align: center; padding: 30px; color: var(--text-muted); font-size: 13px; font-weight: 700; grid-column: 1 / -1; }
+
+@media (min-width: 768px) {
+  .mobile-container { max-width: 1350px !important; }
+  .hero-grid-stats { grid-template-columns: repeat(4, 1fr) !important; }
+  .days-cards-list:not(.view-hidden) { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 18px !important; }
+}
+</style>
+</head>
+<body data-theme="light">
+<div class="app-layout">
+  <!-- القائمة الجانبية الموحدة والمترجمة بالكامل -->
+  <aside class="sidebar" id="sidebarMenu">
+    <div class="sidebar-brand-header">
+      <div class="brand-fogo-icon"><i class="fa-solid fa-chart-simple"></i></div>
+      <div class="brand-text-group">
+        <span class="brand-name" data-i18n="brand_name">الموسى ERP</span>
+        <span class="brand-sub" data-i18n="brand_sub">Financial & Retail</span>
+      </div>
+    </div>
+    <div class="sidebar-scroll-area">
+      <div class="nav-section-caption" data-i18n="menu_caption">القائمة الرئيسية</div>
+      
+      <div class="nav-item">
+        <a href="./index.html" class="nav-link-btn">
+          <span class="nav-left">
+            <i class="fa-solid fa-table-cells-large"></i>
+            <span data-i18n="nav_dashboard">لوحة التحكم</span>
+          </span>
+        </a>
+      </div>
+
+      <div class="nav-item open">
+        <button type="button" class="nav-accordion-btn">
+          <span class="nav-left">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span data-i18n="nav_sales">المبيعات</span>
+          </span>
+          <i class="fa-solid fa-chevron-left chevron-icon"></i>
+        </button>
+        <div class="submenu">
+          <a href="./Sales.html"><i class="fa-solid fa-circle"></i><span data-i18n="nav_sales_summary">ملخص المبيعات</span></a>
+          <a href="./sales_group.html"><i class="fa-solid fa-circle"></i><span data-i18n="nav_sales_group">المبيعات حسب المجموعة</span></a>
+          <a href="./supplier_sales.html"><i class="fa-solid fa-circle"></i><span data-i18n="nav_sales_supplier">المبيعات حسب المورد</span></a>
+          <a href="./sales_per_day.html" class="active"><i class="fa-solid fa-circle"></i><span data-i18n="nav_sales_per_day">المبيعات اليومية</span></a>
+        </div>
+      </div>
+
+      <div class="nav-item open">
+        <button type="button" class="nav-accordion-btn">
+          <span class="nav-left">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span data-i18n="nav_purchase">المشتريات</span>
+          </span>
+          <i class="fa-solid fa-chevron-left chevron-icon"></i>
+        </button>
+        <div class="submenu">
+          <a href="./purchases.html"><i class="fa-solid fa-circle"></i><span data-i18n="nav_purchases_list">قوائم المشتريات</span></a>
+          <a href="./purchase_comparieso.html"><i class="fa-solid fa-circle"></i><span data-i18n="nav_purchase_comparison">تحليل المشتريات والمبيعات</span></a>
+        </div>
+      </div>
+
+      <div class="nav-item open">
+        <button type="button" class="nav-accordion-btn">
+          <span class="nav-left">
+            <i class="fa-solid fa-warehouse"></i>
+            <span data-i18n="nav_warehouse">إدارة المستودعات</span>
+          </span>
+          <i class="fa-solid fa-chevron-left chevron-icon"></i>
+        </button>
+        <div class="submenu">
+          <a href="./warhouse.html"><i class="fa-solid fa-circle"></i><span data-i18n="nav_warehouse_staff">أداء موظفي المستودع</span></a>
+        </div>
+      </div>
+
+      <div class="nav-section-caption" data-i18n="support_caption">الحساب والنظام</div>
+      <div class="nav-item">
+        <button type="button" class="nav-link-btn" id="logoutBtn">
+          <span class="nav-left">
+            <i class="fa-solid fa-power-off" style="color:#f87171;"></i>
+            <span data-i18n="nav_logout">تسجيل الخروج</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- شريط العلوي (TopBar) -->
+  <header class="app-topbar">
+    <div style="font-size: 16px; font-weight: 800;" data-i18n="nav_sales_per_day">المبيعات اليومية</div>
+    <div class="topbar-right-actions">
+      <button type="button" class="topbar-btn" id="refreshBtn" data-i18n-title="title_refresh" title="تحديث البيانات" onclick="loadDailySales()">
+        <i class="fa-solid fa-rotate"></i>
+      </button>
+      <select id="langSelect" class="lang-select-top" onchange="setLanguage(this.value)" aria-label="Language Selector">
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+        <option value="ur">اردو</option>
+      </select>
+      <button type="button" class="topbar-btn" id="darkModeToggleBtn" data-i18n-title="title_darkmode" title="الوضع الليلي">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+      <button type="button" class="topbar-btn" id="fullscreenBtn" data-i18n-title="title_fullscreen" title="ملء الشاشة">
+        <i class="fa-solid fa-expand"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main-content">
+    <div class="mobile-container">
+
+      <!-- Hero Card المدمج مع فلاتر الفترات ومؤشرات المبيعات بداخله -->
+      <div class="hero-card">
+        <div class="hero-embedded-controls">
+          <div class="period-chips">
+            <div class="chip" data-preset="today" onclick="setPreset('today', this)" data-i18n="chip_today">اليوم</div>
+            <div class="chip" data-preset="yesterday" onclick="setPreset('yesterday', this)" data-i18n="chip_yesterday">أمس</div>
+            <div class="chip" data-preset="week" onclick="setPreset('week', this)" data-i18n="chip_week">هذا الأسبوع</div>
+            <div class="chip" data-preset="month" onclick="setPreset('month', this)" data-i18n="chip_month">هذا الشهر</div>
+            <div class="chip" data-preset="year" onclick="setPreset('year', this)" data-i18n="chip_year">هذه السنة</div>
+            <div class="chip" data-preset="custom" onclick="toggleCalendar()" data-i18n="chip_custom">📅 مخصص</div>
+          </div>
+
+          <div class="hero-controls-grid">
+            <div class="hero-control-group">
+              <label class="hero-control-label" data-i18n="label_time_range">النطاق الزمني:</label>
+              <div class="hero-date-btn" onclick="toggleCalendar()"><span id="dateButtonText" data-i18n="btn_choose_range">اختر التاريخ...</span><span>▼</span></div>
+              <div class="calendar-container" id="calendarContainer" onclick="event.stopPropagation()">
+                <div class="calendar-header"><button type="button" onclick="changeMonth(-1)">&#9664;</button><span id="calendarTitle">أكتوبر 2026</span><button type="button" onclick="changeMonth(1)">&#9654;</button></div>
+                <div class="calendar-grid" id="calendarDaysGrid"></div>
+              </div>
+            </div>
+            <div class="hero-control-group">
+              <label class="hero-control-label" data-i18n="label_branch">الفرع:</label>
+              <select id="branchSelect" class="hero-select" onchange="onBranchFilterChange()">
+                <option value="ALL" data-i18n="opt_all_branches">جميع الفروع</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-grid-stats">
+          <div class="hero-sub-stat-box"><label data-i18n="sum_after_disc">مبيعات بعد الخصم (شامل الضريبة):</label><span id="sumSalesAfterDiscount">0.00 SAR</span></div>
+          <div class="hero-sub-stat-box"><label data-i18n="sum_net_sales">صافي المبيعات (بدون الضريبة):</label><span id="sumNetSales">0.00 SAR</span></div>
+          <div class="hero-sub-stat-box"><label data-i18n="sum_cost">إجمالي التكلفة:</label><span id="sumTotalCost">0.00 SAR</span></div>
+          <div class="hero-sub-stat-box profit-box"><label data-i18n="sum_profit">إجمالي الربح (هامش الربح):</label><span id="sumGrossProfit">0.00 SAR (0%)</span></div>
+        </div>
+      </div>
+
+      <!-- الرسم البياني الاحترافي (Chart) يعرض أداء الشهر السابق حتى اليوم تلقائياً عند اختيار اليوم أو أمس أو الفترات القصيرة -->
+      <div class="chart-section-card">
+        <div class="section-header" data-i18n="chart_title" style="margin-bottom: 16px;">
+          <i class="fa-solid fa-chart-line" style="color: var(--blue-accent);"></i> تحليل مبيعات الفترة (أداء الشهر السابق وآخر 30 يوماً حتى اليوم)
+        </div>
+        <div class="chart-container-box">
+          <canvas id="dailySalesChart"></canvas>
+        </div>
+      </div>
+
+      <div class="section-header-row">
+        <div class="section-header" data-i18n="section_daily_sales"><i class="fa-solid fa-table-cells" style="color: var(--blue-accent);"></i> تفاصيل المبيعات اليومية</div>
+        <div class="view-toggle-group" role="group" aria-label="View Mode">
+          <button type="button" class="view-mode-btn active" id="btnViewCards" onclick="setViewMode('cards')">
+            <i class="fa-solid fa-border-all"></i>
+            <span id="txtViewCards" data-i18n="view_cards">مربعات</span>
+          </button>
+          <button type="button" class="view-mode-btn" id="btnViewTable" onclick="setViewMode('table')">
+            <i class="fa-solid fa-table"></i>
+            <span id="txtViewTable" data-i18n="view_table">صفوف وأعمدة</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- عرض المربعات (Cards) -->
+      <div class="days-cards-list" id="daysCardsContainer">
+        <div class="status-msg" id="statusMsgBox" data-i18n="status_loading">جاري تحميل البيانات...</div>
+      </div>
+
+      <!-- عرض الصفوف والأعمدة (Table) -->
+      <div class="table-view-card view-hidden" id="daysTableContainer">
+        <table class="daily-grid-table">
+          <thead id="dailyTableHead"></thead>
+          <tbody id="dailyTableBody"></tbody>
+          <tfoot id="dailyTableFoot"></tfoot>
+        </table>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+const I18N = {
+  ar: {
+    dir: "rtl",
+    lang: "ar",
+    sales_per_day_page_title: "المبيعات اليومية - الموسى ERP",
+    brand_name: "الموسى ERP",
+    brand_sub: "Financial & Retail",
+    menu_caption: "القائمة الرئيسية",
+    support_caption: "الحساب والنظام",
+    nav_dashboard: "لوحة التحكم",
+    nav_sales: "المبيعات",
+    nav_sales_summary: "ملخص المبيعات",
+    nav_sales_group: "المبيعات حسب المجموعة",
+    nav_sales_supplier: "المبيعات حسب المورد",
+    nav_sales_per_day: "المبيعات اليومية",
+    nav_purchase: "المشتريات",
+    nav_purchases_list: "قوائم المشتريات",
+    nav_purchase_comparison: "تحليل المشتريات والمبيعات",
+    nav_warehouse: "إدارة المستودعات",
+    nav_warehouse_staff: "أداء موظفي المستودع",
+    nav_logout: "تسجيل الخروج",
+    chip_today: "اليوم",
+    chip_yesterday: "أمس",
+    chip_week: "هذا الأسبوع",
+    chip_month: "هذا الشهر",
+    chip_year: "هذه السنة",
+    chip_custom: "📅 مخصص",
+    label_time_range: "النطاق الزمني:",
+    btn_choose_range: "اختر التاريخ...",
+    pickEndDate: "(اختر نهاية الفترة)",
+    toWord: "إلى",
+    label_branch: "الفرع:",
+    opt_all_branches: "جميع الفروع",
+    view_cards: "مربعات",
+    view_table: "صفوف وأعمدة",
+    sum_after_disc: "مبيعات بعد الخصم (شامل الضريبة):",
+    sum_net_sales: "صافي المبيعات (بدون الضريبة):",
+    sum_cost: "إجمالي التكلفة:",
+    sum_profit: "إجمالي الربح (هامش الربح):",
+    chart_title: "تحليل مبيعات الفترة (أداء الشهر السابق وآخر 30 يوماً حتى اليوم)",
+    status_loading: "جاري تحميل البيانات...",
+    noData: "لا توجد بيانات في هذه الفترة",
+    errorServer: "تعذر جلب البيانات من السيرفر",
+    cardAfterDisc: "مبيعات بعد الخصم",
+    branchesSalesBtn: "مبيعات الفروع لهذا اليوم",
+    branchesCountSuffix: "فرع",
+    colDate: "التاريخ / الفرع",
+    colDay: "اليوم",
+    beforeDisc: "قبل الخصم",
+    discount: "الخصم",
+    afterDiscCol: "بعد الخصم",
+    vat15: "الضريبة 15%",
+    netSalesExclVat: "صافي المبيعات (بدون ضريبة)",
+    cost: "التكلفة",
+    netProfit: "الربح الصافي",
+    marginCol: "هامش الربح %",
+    totalRow: "الإجمالي",
+    currency: "SAR",
+    section_daily_sales: "تفاصيل المبيعات اليومية",
+    title_refresh: "تحديث البيانات",
+    title_darkmode: "الوضع الليلي",
+    title_fullscreen: "ملء الشاشة",
+    months: ["يناير", "فبراير", "مارس", "إبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
+    daysShort: ["أحد", "إثن", "ثلا", "أرب", "خميس", "جمع", "سبت"],
+    daysMap: { "Sunday": "الأحد", "Monday": "الإثنين", "Tuesday": "الثلاثاء", "Wednesday": "الأربعاء", "Thursday": "الخميس", "Friday": "الجمعة", "Saturday": "السبت" }
+  },
+  en: {
+    dir: "ltr",
+    lang: "en",
+    sales_per_day_page_title: "Sales Per Day - Almoosa ERP",
+    brand_name: "Almoosa ERP",
+    brand_sub: "Financial & Retail",
+    menu_caption: "Main Menu",
+    support_caption: "Account & System",
+    nav_dashboard: "Dashboard",
+    nav_sales: "Sales",
+    nav_sales_summary: "Sales Summary",
+    nav_sales_group: "Sales by Group",
+    nav_sales_supplier: "Sales per Supplier",
+    nav_sales_per_day: "Sales per Day",
+    nav_purchase: "Purchases",
+    nav_purchases_list: "Purchases List",
+    nav_purchase_comparison: "Purchase & Sales Analysis",
+    nav_warehouse: "Warehouse Management",
+    nav_warehouse_staff: "Warehouse Staff Performance",
+    nav_logout: "Logout",
+    chip_today: "Today",
+    chip_yesterday: "Yesterday",
+    chip_week: "This Week",
+    chip_month: "This Month",
+    chip_year: "This Year",
+    chip_custom: "📅 Custom",
+    label_time_range: "Date Range:",
+    btn_choose_range: "Choose Date...",
+    pickEndDate: "(Select end date)",
+    toWord: "to",
+    label_branch: "Branch:",
+    opt_all_branches: "All Branches",
+    view_cards: "Cards",
+    view_table: "Rows & Columns",
+    sum_after_disc: "Sales After Discount (Incl. VAT):",
+    sum_net_sales: "Net Sales (Excl. VAT):",
+    sum_cost: "Total Cost:",
+    sum_profit: "Gross Profit (Margin):",
+    chart_title: "Period Sales Trend (Previous month & last 30 days up to today)",
+    status_loading: "Loading data...",
+    noData: "No data found for this period",
+    errorServer: "Failed to fetch data from server",
+    cardAfterDisc: "After Discount",
+    branchesSalesBtn: "Branches Sales for This Day",
+    branchesCountSuffix: "Branches",
+    colDate: "Date / Branch",
+    colDay: "Day",
+    beforeDisc: "Before Discount",
+    discount: "Discount",
+    afterDiscCol: "After Discount",
+    vat15: "VAT 15%",
+    netSalesExclVat: "Net Sales (Excl. VAT)",
+    cost: "Cost",
+    netProfit: "Net Profit",
+    marginCol: "Margin %",
+    totalRow: "Total",
+    currency: "SAR",
+    section_daily_sales: "Daily Sales Details",
+    title_refresh: "Refresh Data",
+    title_darkmode: "Dark Mode",
+    title_fullscreen: "Toggle Fullscreen",
+    months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    daysShort: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    daysMap: {}
+  },
+  hi: {
+    dir: "ltr",
+    lang: "hi",
+    sales_per_day_page_title: "प्रतिदिन बिक्री - अलमूसा ERP",
+    brand_name: "अलमूसा ERP",
+    brand_sub: "Financial & Retail",
+    menu_caption: "मुख्य मेनू",
+    support_caption: "खाता और सिस्टम",
+    nav_dashboard: "डैशबोर्ड",
+    nav_sales: "बिक्री",
+    nav_sales_summary: "बिक्री सारांश",
+    nav_sales_group: "समूह द्वारा बिक्री",
+    nav_sales_supplier: "आपूर्तिकर्ता द्वारा बिक्री",
+    nav_sales_per_day: "दैनिक बिक्री",
+    nav_purchase: "खरीद",
+    nav_purchases_list: "खरीद सूची",
+    nav_purchase_comparison: "खरीद और बिक्री विश्लेषण",
+    nav_warehouse: "गोदाम प्रबंधन",
+    nav_warehouse_staff: "गोदाम स्टाफ प्रदर्शन",
+    nav_logout: "लॉग आउट",
+    chip_today: "आज",
+    chip_yesterday: "कल",
+    chip_week: "इस सप्ताह",
+    chip_month: "इस महीने",
+    chip_year: "इस वर्ष",
+    chip_custom: "📅 कस्टम",
+    label_time_range: "समय सीमा:",
+    btn_choose_range: "तारीख चुनें...",
+    pickEndDate: "(अंतिम तिथि चुनें)",
+    toWord: "से",
+    label_branch: "शाखा:",
+    opt_all_branches: "सभी शाखाएं",
+    view_cards: "कार्ड",
+    view_table: "पंक्ति और कॉलम",
+    sum_after_disc: "छूट के बाद बिक्री (VAT सहित):",
+    sum_net_sales: "शुद्ध बिक्री (VAT के बिना):",
+    sum_cost: "कुल लागत:",
+    sum_profit: "सकल लाभ (मार्जिन):",
+    chart_title: "दैनिक बिक्री प्रवृत्ति",
+    status_loading: "डेटा लोड हो रहा है...",
+    noData: "इस अवधि के लिए कोई डेटा नहीं मिला",
+    errorServer: "सर्वर से डेटा प्राप्त करने में विफल",
+    cardAfterDisc: "छूट के बाद",
+    branchesSalesBtn: "इस दिन की शाखा बिक्री",
+    branchesCountSuffix: "शाखाएं",
+    colDate: "तारीख / शाखा",
+    colDay: "दिन",
+    beforeDisc: "छूट से पहले",
+    discount: "छूट",
+    afterDiscCol: "छूट के बाद",
+    vat15: "VAT 15%",
+    netSalesExclVat: "शुद्ध बिक्री (VAT रहित)",
+    cost: "लागत",
+    netProfit: "शुद्ध लाभ",
+    marginCol: "मार्जिन %",
+    totalRow: "कुल",
+    currency: "SAR",
+    section_daily_sales: "दैनिक बिक्री विवरण",
+    title_refresh: "डेटा रीफ्रेश करें",
+    title_darkmode: "डार्क मोड",
+    title_fullscreen: "फुल स्क्रीन",
+    months: ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
+    daysShort: ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"],
+    daysMap: { "Sunday": "रविवार", "Monday": "सोमवार", "Tuesday": "मंगलवार", "Wednesday": "बुधवार", "Thursday": "गुरुवार", "Friday": "शुक्रवार", "Saturday": "शनिवार" }
+  },
+  ur: {
+    dir: "rtl",
+    lang: "ur",
+    sales_per_day_page_title: "روزانہ فروخت - الموسیٰ ERP",
+    brand_name: "الموسیٰ ERP",
+    brand_sub: "Financial & Retail",
+    menu_caption: "مین مینو",
+    support_caption: "اکاؤنٹ اور سسٹم",
+    nav_dashboard: "ڈیش بورڈ",
+    nav_sales: "فروخت",
+    nav_sales_summary: "فروخت کا خلاصہ",
+    nav_sales_group: "گروپ کے لحاظ سے فروخت",
+    nav_sales_supplier: "سپلائر کے لحاظ سے فروخت",
+    nav_sales_per_day: "یومیہ فروخت",
+    nav_purchase: "خریداری",
+    nav_purchases_list: "خریداری کی فہرست",
+    nav_purchase_comparison: "خرید و فروخت کا تجزیہ",
+    nav_warehouse: "گودام مینجمنٹ",
+    nav_warehouse_staff: "گودام عملے کی کارکردگی",
+    nav_logout: "لاگ آؤٹ",
+    chip_today: "آج",
+    chip_yesterday: "گزشتہ روز",
+    chip_week: "ہفتہ",
+    chip_month: "مہینہ",
+    chip_year: "سال",
+    chip_custom: "📅 حسب ضرورت",
+    label_time_range: "وقت کی حد:",
+    btn_choose_range: "تاریخ منتخب کریں...",
+    pickEndDate: "(آخری تاریخ منتخب کریں)",
+    toWord: "تا",
+    label_branch: "برانچ:",
+    opt_all_branches: "تمام برانچیں",
+    view_cards: "کارڈز",
+    view_table: "قطاریں اور کالم",
+    sum_after_disc: "رعایت کے بعد فروخت (بشمول ٹیکس):",
+    sum_net_sales: "خالص فروخت (بغیر ٹیکس):",
+    sum_cost: "کل لاگت:",
+    sum_profit: "مجموعی منافع (مارجن):",
+    chart_title: "یومیہ فروخت کا تجزیہ (پچھلا مہینہ اور آج تک کے آخری 30 دن)",
+    status_loading: "ڈیٹا لوڈ ہو رہا ہے...",
+    noData: "اس مدت میں کوئی فروخت درج نہیں",
+    errorServer: "سرور سے ڈیٹا لانے میں ناکامی",
+    cardAfterDisc: "رعایت کے بعد",
+    branchesSalesBtn: "اس دن کی برانچز فروخت",
+    branchesCountSuffix: "برانچز",
+    colDate: "تاریخ / برانچ",
+    colDay: "دن",
+    beforeDisc: "رعایت سے پہلے",
+    discount: "رعایت",
+    afterDiscCol: "رعایت کے بعد",
+    vat15: "ٹیکس 15%",
+    netSalesExclVat: "خالص فروخت (بغیر ٹیکس)",
+    cost: "لاگت",
+    netProfit: "خالص منافع",
+    marginCol: "مارجن %",
+    totalRow: "کل",
+    currency: "SAR",
+    section_daily_sales: "روزانہ فروخت کی تفصیلات",
+    title_refresh: "ڈیٹا تازہ کریں",
+    title_darkmode: "ڈارک موڈ",
+    title_fullscreen: "فل سکرین",
+    months: ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"],
+    daysShort: ["اتوار", "پیر", "منگل", "بدھ", "جمعرات", "جمعہ", "ہفتہ"],
+    daysMap: { "Sunday": "اتوار", "Monday": "پیر", "منگل": "منگل", "Wednesday": "بدھ", "Thursday": "جمعرات", "Friday": "جمعہ", "Saturday": "ہفتہ" }
+  }
+};
+
+let currentLang = localStorage.getItem('app_lang') || 'ar';
+let currentViewMode = 'cards';
+let expandedDays = new Set();
+let rawItemsRows = [];
+let currentQueryFrom = '';
+let currentQueryTo = '';
+let isPickingEndDate = false;
+let initialBranchParam = 'ALL';
+let selectionState = { startDate: null, endDate: null };
+let viewDate = new Date();
+let dailySalesChartInstance = null;
+
+const CONFIG = {
+  serverUrl: "https://87-237-225-155.nip.io",
+  apiKey: "6f039a5a6130b79",
+  apiSecret: "9e6d920a8fda252"
+};
+
+function t(key) {
+  return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key;
+}
+
+function translateDayName(dayName) {
+  if (!dayName) return '';
+  const clean = String(dayName).trim();
+  const map = I18N[currentLang]?.daysMap || {};
+  return map[clean] || clean;
+}
+
+function applyLanguageUI(lang) {
+  const selectedLang = I18N[lang] ? lang : 'ar';
+  currentLang = selectedLang;
+  localStorage.setItem('app_lang', selectedLang);
+
+  const htmlRoot = document.getElementById('htmlRoot');
+  htmlRoot.lang = selectedLang;
+  htmlRoot.dir = (selectedLang === 'ar' || selectedLang === 'ur') ? 'rtl' : 'ltr';
+
+  const langSelect = document.getElementById('langSelect');
+  if (langSelect && langSelect.value !== selectedLang) {
+    langSelect.value = selectedLang;
+  }
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.getAttribute('data-i18n');
+    if (I18N[selectedLang] && I18N[selectedLang][key]) {
+      el.textContent = I18N[selectedLang][key];
+    }
+  });
+
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-title');
+    if (I18N[selectedLang] && I18N[selectedLang][key]) {
+      el.title = I18N[selectedLang][key];
+    }
+  });
+
+  updateDateButtonText();
+  renderCalendar();
+  if (rawItemsRows.length > 0) {
+    renderDataViews();
+  }
+}
+
+function setLanguage(lang) {
+  applyLanguageUI(lang);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const savedLang = localStorage.getItem('app_lang') || 'ar';
+  applyLanguageUI(savedLang);
+
+  document.getElementById('darkModeToggleBtn').addEventListener('click', () => {
+    const currentTheme = document.body.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    document.body.setAttribute('data-theme', newTheme);
+    localStorage.setItem('app_theme', newTheme);
+    if (rawItemsRows.length > 0) {
+      renderDataViews();
+    }
+  });
+
+  const savedTheme = localStorage.getItem('app_theme') || 'light';
+  document.body.setAttribute('data-theme', savedTheme);
+
+  document.getElementById('fullscreenBtn').addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  });
+
+  currentViewMode = 'cards';
+  expandedDays.clear();
+  syncViewSwitcherUI();
+
+  const params = new URLSearchParams(window.location.search);
+  const pFrom = params.get('from') || localStorage.getItem('sales_filter_from');
+  const pTo = params.get('to') || localStorage.getItem('sales_filter_to');
+  initialBranchParam = params.get('branch') || 'ALL';
+
+  if (pFrom) {
+    currentQueryFrom = pFrom;
+    currentQueryTo = pTo || pFrom;
+    selectionState.startDate = currentQueryFrom;
+    selectionState.endDate = currentQueryTo;
+    viewDate = new Date(currentQueryTo);
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    updateDateButtonText();
+    renderCalendar();
+    loadDailySales();
+  } else {
+    setPreset('week', document.querySelector('.chip[data-preset="week"]'));
+  }
+
+  window.onclick = function(event) {
+    if (!event.target.closest('.hero-control-group') && !event.target.closest('.period-chips')) {
+      document.getElementById('calendarContainer').classList.remove('open');
+    }
+  };
+});
+
+function setViewMode(mode) {
+  currentViewMode = mode === 'table' ? 'table' : 'cards';
+  syncViewSwitcherUI();
+  renderDataViews();
+}
+
+function syncViewSwitcherUI() {
+  const btnCards = document.getElementById('btnViewCards');
+  const btnTable = document.getElementById('btnViewTable');
+  const cardsBox = document.getElementById('daysCardsContainer');
+  const tableBox = document.getElementById('daysTableContainer');
+
+  const isTable = currentViewMode === 'table';
+  if (btnCards) btnCards.classList.toggle('active', !isTable);
+  if (btnTable) btnTable.classList.toggle('active', isTable);
+  if (cardsBox) {
+    cardsBox.classList.toggle('view-hidden', isTable);
+    cardsBox.style.setProperty('display', isTable ? 'none' : 'grid', 'important');
+  }
+  if (tableBox) {
+    tableBox.classList.toggle('view-hidden', !isTable);
+    tableBox.style.setProperty('display', isTable ? 'block' : 'none', 'important');
+  }
+}
+
+function onBranchFilterChange() {
+  const selectedBranch = document.getElementById('branchSelect').value;
+  if (selectedBranch !== 'ALL') {
+    expandedDays.clear();
+  }
+  renderDataViews();
+}
+
+function toggleDayBranches(dateKey) {
+  const selectedBranch = document.getElementById('branchSelect').value;
+  if (selectedBranch !== 'ALL') return;
+
+  if (expandedDays.has(dateKey)) {
+    expandedDays.delete(dateKey);
+  } else {
+    expandedDays.add(dateKey);
+  }
+  renderDataViews();
+}
+
+function toggleCalendar() {
+  document.getElementById('calendarContainer').classList.toggle('open');
+}
+
+function changeMonth(direction) {
+  viewDate.setMonth(viewDate.getMonth() + direction);
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const grid = document.getElementById('calendarDaysGrid');
+  const titleEl = document.getElementById('calendarTitle');
+  if (!grid || !titleEl) return;
+  grid.innerHTML = '';
+
+  const year = viewDate.getFullYear();
+  const month = viewDate.getMonth();
+  const months = t('months');
+  titleEl.textContent = `${months[month]} ${year}`;
+
+  t('daysShort').forEach(d => {
+    const div = document.createElement('div');
+    div.className = 'calendar-day-name';
+    div.textContent = d;
+    grid.appendChild(div);
+  });
+
+  const firstDayIndex = new Date(year, month, 1).getDay();
+  const totalDays = new Date(year, month + 1, 0).getDate();
+
+  for (let i = 0; i < firstDayIndex; i++) {
+    const emptyDiv = document.createElement('div');
+    emptyDiv.className = 'calendar-day empty';
+    grid.appendChild(emptyDiv);
+  }
+
+  for (let day = 1; day <= totalDays; day++) {
+    const dayDiv = document.createElement('div');
+    dayDiv.className = 'calendar-day';
+    dayDiv.textContent = day;
+    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+    if (selectionState.startDate && dateStr === selectionState.startDate) dayDiv.classList.add('selected');
+    if (selectionState.endDate && dateStr === selectionState.endDate) dayDiv.classList.add('selected');
+    if (selectionState.startDate && selectionState.endDate && dateStr > selectionState.startDate && dateStr < selectionState.endDate) {
+      dayDiv.classList.add('in-range');
+    }
+
+    dayDiv.onclick = (e) => {
+      e.stopPropagation();
+      onCalendarDayClick(dateStr);
+    };
+    grid.appendChild(dayDiv);
+  }
+}
+
+function onCalendarDayClick(dateStr) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  const customChip = document.querySelector('.chip[data-preset="custom"]');
+  if (customChip) customChip.classList.add('active');
+
+  if (!selectionState.startDate || (selectionState.startDate && selectionState.endDate)) {
+    selectionState.startDate = dateStr;
+    selectionState.endDate = null;
+    currentQueryFrom = dateStr;
+    currentQueryTo = '';
+    isPickingEndDate = true;
+    updateDateButtonText();
+    renderCalendar();
+  } else {
+    if (dateStr < selectionState.startDate) {
+      selectionState.startDate = dateStr;
+      currentQueryFrom = dateStr;
+      currentQueryTo = '';
+      isPickingEndDate = true;
+      updateDateButtonText();
+      renderCalendar();
+    } else {
+      selectionState.endDate = dateStr;
+      currentQueryTo = dateStr;
+      isPickingEndDate = false;
+      updateDateButtonText();
+      renderCalendar();
+      loadDailySales();
+      toggleCalendar();
+    }
+  }
+}
+
+function updateDateButtonText() {
+  const btnText = document.getElementById('dateButtonText');
+  if (!btnText) return;
+  if (!currentQueryFrom) {
+    btnText.textContent = t('btn_choose_range');
+    return;
+  }
+  if (isPickingEndDate && !currentQueryTo) {
+    btnText.textContent = `${currentQueryFrom} ${t('pickEndDate')}`;
+  } else if (!currentQueryTo || currentQueryFrom === currentQueryTo) {
+    btnText.textContent = `${currentQueryFrom}`;
+  } else {
+    btnText.textContent = `${currentQueryFrom} ${t('toWord')} ${currentQueryTo}`;
+  }
+}
+
+function setPreset(type, element) {
+  if (element) {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    element.classList.add('active');
+  }
+
+  isPickingEndDate = false;
+  const today = new Date();
+  let start = new Date(today);
+  let end = new Date(today);
+
+  if (type === 'today') {
+    start = new Date(today);
+    end = new Date(today);
+  } else if (type === 'yesterday') {
+    start.setDate(today.getDate() - 1);
+    end = new Date(start);
+  } else if (type === 'week') {
+    start.setDate(today.getDate() - 6);
+    end = new Date(today);
+  } else if (type === 'month') {
+    start = new Date(today.getFullYear(), today.getMonth(), 1);
+    end = new Date(today);
+  } else if (type === 'year') {
+    start = new Date(today.getFullYear(), 0, 1);
+    end = new Date(today);
+  }
+
+  currentQueryFrom = formatDateStr(start);
+  currentQueryTo = formatDateStr(end);
+  selectionState.startDate = currentQueryFrom;
+  selectionState.endDate = currentQueryTo;
+  viewDate = new Date(end);
+
+  updateDateButtonText();
+  renderCalendar();
+  loadDailySales();
+}
+
+function formatDateStr(d) {
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+async function loadDailySales() {
+  expandedDays.clear();
+  const container = document.getElementById('daysCardsContainer');
+  const tbody = document.getElementById('dailyTableBody');
+  if (container) container.innerHTML = `<div class="status-msg" id="statusMsgBox">${t('status_loading')}</div>`;
+  if (tbody) tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:24px;">${t('status_loading')}</td></tr>`;
+
+  // لكي يشمل طلب السيرفر دائماً نطاق شهر سابق كحد أدنى للرسم البياني حتى لو اخترت "اليوم" أو "أمس"، 
+  // نقوم بحساب تاريخ البداية للـ API بحيث يكون الأبعد بين (تاريخ البداية المختار) أو (قبل شهر من تاريخ اليوم).
+  const today = new Date();
+  let pastMonth = new Date(today);
+  pastMonth.setMonth(today.getMonth() - 1);
+  const pastMonthStr = formatDateStr(pastMonth);
+
+  const reqFrom = currentQueryFrom < pastMonthStr ? currentQueryFrom : pastMonthStr;
+  const reqTo = currentQueryTo || currentQueryFrom;
+
+  try {
+    const url = `${CONFIG.serverUrl}/api/method/get_sales_per_day?from_date=${encodeURIComponent(reqFrom)}&to_date=${encodeURIComponent(reqTo)}`;
+    const res = await fetch(url, {
+      method: "GET",
+      headers: {
+        "Authorization": `token ${CONFIG.apiKey}:${CONFIG.apiSecret}`,
+        "X-Frappe-Site-Name": window.location.hostname
+      }
+    });
+
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+
+    const json = await res.json();
+    rawItemsRows = json.message?.data || json.message || [];
+
+    if (!Array.isArray(rawItemsRows)) {
+      rawItemsRows = [];
+    }
+
+    populateBranches();
+    renderDataViews();
+  } catch (err) {
+    console.error("Sales Per Day API Error:", err);
+    if (container) container.innerHTML = `<div class="status-msg" id="statusMsgBox">${t('errorServer')}</div>`;
+    if (tbody) tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:24px;">${t('errorServer')}</td></tr>`;
+  }
+}
+
+function populateBranches() {
+  const select = document.getElementById('branchSelect');
+  if (!select) return;
+  const prevVal = initialBranchParam || select.value || 'ALL';
+  const branches = [...new Set(rawItemsRows.map(r => r.warehouse).filter(Boolean))].sort();
+
+  select.innerHTML = `<option value="ALL">${t('opt_all_branches')}</option>`;
+  branches.forEach(b => {
+    const opt = document.createElement('option');
+    opt.value = b;
+    opt.textContent = b;
+    select.appendChild(opt);
+  });
+
+  select.value = branches.includes(prevVal) ? prevVal : 'ALL';
+  initialBranchParam = null;
+}
+
+function fmt(num) {
+  return Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function getAggregatedDays(forCardsAndTable = true) {
+  const selectedBranch = document.getElementById('branchSelect').value;
+  
+  // تصفية البيانات حسب الفترة المختارة للجدول والكروت (مثلاً اليوم أو أمس فقط)
+  const filtered = rawItemsRows.filter(r => {
+    const d = r.posting_date;
+    if (!d) return false;
+    if (forCardsAndTable) {
+      const inDateRange = d >= currentQueryFrom && d <= (currentQueryTo || currentQueryFrom);
+      const matchesBranch = selectedBranch === 'ALL' || r.warehouse === selectedBranch;
+      return inDateRange && matchesBranch;
+    } else {
+      // للرسم البياني: نجلب آخر شهر حتى تاريخ اليوم
+      const today = new Date();
+      let pastMonth = new Date(today);
+      pastMonth.setMonth(today.getMonth() - 1);
+      const pFrom = formatDateStr(pastMonth);
+      const pTo = formatDateStr(today);
+      
+      const dStart = new Date(currentQueryFrom);
+      const dEnd = new Date(currentQueryTo || currentQueryFrom);
+      const diffDays = Math.round((dEnd - dStart) / (1000 * 60 * 60 * 24)) + 1;
+
+      // إذا كانت الفترة أكبر من أو تساوي أسبوع، نتقيد بالفترة المختارة، وإذا كانت أقل (اليوم/أمس) نعرض شهر سابق
+      const effectiveFrom = diffDays >= 7 ? currentQueryFrom : pFrom;
+      const effectiveTo = diffDays >= 7 ? (currentQueryTo || currentQueryFrom) : pTo;
+
+      const inEffectiveRange = d >= effectiveFrom && d <= effectiveTo;
+      const matchesBranch = selectedBranch === 'ALL' || r.warehouse === selectedBranch;
+      return inEffectiveRange && matchesBranch;
+    }
+  });
+
+  const byDate = {};
+  filtered.forEach(r => {
+    const d = r.posting_date;
+    if (!byDate[d]) {
+      byDate[d] = {
+        posting_date: d,
+        day_name: r.day_name,
+        before_disc: 0,
+        discount: 0,
+        after_disc: 0,
+        vat: 0,
+        net_sales: 0,
+        cost: 0,
+        branchesMap: {}
+      };
+    }
+
+    const bBefore = parseFloat(r.sales_before_discount || 0);
+    const bDisc = parseFloat(r.total_discount || 0);
+    const bAfter = parseFloat(r.sales_after_discount || 0);
+    const bVat = parseFloat(r.vat_amount || 0);
+    const bNet = parseFloat(r.net_amount || 0);
+    const bCost = parseFloat(r.total_cost || 0);
+
+    byDate[d].before_disc += bBefore;
+    byDate[d].discount += bDisc;
+    byDate[d].after_disc += bAfter;
+    byDate[d].vat += bVat;
+    byDate[d].net_sales += bNet;
+    byDate[d].cost += bCost;
+
+    const branchName = r.warehouse || t('opt_all_branches');
+    if (!byDate[d].branchesMap[branchName]) {
+      byDate[d].branchesMap[branchName] = {
+        warehouse: branchName,
+        before_disc: 0,
+        discount: 0,
+        after_disc: 0,
+        vat: 0,
+        net_sales: 0,
+        cost: 0
+      };
+    }
+    byDate[d].branchesMap[branchName].before_disc += bBefore;
+    byDate[d].branchesMap[branchName].discount += bDisc;
+    byDate[d].branchesMap[branchName].after_disc += bAfter;
+    byDate[d].branchesMap[branchName].vat += bVat;
+    byDate[d].branchesMap[branchName].net_sales += bNet;
+    byDate[d].branchesMap[branchName].cost += bCost;
+  });
+
+  return Object.values(byDate)
+    .map(dayObj => {
+      dayObj.branches = Object.values(dayObj.branchesMap).sort((a, b) => b.after_disc - a.after_disc);
+      return dayObj;
+    })
+    .sort((a, b) => b.posting_date.localeCompare(a.posting_date));
+}
+
+function renderDataViews() {
+  syncViewSwitcherUI();
+  const selectedBranch = document.getElementById('branchSelect').value;
+  const isAllBranches = selectedBranch === 'ALL';
+  
+  // بيانات الجدول والكروت للفترة المحددة (اليوم أو أمس أو غيره)
+  const daysList = getAggregatedDays(true);
+  
+  // بيانات الرسم البياني للشهر السابق أو الفترة المحددة
+  const chartDaysList = getAggregatedDays(false);
+
+  const cardsContainer = document.getElementById('daysCardsContainer');
+  const thead = document.getElementById('dailyTableHead');
+  const tbody = document.getElementById('dailyTableBody');
+  const tfoot = document.getElementById('dailyTableFoot');
+
+  if (!daysList.length) {
+    if (cardsContainer) cardsContainer.innerHTML = `<div class="status-msg" id="statusMsgBox">${t('noData')}</div>`;
+    if (thead) thead.innerHTML = '';
+    if (tbody) tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:24px;">${t('noData')}</td></tr>`;
+    if (tfoot) tfoot.innerHTML = '';
+    updateSummary(0, 0, 0, 0, 0);
+    updateChart([], []);
+    return;
+  }
+
+  let gBefore = 0, gDisc = 0, gAfter = 0, gVat = 0, gNet = 0, gCost = 0;
+  let tableRowsHTML = '';
+  let chartLabels = [];
+  let chartValues = [];
+
+  const sortedForChart = [...chartDaysList].sort((a, b) => a.posting_date.localeCompare(b.posting_date));
+  sortedForChart.forEach(item => {
+    chartLabels.push(item.posting_date);
+    chartValues.push(item.after_disc);
+  });
+
+  if (cardsContainer) {
+    cardsContainer.innerHTML = daysList.map(row => {
+      const profit = row.net_sales - row.cost;
+      const margin = row.net_sales !== 0 ? (profit / row.net_sales) * 100 : 0;
+      const isExpanded = isAllBranches && expandedDays.has(row.posting_date);
+
+      gBefore += row.before_disc;
+      gDisc += row.discount;
+      gAfter += row.after_disc;
+      gVat += row.vat;
+      gNet += row.net_sales;
+      gCost += row.cost;
+
+      let branchesCardsHTML = '';
+      if (isAllBranches && row.branches.length > 0) {
+        branchesCardsHTML = row.branches.map(br => {
+          const bProfit = br.net_sales - br.cost;
+          const bMargin = br.net_sales !== 0 ? (bProfit / br.net_sales) * 100 : 0;
+          return `
+            <div class="branch-mini-card">
+              <div class="branch-mini-top">
+                <span><i class="fa-solid fa-store" style="color:var(--blue-accent); margin-left:4px;"></i> ${br.warehouse}</span>
+                <span class="b-sales">${fmt(br.after_disc)} ${t('currency')}</span>
+              </div>
+              <div class="branch-mini-metrics">
+                <div class="b-metric">
+                  <span>${t('netSalesExclVat')}</span>
+                  <strong>${fmt(br.net_sales)}</strong>
+                </div>
+                <div class="b-metric">
+                  <span>${t('cost')}</span>
+                  <strong>${fmt(br.cost)}</strong>
+                </div>
+                <div class="b-metric b-profit">
+                  <span>${t('netProfit')}</span>
+                  <strong>${fmt(bProfit)} (${bMargin.toFixed(1)}%)</strong>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      tableRowsHTML += `
+        <tr class="day-main-row ${isExpanded ? 'is-open' : ''}" onclick="toggleDayBranches('${row.posting_date}')">
+          <td>
+            ${isAllBranches ? `<span class="row-caret"><i class="fa-solid ${isExpanded ? 'fa-chevron-down' : 'fa-chevron-left'}"></i></span>` : ''}
+            <i class="fa-solid fa-calendar-day" style="color:var(--blue-accent); margin-left:4px;"></i> ${row.posting_date}
+          </td>
+          <td>${translateDayName(row.day_name)}</td>
+          <td>${fmt(row.before_disc)}</td>
+          <td>${fmt(row.discount)}</td>
+          <td class="tbl-pill-sales">${fmt(row.after_disc)}</td>
+          <td>${fmt(row.vat)}</td>
+          <td>${fmt(row.net_sales)}</td>
+          <td>${fmt(row.cost)}</td>
+          <td>${fmt(profit)}</td>
+          <td><span class="tbl-pill-margin">${margin.toFixed(2)}%</span></td>
+        </tr>
+      `;
+
+      if (isExpanded) {
+        row.branches.forEach(br => {
+          const bProfit = br.net_sales - br.cost;
+          const bMargin = br.net_sales !== 0 ? (bProfit / br.net_sales) * 100 : 0;
+          tableRowsHTML += `
+            <tr class="branch-sub-row">
+              <td><i class="fa-solid fa-store" style="color:var(--blue-accent); margin-left:4px;"></i> ${br.warehouse}</td>
+              <td>${translateDayName(row.day_name)}</td>
+              <td>${fmt(br.before_disc)}</td>
+              <td>${fmt(br.discount)}</td>
+              <td class="tbl-pill-sales">${fmt(br.after_disc)}</td>
+              <td>${fmt(br.vat)}</td>
+              <td>${fmt(br.net_sales)}</td>
+              <td>${fmt(br.cost)}</td>
+              <td>${fmt(bProfit)}</td>
+              <td><span class="tbl-pill-margin">${bMargin.toFixed(2)}%</span></td>
+            </tr>
+          `;
+        });
+      }
+
+      return `
+        <div class="day-card ${isExpanded ? 'open' : ''}" onclick="toggleDayBranches('${row.posting_date}')">
+          <div class="day-card-header">
+            <div class="day-title-area">
+              <h3>
+                ${isAllBranches ? `<i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'}" style="font-size:11px; color:var(--blue-accent);"></i>` : ''}
+                ${row.posting_date}
+              </h3>
+              <span class="day-badge">${translateDayName(row.day_name)}</span>
+            </div>
+            <div class="day-main-amount">
+              <div class="val">${fmt(row.after_disc)} <small style="font-size:10px">${t('currency')}</small></div>
+              <div class="lbl">${t('cardAfterDisc')}</div>
+            </div>
+          </div>
+
+          <div class="day-boxes-grid">
+            <div class="mini-square">
+              <span class="s-lbl">${t('beforeDisc')}</span>
+              <span class="s-val">${fmt(row.before_disc)}</span>
+            </div>
+            <div class="mini-square disc-sq">
+              <span class="s-lbl">${t('discount')}</span>
+              <span class="s-val">${fmt(row.discount)}</span>
+            </div>
+            <div class="mini-square vat-sq">
+              <span class="s-lbl">${t('vat15')}</span>
+              <span class="s-val">${fmt(row.vat)}</span>
+            </div>
+          </div>
+
+          <div class="day-boxes-grid two-cols">
+            <div class="mini-square">
+              <span class="s-lbl">${t('netSalesExclVat')}</span>
+              <span class="s-val">${fmt(row.net_sales)}</span>
+            </div>
+            <div class="mini-square">
+              <span class="s-lbl">${t('cost')}</span>
+              <span class="s-val">${fmt(row.cost)}</span>
+            </div>
+          </div>
+
+          <div class="day-profit-bar">
+            <div class="p-title">
+              <i class="fa-solid fa-chart-line"></i>
+              <span>${t('netProfit')}</span>
+            </div>
+            <div class="p-num">
+              ${fmt(profit)} ${t('currency')} <small style="font-size:11px">(${margin.toFixed(1)}%)</small>
+            </div>
+          </div>
+
+          ${isAllBranches ? `
+            <div class="day-branches-trigger" onclick="event.stopPropagation(); toggleDayBranches('${row.posting_date}')">
+              <span><i class="fa-solid fa-store" style="margin-left:5px;"></i> ${t('branchesSalesBtn')} (${row.branches.length} ${t('branchesCountSuffix')})</span>
+              <i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'}"></i>
+            </div>
+            <div class="day-branches-panel">
+              ${branchesCardsHTML}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  if (thead && tbody && tfoot) {
+    thead.innerHTML = `
+      <tr>
+        <th>${t('colDate')}</th>
+        <th>${t('colDay')}</th>
+        <th>${t('beforeDisc')}</th>
+        <th>${t('discount')}</th>
+        <th>${t('afterDiscCol')}</th>
+        <th>${t('vat15')}</th>
+        <th>${t('netSalesExclVat')}</th>
+        <th>${t('cost')}</th>
+        <th>${t('netProfit')}</th>
+        <th>${t('marginCol')}</th>
+      </tr>
+    `;
+
+    tbody.innerHTML = tableRowsHTML;
+
+    const gProfit = gNet - gCost;
+    const gMargin = gNet !== 0 ? (gProfit / gNet) * 100 : 0;
+
+    tfoot.innerHTML = `
+      <tr>
+        <td colspan="2">${t('totalRow')}</td>
+        <td>${fmt(gBefore)}</td>
+        <td>${fmt(gDisc)}</td>
+        <td>${fmt(gAfter)}</td>
+        <td>${fmt(gVat)}</td>
+        <td>${fmt(gNet)}</td>
+        <td>${fmt(gCost)}</td>
+        <td>${fmt(gProfit)}</td>
+        <td>${gMargin.toFixed(2)}%</td>
+      </tr>
+    `;
+  }
+
+  const gProfit = gNet - gCost;
+  const gMargin = gNet !== 0 ? (gProfit / gNet) * 100 : 0;
+  updateSummary(gAfter, gNet, gCost, gProfit, gMargin);
+  updateChart(chartLabels, chartValues);
+}
+
+function updateSummary(afterDisc, netSales, cost, profit, margin = 0) {
+  const cur = t('currency');
+  document.getElementById('sumSalesAfterDiscount').textContent = `${fmt(afterDisc)} ${cur}`;
+  document.getElementById('sumNetSales').textContent = `${fmt(netSales)} ${cur}`;
+  document.getElementById('sumTotalCost').textContent = `${fmt(cost)} ${cur}`;
+  document.getElementById('sumGrossProfit').textContent = `${fmt(profit)} ${cur} (${margin.toFixed(1)}%)`;
+}
+
+function updateChart(labels, dataValues) {
+  const canvasEl = document.getElementById('dailySalesChart');
+  if (!canvasEl) return;
+  const ctx = canvasEl.getContext('2d');
+  const isDark = document.body.getAttribute('data-theme') === 'dark';
+  const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
+  const textColor = isDark ? '#94a3b8' : '#64748b';
+
+  if (dailySalesChartInstance) {
+    dailySalesChartInstance.destroy();
+  }
+
+  dailySalesChartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: t('cardAfterDisc') + ' (' + t('currency') + ')',
+        data: dataValues,
+        borderColor: '#2563eb',
+        backgroundColor: function(context) {
+          const chart = context.chart;
+          const {ctx, chartArea} = chart;
+          if (!chartArea) return null;
+          const gradient = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
+          gradient.addColorStop(0, 'rgba(37, 99, 235, 0.0)');
+          gradient.addColorStop(1, 'rgba(37, 99, 235, 0.35)');
+          return gradient;
+        },
+        borderWidth: 3,
+        fill: true,
+        tension: 0.35,
+        pointBackgroundColor: '#2563eb',
+        pointBorderColor: '#ffffff',
+        pointBorderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0f172a',
+          titleFont: { family: 'Cairo', size: 13, weight: 'bold' },
+          bodyFont: { family: 'Cairo', size: 12 },
+          padding: 12,
+          cornerRadius: 8,
+          displayColors: false
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { color: textColor, font: { family: 'Cairo', size: 11 } }
+        },
+        y: {
+          grid: { color: gridColor },
+          ticks: { color: textColor, font: { family: 'Cairo', size: 11 } }
+        }
+      }
+    }
+  });
+}
+</script>
+</body>
+</html>

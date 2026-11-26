@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="htmlRoot">
+<head>
+    <link rel="manifest" href="./manifest.json">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title data-i18n="top_sales_page_title">أفضل موظفي المبيعات - الموسى التجارية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- ربط ملف التنسيقات المشترك -->
+    <link rel="stylesheet" href="style.css?v=2026.8">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .mobile-container {
+            width: 100%;
+            max-width: 1350px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* هيدر مرتب وصارم يمنع تمدد الأزرار ويجعلها في سطر واحد */
+        header {
+            display: flex !important;
+            flex-direction: row !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            flex-wrap: nowrap !important;
+            gap: 6px !important;
+            margin-bottom: 20px !important;
+            padding: 12px 14px !important;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0284c7 100%) !important;
+            color: #ffffff !important;
+            border-radius: 14px !important;
+            box-shadow: 0 8px 20px -4px rgba(2, 132, 199, 0.25);
+            border: 2px solid #38bdf8 !important;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #38bdf8, #3b82f6, #10b981);
+        }
+
+        .header-title-box {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+        }
+
+        .header-title-box h1 {
+            font-size: 14px !important;
+            color: #ffffff !important;
+            font-weight: 800;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            margin: 0 !important;
+            line-height: 1.3;
+        }
+
+        .header-title-box p {
+            font-size: 9.5px !important;
+            color: #bae6fd !important;
+            margin: 0 !important;
+            font-weight: 600;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+        }
+
+        .header-left-group {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            flex-wrap: nowrap !important;
+            gap: 4px !important;
+            flex-shrink: 0 !important;
+            width: auto !important;
+        }
+
+        .action-btn-icon {
+            background: rgba(255, 255, 255, 0.15) !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.3) !important;
+            width: 32px !important;
+            height: 32px !important;
+            min-width: 32px !important;
+            max-width: 32px !important;
+            border-radius: 8px !important;
+            cursor: pointer;
+            font-size: 13px !important;
+            color: #ffffff !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            text-decoration: none;
+            padding: 0 !important;
+            margin: 0 !important;
+            flex-shrink: 0 !important;
+            transition: all 0.25s;
+        }
+
+        .action-btn-icon:hover {
+            background: rgba(255, 255, 255, 0.25) !important;
+            border-color: #ffffff !important;
+            transform: translateY(-2px);
+        }
+
+        .lang-select {
+            background: rgba(255, 255, 255, 0.15) !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.3) !important;
+            padding: 0 4px !important;
+            border-radius: 8px !important;
+            font-size: 10px !important;
+            font-weight: 700;
+            color: #ffffff !important;
+            height: 32px !important;
+            outline: none;
+            cursor: pointer;
+            margin: 0 !important;
+            flex-shrink: 0 !important;
+            width: auto !important;
+        }
+
+        .lang-select option {
+            background: #1e293b;
+            color: #ffffff;
+        }
+
+        .filter-panel {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            margin-bottom: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            position: relative;
+            border: 2px solid var(--border);
+        }
+
+        .period-chips {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .chip {
+            background: var(--accent-light);
+            border: 2px solid var(--accent-border);
+            padding: 10px 6px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+            cursor: pointer;
+            color: var(--accent);
+            transition: all 0.2s;
+        }
+
+        .chip.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .controls-row {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            position: relative;
+        }
+
+        .date-toggle-btn {
+            background: var(--bg-body);
+            border: 2px solid var(--border);
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .date-toggle-btn:hover {
+            border-color: var(--accent);
+        }
+
+        .calendar-container {
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            background: var(--bg-card);
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            margin: 0 auto;
+            width: 100%;
+            max-width: 350px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+            z-index: 1000;
+        }
+
+        .calendar-container.open {
+            display: block;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .calendar-header button {
+            background: var(--bg-body);
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            color: var(--text-main);
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+
+        .calendar-header button:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            text-align: center;
+        }
+
+        .calendar-day-name {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 800;
+            padding-bottom: 6px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            background: var(--bg-body);
+            color: var(--text-main);
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            transition: all 0.15s;
+        }
+
+        .calendar-day:hover {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .calendar-day.selected {
+            background: var(--accent) !important;
+            color: white !important;
+            border-color: var(--accent) !important;
+        }
+
+        .calendar-day.in-range {
+            background: var(--accent-light) !important;
+            color: var(--accent) !important;
+        }
+
+        .high3-btn {
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+            color: #ffffff;
+            border: 2px solid #f59e0b;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 16px rgba(217, 119, 6, 0.32);
+            transition: all 0.2s;
+            width: 100%;
+            margin-top: 4px;
+            font-family: inherit;
+        }
+
+        .high3-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(217, 119, 6, 0.42);
+        }
+
+        .hero-card {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #0284c7 100%);
+            color: #ffffff;
+            border-radius: 20px;
+            padding: 20px 24px;
+            margin-bottom: 18px;
+            box-shadow: 0 15px 35px -8px rgba(2, 132, 199, 0.35);
+            border: 2px solid #38bdf8;
+        }
+
+        .hero-title {
+            font-size: 12px;
+            color: #bae6fd;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .hero-amount {
+            font-size: 24px;
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.25;
+            margin-bottom: 6px;
+        }
+
+        .hero-sub {
+            font-size: 12px;
+            color: #e0f2fe;
+            font-weight: 700;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 14px;
+        }
+
+        /* قائمة الموظفين (تصميم عمودي افتراضي للجوال) */
+        .salesmen-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 30px;
+            align-items: stretch;
+        }
+
+        /* كارت الموظف الفردي */
+        .salesman-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 18px 20px;
+            box-shadow: var(--shadow);
+            border: 2px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .salesman-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+        }
+
+        .salesman-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .salesman-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .salesman-rank {
+            width: 38px;
+            height: 38px;
+            background: var(--accent-light);
+            color: var(--accent);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: 800;
+            border: 2px solid var(--accent-border);
+            flex-shrink: 0;
+        }
+
+        .salesman-card:nth-child(1) .salesman-rank {
+            background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+            color: #ffffff;
+            border-color: #f59e0b;
+        }
+
+        .salesman-card:nth-child(2) .salesman-rank {
+            background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+            color: #ffffff;
+            border-color: #94a3b8;
+        }
+
+        .salesman-card:nth-child(3) .salesman-rank {
+            background: linear-gradient(135deg, #b45309 0%, #78350f 100%);
+            color: #ffffff;
+            border-color: #b45309;
+        }
+
+        .salesman-details h3 {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin: 0 0 4px 0;
+            word-break: break-word;
+        }
+
+        .salesman-details p {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .salesman-totals {
+            text-align: end;
+            flex-shrink: 0;
+        }
+
+        .salesman-totals .amount {
+            font-size: 16px;
+            font-weight: 900;
+            color: #1d4ed8;
+            line-height: 1.25;
+        }
+
+        .salesman-totals .meta-line {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 700;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 6px;
+            margin-top: 2px;
+        }
+
+        .qty-tag {
+            color: #047857;
+            font-weight: 800;
+        }
+
+        /* الزران ظاهران تلقائياً تحت كل موظف */
+        .seller-action-btns {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            padding-top: 10px;
+            border-top: 1.5px dashed var(--border);
+        }
+
+        .seller-insight-btn {
+            background: var(--accent-light);
+            border: 1.5px solid var(--accent-border);
+            color: var(--accent);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .seller-insight-btn:hover,
+        .seller-insight-btn.active {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        .seller-insight-btn.group-btn {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.3);
+            color: #047857;
+        }
+
+        .seller-insight-btn.group-btn:hover,
+        .seller-insight-btn.group-btn.active {
+            background: #059669;
+            color: #ffffff;
+            border-color: #059669;
+        }
+
+        /* صندوق التفاصيل داخل نفس المربع (الكارت) */
+        .inline-details-box {
+            background: var(--bg-body);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .inline-details-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--accent);
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .inline-close-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+
+        .inline-close-btn:hover {
+            background: rgba(239, 68, 68, 0.12);
+            color: #dc2626;
+        }
+
+        .inline-detail-row {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 8px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .inline-detail-left {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .inline-detail-row .d-main {
+            color: var(--text-main);
+            font-weight: 800;
+            font-size: 11.5px;
+        }
+
+        .inline-detail-row .d-sub {
+            color: var(--text-muted);
+            font-size: 10.5px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .pct-badge {
+            background: var(--accent-light);
+            color: var(--accent);
+            padding: 1px 6px;
+            border-radius: 6px;
+            font-weight: 800;
+            font-size: 10px;
+        }
+
+        .inline-detail-row .d-val {
+            color: #1d4ed8;
+            font-weight: 900;
+            white-space: nowrap;
+            font-size: 11.5px;
+        }
+
+        .inline-status {
+            text-align: center;
+            padding: 12px 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .status-msg {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 700;
+            grid-column: 1 / -1;
+        }
+
+        @media (min-width: 768px) {
+            header {
+                padding: 20px 28px !important;
+            }
+            .header-title-box h1 {
+                font-size: 18px !important;
+            }
+            .header-title-box p {
+                font-size: 11.5px !important;
+            }
+            .action-btn-icon {
+                width: 44px !important;
+                height: 44px !important;
+                min-width: 44px !important;
+                max-width: 44px !important;
+                font-size: 16px !important;
+                border-radius: 14px !important;
+            }
+            .lang-select {
+                height: 44px !important;
+                font-size: 12px !important;
+                padding: 0 14px !important;
+                border-radius: 14px !important;
+            }
+            .header-left-group {
+                gap: 10px !important;
+            }
+            .salesmen-list {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 18px;
+                align-items: start;
+            }
+            .salesman-card {
+                padding: 20px;
+            }
+            .salesman-totals .amount {
+                font-size: 17px;
+            }
+        }
+
+        /* مودال High 3 */
+        .report-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.85);
+            z-index: 1100;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .report-modal.open {
+            display: flex;
+        }
+
+        .report-content {
+            background: var(--bg-card);
+            color: var(--text-main);
+            width: 720px;
+            max-width: 98vw;
+            max-height: 95vh;
+            border-radius: 24px;
+            padding: 24px;
+            overflow-y: auto;
+            position: relative;
+            box-sizing: border-box;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+            border: 2px solid var(--border);
+        }
+
+        .modal-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .modal-close-btn {
+            background: #ef4444;
+            color: #ffffff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 800;
+            font-family: inherit;
+            flex-shrink: 0;
+        }
+
+        .exact-poster-container {
+            width: 100%;
+            max-width: 420px;
+            margin: 0 auto;
+            background: linear-gradient(180deg, #ffffff 0%, #fef3c7 40%, #fdf8f6 100%);
+            border-radius: 24px;
+            border: 2px solid #e2e8f0;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 15px 35px rgba(15, 23, 42, 0.12);
+            box-sizing: border-box;
+        }
+
+        .poster-top-banner {
+            background: #0f172a;
+            height: 45px;
+            width: 100%;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            clip-path: polygon(0 0, 100% 0, 100% 70%, 50% 100%, 0 70%);
+        }
+
+        .poster-top-banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 5px;
+            background: linear-gradient(135deg, #0284c7 0%, #0f172a 100%);
+            clip-path: polygon(0 0, 100% 0, 100% 65%, 50% 100%, 0 65%);
+        }
+
+        .poster-header-content {
+            padding: 20px 20px 10px 20px;
+            text-align: center;
+        }
+
+        .poster-brand-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .poster-brand-area .company-name {
+            font-size: 20px;
+            font-weight: 900;
+            color: #0f172a;
+            line-height: 1.1;
+        }
+
+        .poster-brand-area .company-sub {
+            font-size: 11px;
+            font-weight: 800;
+            color: #0284c7;
+            letter-spacing: 1px;
+        }
+
+        .poster-contest-title {
+            font-size: 22px;
+            font-weight: 900;
+            color: #0f172a;
+            font-style: italic;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .poster-contest-badge-box {
+            background: #111827;
+            color: #fef08a;
+            display: inline-block;
+            padding: 6px 22px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            border: 2px solid #374151;
+            transform: rotate(-1.5deg);
+            margin-bottom: 25px;
+        }
+
+        .podium-layout-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            padding: 0 20px 30px 20px;
+        }
+
+        .podium-item-first {
+            width: 85%;
+            position: relative;
+            z-index: 3;
+        }
+
+        .podium-row-bottom {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            gap: 15px;
+            z-index: 2;
+        }
+
+        .podium-item-sub {
+            flex: 1;
+        }
+
+        .podium-card-box {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 22px 10px 14px 10px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+            border: 2px solid #e2e8f0;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        .podium-card-box::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: -8px;
+            right: -8px;
+            bottom: -8px;
+            background: #0f172a;
+            border-radius: 18px;
+            z-index: -1;
+            transform: rotate(-3deg);
+        }
+
+        .podium-card-box.first-card::before {
+            background: #0f172a;
+            transform: rotate(2deg);
+        }
+
+        .podium-card-box.third-card::before {
+            background: #78350f;
+        }
+
+        .podium-card-box.second-card::before {
+            background: #334155;
+        }
+
+        .diamond-badge-wrapper {
+            position: absolute;
+            top: -26px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .diamond-number {
+            width: 44px;
+            height: 44px;
+            background: #ffffff;
+            border: 3px solid #0f172a;
+            color: #0f172a;
+            font-size: 22px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: rotate(45deg);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+
+        .diamond-number span {
+            transform: rotate(-45deg);
+        }
+
+        .ribbon-red-decoration {
+            width: 36px;
+            height: 16px;
+            background: #dc2626;
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            margin-top: -6px;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-percentage-val {
+            font-size: 30px;
+            font-weight: 900;
+            color: #1e293b;
+            margin-top: 14px;
+            line-height: 1;
+        }
+
+        .card-percentage-val small {
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .card-prize-banner {
+            margin-top: 12px;
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+            color: #ffffff;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .third-card .card-prize-banner {
+            background: linear-gradient(135deg, #b45309 0%, #451a03 100%);
+        }
+
+        .second-card .card-prize-banner {
+            background: linear-gradient(135deg, #64748b 0%, #1e293b 100%);
+        }
+
+        .table-responsive-box {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            border: 2px solid var(--border);
+            background: var(--bg-card);
+        }
+
+        .report-table-pro {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 12px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .report-table-pro th {
+            background: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(37, 99, 235, 0.14));
+            color: var(--accent);
+            padding: 12px 12px;
+            font-weight: 800;
+            font-size: 11px;
+            border-bottom: 2px solid var(--accent-border);
+        }
+
+        .report-table-pro td {
+            padding: 12px 12px;
+            font-weight: 700;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-card);
+        }
+
+        .report-table-pro tbody tr:hover td {
+            background: var(--bg-body);
+        }
+
+        .report-table-pro tr:last-child td {
+            border-bottom: none;
+        }
+
+        .zatca-ref-pill {
+            background: var(--accent-light);
+            color: var(--accent);
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--accent-border);
+            display: inline-block;
+            letter-spacing: 0.5px;
+        }
+
+        .bonus-amount-cell {
+            color: #047857;
+            font-weight: 900;
+            font-size: 13px;
+        }
+
+        .share-actions-bar {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .share-btn {
+            padding: 12px 20px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 800;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #ffffff;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            font-family: inherit;
+        }
+
+        .share-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+        }
+
+        .btn-whatsapp {
+            background: linear-gradient(135deg, #25d366 0%, #16a34a 100%);
+        }
+
+        .btn-email {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, #475569 0%, #1e293b 100%);
+        }
+    </style>
+
+    <script src="app.js" defer></script>
+</head>
+<body data-theme="light">
+
+<div class="mobile-container">
+    <header>
+        <div class="header-title-box">
+            <h1 data-i18n="header_title">الموسى التجارية</h1>
+            <p data-i18n="top_sales_subtitle">أفضل موظفي المبيعات (Top Sales Man)</p>
+        </div>
+        <div class="header-left-group">
+            <button type="button" class="action-btn-icon" id="themeToggleBtn" onclick="toggleTheme()" title="تغيير المظهر">
+                <i class="fa-solid fa-moon" id="themeIcon"></i>
+            </button>
+            <select class="lang-select" id="langSelect" onchange="changeLanguage(this.value)">
+                <option value="ar">العربية</option>
+                <option value="en">English</option>
+                <option value="hi">हिन्दी</option>
+                <option value="ur">اردو</option>
+            </select>
+            <button type="button" class="action-btn-icon" onclick="loadTopSalesmen()" title="تحديث">
+                <i class="fa-solid fa-rotate"></i>
+            </button>
+            <a href="sales.html" class="action-btn-icon" title="رجوع للمبيعات">
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+            <a href="index.html" class="action-btn-icon" title="الرئيسية">
+                <i class="fa-solid fa-house"></i>
+            </a>
+        </div>
+    </header>
+
+    <!-- لوحة الفلاتر المتوافقة مع style.css -->
+    <div class="filter-panel">
+        <div class="period-chips">
+            <div class="chip active" onclick="setPreset('today', this)" data-i18n="chip_today">اليوم</div>
+            <div class="chip" onclick="setPreset('yesterday', this)" data-i18n="chip_yesterday">أمس</div>
+            <div class="chip" onclick="setPreset('week', this)" data-i18n="chip_week">هذا الأسبوع</div>
+            <div class="chip" onclick="setPreset('month', this)" data-i18n="chip_month">هذا الشهر</div>
+            <div class="chip" onclick="setPreset('year', this)" data-i18n="chip_year">هذه السنة</div>
+            <div class="chip" onclick="toggleCalendar()" data-i18n="chip_custom">📅 مخصص</div>
+        </div>
+
+        <div class="controls-row">
+            <div class="control-group" style="width: 100%;">
+                <div class="date-toggle-btn" onclick="toggleCalendar()">
+                    <span id="dateButtonText" data-i18n="btn_choose_range">اختر النطاق...</span>
+                    <i class="fa-solid fa-calendar-days" style="color: var(--accent);"></i>
+                </div>
+
+                <div class="calendar-container" id="calendarContainer" onclick="event.stopPropagation()">
+                    <div class="calendar-header">
+                        <button type="button" onclick="changeMonth(-1)">&#9664;</button>
+                        <span id="calendarTitle">نوفمبر 2026</span>
+                        <button type="button" onclick="changeMonth(1)">&#9654;</button>
+                    </div>
+                    <div class="calendar-grid" id="calendarDaysGrid"></div>
+                </div>
+            </div>
+        </div>
+
+        <button type="button" class="high3-btn" onclick="openHigh3Report()" data-i18n="btn_high3_report">
+            <i class="fa-solid fa-trophy"></i> High 3 (أعلى 3 فواتير للفترة &gt; 1000 ر.س)
+        </button>
+    </div>
+
+    <!-- كارت الإجمالي -->
+    <div class="hero-card">
+        <div class="hero-title" data-i18n="top_sales_hero_title">إجمالي مبيعات الموظفين في الفترة</div>
+        <div class="hero-amount" id="totalSalesAmount">0.00 SAR</div>
+        <div class="hero-sub" id="totalInvoicesCount">عدد الفواتير الإجمالي: 0 فاتورة • عدد القطع: 0 قطعة</div>
+    </div>
+
+    <div class="section-header">
+        <i class="fa-solid fa-trophy" style="color: #d97706;"></i>
+        <span data-i18n="top_sales_list_title">قائمة أفضل موظفي المبيعات</span>
+    </div>
+
+    <!-- عرض المربعات -->
+    <div class="salesmen-list" id="salesmenContainer">
+        <div class="status-msg" data-i18n="status_loading">جاري تحميل البيانات...</div>
+    </div>
+</div>
+
+<!-- Modal تقرير High 3 -->
+<div class="report-modal" id="high3Modal">
+    <div class="report-content" id="reportPrintableArea">
+        <div class="modal-top-bar" id="modalTopBar">
+            <h3 style="font-weight: 800; color: var(--text-main); font-size: 16px; margin: 0; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-trophy" style="color: #d97706;"></i>
+                <span data-i18n="high3_modal_title">تقرير أعلى 3 فواتير مبيعات (تتجاوز 1000 ريال)</span>
+            </h3>
+            <button type="button" class="modal-close-btn" onclick="closeHigh3Modal()" id="closeModalBtn" data-i18n="btn_close">✕ إغلاق</button>
+        </div>
+
+        <div id="high3ReportBody" style="display: flex; flex-direction: column; gap: 20px; align-items: center;">
+            <div class="exact-poster-container" id="posterSection">
+                <div class="poster-top-banner"></div>
+
+                <div class="poster-header-content">
+                    <div class="poster-brand-area">
+                        <div class="company-name" data-i18n="header_title">الموسى التجارية</div>
+                        <div class="company-sub">almoosa trading</div>
+                    </div>
+
+                    <div class="poster-contest-title">Weekly Highest Sales</div>
+                    <div class="poster-contest-badge-box">INVOICE CONTEST 🏆</div>
+                </div>
+
+                <div class="podium-layout-stack">
+                    <div class="podium-item-first">
+                        <div class="podium-card-box first-card">
+                            <div class="diamond-badge-wrapper">
+                                <div class="diamond-number"><span>1</span></div>
+                                <div class="ribbon-red-decoration"></div>
+                            </div>
+                            <div class="card-percentage-val" style="color: #d97706;">2.5<small>%</small></div>
+                            <div class="card-prize-banner">Cash Prize</div>
+                        </div>
+                    </div>
+
+                    <div class="podium-row-bottom">
+                        <div class="podium-item-sub">
+                            <div class="podium-card-box third-card">
+                                <div class="diamond-badge-wrapper">
+                                    <div class="diamond-number"><span>3</span></div>
+                                    <div class="ribbon-red-decoration"></div>
+                                </div>
+                                <div class="card-percentage-val">1.0<small>%</small></div>
+                                <div class="card-prize-banner">Cash Prize</div>
+                            </div>
+                        </div>
+
+                        <div class="podium-item-sub">
+                            <div class="podium-card-box second-card">
+                                <div class="diamond-badge-wrapper">
+                                    <div class="diamond-number" style="color: #334155;"><span>2</span></div>
+                                    <div class="ribbon-red-decoration"></div>
+                                </div>
+                                <div class="card-percentage-val">1.5<small>%</small></div>
+                                <div class="card-prize-banner">Cash Prize</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="width: 100%;" id="tableSection">
+                <div id="dateRangeBanner" style="font-weight: 800; color: var(--accent); margin-bottom: 10px; font-size: 13px; text-align: start; display: flex; align-items: center; gap: 6px;">
+                    <i class="fa-regular fa-calendar-days"></i>
+                    <span id="dateRangeText">الفترة الحالية</span>
+                </div>
+
+                <div class="table-responsive-box">
+                    <table class="report-table-pro">
+                        <thead>
+                            <tr>
+                                <th data-i18n="th_invoice_ref">رقم الفاتورة المرجعي</th>
+                                <th data-i18n="th_date">التاريخ</th>
+                                <th data-i18n="th_branch">الفرع</th>
+                                <th data-i18n="th_seller_id">ID البائع</th>
+                                <th data-i18n="th_associate_name">Associate Name</th>
+                                <th data-i18n="th_grand_total">grand_total</th>
+                                <th data-i18n="th_bonus_pct">Bonus%</th>
+                                <th data-i18n="th_amount">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="high3TableBody">
+                            <tr><td colspan="8" style="padding: 25px; color: var(--text-muted);" data-i18n="status_loading">جاري جلب بيانات الفواتير...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="share-actions-bar" id="shareActionsBar">
+            <button type="button" class="share-btn btn-whatsapp" onclick="shareToWhatsApp()" data-i18n="btn_share_whatsapp">
+                <i class="fa-brands fa-whatsapp" style="font-size: 16px;"></i> مشاركة عبر واتساب
+            </button>
+            <button type="button" class="share-btn btn-email" onclick="shareToEmail()" data-i18n="btn_share_email">
+                <i class="fa-solid fa-envelope" style="font-size: 16px;"></i> إرسال عبر البريد
+            </button>
+            <button type="button" class="share-btn btn-download" onclick="downloadReportImage()" data-i18n="btn_download_img">
+                <i class="fa-solid fa-download" style="font-size: 16px;"></i> تحميل كصورة
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const CONFIG = {
+        serverUrl: "https://87-237-225-155.nip.io",
+        apiKey: "6f039a5a6130b79",
+        apiSecret: "9e6d920a8fda252"
+    };
+
+    const authHeaders = {
+        "Authorization": `token ${CONFIG.apiKey}:${CONFIG.apiSecret}`,
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+    };
+
+    let currentQueryFrom = '';
+    let currentQueryTo = '';
+    let selectionState = { startDate: null, endDate: null };
+    let viewDate = new Date();
+    let cachedInvoices = [];
+    let latestSortedSalesmen = [];
+    let activeCardTab = {}; // { [sellerName]: 'hours' | 'group' | null }
+    let sellerGroupsCache = {};
+
+    const extraTranslations = {
+        ar: {
+            top_sales_hero_title: "إجمالي مبيعات الموظفين في الفترة",
+            top_sales_list_title: "قائمة أفضل موظفي المبيعات",
+            branch_label: "الفرع",
+            total_invoices_count: "عدد الفواتير الإجمالي",
+            invoices_word: "فاتورة",
+            items_word: "قطعة",
+            status_loading: "جاري تحميل البيانات...",
+            status_no_data: "لا توجد مبيعات مسجلة للموظفين في هذه الفترة",
+            btn_hours: "ساعات المبيعات",
+            btn_top_group: "أكثر مجموعة (Group)"
+        },
+        en: {
+            top_sales_hero_title: "Total Salesmen Sales in Period",
+            top_sales_list_title: "Top Salesmen List",
+            branch_label: "Branch",
+            total_invoices_count: "Total Invoices",
+            invoices_word: "Invoices",
+            items_word: "Items",
+            status_loading: "Loading data...",
+            status_no_data: "No sales recorded for salesmen in this period",
+            btn_hours: "Sales Hours",
+            btn_top_group: "Top Item Group"
+        },
+        hi: {
+            top_sales_hero_title: "अवधि में कुल सेल्समेन बिक्री",
+            top_sales_list_title: "शीर्ष सेल्समेन सूची",
+            branch_label: "शाखा",
+            total_invoices_count: "कुल चालान",
+            invoices_word: "चालान",
+            items_word: "आइटम",
+            status_loading: "डाटा लोड हो रहा है...",
+            status_no_data: "इस अवधि में कोई बिक्री दर्ज नहीं की गई",
+            btn_hours: "बिक्री के घंटे",
+            btn_top_group: "शीर्ष ग्रुप"
+        },
+        ur: {
+            top_sales_hero_title: "مدت میں سیلزمین کی کل فروخت",
+            top_sales_list_title: "بہترین سیلزمین کی فہرست",
+            branch_label: "برانچ",
+            total_invoices_count: "کل انوائسز",
+            invoices_word: "انوائس",
+            items_word: "آئٹمز",
+            status_loading: "ڈیٹا لوڈ ہو رہا ہے...",
+            status_no_data: "اس مدت میں کوئی فروخت درج نہیں ہے",
+            btn_hours: "فروخت کے اوقات",
+            btn_top_group: "اہم گروپ"
+        }
+    };
+
+    function getLangBundle() {
+        const langKey = (typeof currentLang !== 'undefined' && currentLang) ? currentLang : 'ar';
+        return extraTranslations[langKey] || extraTranslations.ar;
+    }
+
+    function fmtNum(num) {
+        return Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtQty(qty) {
+        const n = Number(qty || 0);
+        return Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+    }
+
+    function escapeAttr(str) {
+        return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function toTitleSegment(seg) {
+        const clean = String(seg || '').trim().toLowerCase();
+        if (!clean) return '';
+        return clean.replace(/\b\w+/g, word => word.charAt(0).toUpperCase() + word.slice(1));
+    }
+
+    function formatShortItemGroup(rawGroup) {
+        const str = String(rawGroup || '').trim();
+        if (!str || !str.includes('.')) return str || 'غير مصنف';
+
+        const parts = str.split('.').map(p => p.trim()).filter(Boolean);
+        if (parts.length < 2) return toTitleSegment(parts[0] || str);
+
+        const secondPart = toTitleSegment(parts[1]);
+        const lastPart = toTitleSegment(parts[parts.length - 1]);
+
+        if (!secondPart) return lastPart;
+        if (!lastPart || secondPart.toLowerCase() === lastPart.toLowerCase()) {
+            return secondPart;
+        }
+        return `${secondPart} • ${lastPart}`;
+    }
+
+    function extractInvoiceQty(inv) {
+        const directQty = inv.total_qty ?? inv.qty ?? inv.items_qty;
+        if (directQty !== undefined && directQty !== null && directQty !== '') {
+            return parseFloat(directQty) || 0;
+        }
+        const items = inv.items || inv.invoice_items || [];
+        if (Array.isArray(items) && items.length > 0) {
+            return items.reduce((sum, it) => sum + (parseFloat(it.qty || 0) || 0), 0);
+        }
+        return 0;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        activeCardTab = {};
+
+        if (typeof translations !== 'undefined') {
+            for (let lang in extraTranslations) {
+                if (!translations[lang]) translations[lang] = {};
+                Object.assign(translations[lang], extraTranslations[lang]);
+            }
+        }
+
+        setPreset('today', document.querySelector('.chip.active'));
+        renderCalendar();
+
+        window.onclick = function(event) {
+            if (!event.target.closest('.control-group') && !event.target.closest('.period-chips') && !event.target.closest('.date-toggle-btn')) {
+                document.getElementById('calendarContainer').classList.remove('open');
+            }
+        };
+    });
+
+    function toggleCalendar() {
+        document.getElementById('calendarContainer').classList.toggle('open');
+    }
+
+    function changeMonth(direction) {
+        viewDate.setMonth(viewDate.getMonth() + direction);
+        renderCalendar();
+    }
+
+    function renderCalendar() {
+        const grid = document.getElementById('calendarDaysGrid');
+        const titleEl = document.getElementById('calendarTitle');
+        if (!grid || !titleEl) return;
+        grid.innerHTML = '';
+
+        const year = viewDate.getFullYear();
+        const month = viewDate.getMonth();
+        const arMonths = ["يناير", "فبراير", "مارس", "إبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+        titleEl.textContent = `${arMonths[month]} ${year}`;
+
+        const daysShort = ['أحد', 'إثن', 'ثلا', 'أرب', 'خميس', 'جمع', 'سبت'];
+        daysShort.forEach(d => {
+            const div = document.createElement('div');
+            div.className = 'calendar-day-name';
+            div.textContent = d;
+            grid.appendChild(div);
+        });
+
+        const firstDayOfWeek = new Date(year, month, 1).getDay();
+        const totalDays = new Date(year, month + 1, 0).getDate();
+
+        for (let i = 0; i < firstDayOfWeek; i++) {
+            grid.appendChild(document.createElement('div'));
+        }
+
+        for (let day = 1; day <= totalDays; day++) {
+            const dayDiv = document.createElement('div');
+            dayDiv.className = 'calendar-day';
+            dayDiv.textContent = day;
+
+            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+            if (selectionState.startDate && dateStr === selectionState.startDate) dayDiv.classList.add('selected');
+            if (selectionState.endDate && dateStr === selectionState.endDate) dayDiv.classList.add('selected');
+            if (selectionState.startDate && selectionState.endDate && dateStr > selectionState.startDate && dateStr < selectionState.endDate) {
+                dayDiv.classList.add('in-range');
+            }
+
+            dayDiv.onclick = (e) => {
+                e.stopPropagation();
+                onCalendarDayClick(dateStr);
+            };
+            grid.appendChild(dayDiv);
+        }
+    }
+
+    function onCalendarDayClick(dateStr) {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        const customChip = document.querySelector('.chip[onclick*="custom"]');
+        if (customChip) customChip.classList.add('active');
+
+        if (!selectionState.startDate || (selectionState.startDate && selectionState.endDate)) {
+            selectionState.startDate = dateStr;
+            selectionState.endDate = null;
+            currentQueryFrom = dateStr;
+            currentQueryTo = '';
+            document.getElementById('dateButtonText').textContent = `${currentQueryFrom} (اختر نهاية الفترة)`;
+            renderCalendar();
+        } else {
+            if (dateStr < selectionState.startDate) {
+                selectionState.startDate = dateStr;
+                currentQueryFrom = dateStr;
+                currentQueryTo = '';
+                document.getElementById('dateButtonText').textContent = `${currentQueryFrom} (اختر نهاية الفترة)`;
+                renderCalendar();
+            } else {
+                selectionState.endDate = dateStr;
+                currentQueryTo = dateStr;
+                updateDateButtonText();
+                renderCalendar();
+                loadTopSalesmen();
+                toggleCalendar();
+            }
+        }
+    }
+
+    function updateDateButtonText() {
+        const btnText = document.getElementById('dateButtonText');
+        if (!currentQueryTo || currentQueryFrom === currentQueryTo) {
+            btnText.textContent = `${currentQueryFrom}`;
+        } else {
+            btnText.textContent = `${currentQueryFrom} إلى ${currentQueryTo}`;
+        }
+    }
+
+    function setPreset(type, element) {
+        if (element) {
+            document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        const today = new Date();
+        let start = new Date();
+        let end = new Date();
+
+        if (type === 'today') {
+            start = new Date(today);
+            end = new Date(today);
+        } else if (type === 'yesterday') {
+            start = new Date(today);
+            start.setDate(today.getDate() - 1);
+            end = new Date(start);
+        } else if (type === 'week') {
+            start = new Date(today);
+            start.setDate(today.getDate() - 6);
+            end = new Date(today);
+        } else if (type === 'month') {
+            start = new Date(today.getFullYear(), today.getMonth(), 1);
+            end = new Date(today);
+        } else if (type === 'year') {
+            start = new Date(today.getFullYear(), 0, 1);
+            end = new Date(today);
+        }
+
+        currentQueryFrom = formatDateStr(start);
+        currentQueryTo = formatDateStr(end);
+
+        selectionState.startDate = currentQueryFrom;
+        selectionState.endDate = currentQueryTo;
+        viewDate = new Date(end);
+
+        updateDateButtonText();
+        renderCalendar();
+        loadTopSalesmen();
+    }
+
+    function formatDateStr(d) {
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function resolveSellerName(inv) {
+        let seller = inv.custom_sales_person || inv.sales_partner || inv.owner;
+        if (!seller || seller.trim() === "" || seller === "-") {
+            seller = "N/A";
+        }
+        return seller.trim();
+    }
+
+    function extractHourLabel(inv) {
+        const rawTime = inv.posting_time || inv.transaction_time || (inv.creation ? String(inv.creation).split(' ')[1] : '') || '';
+        const match = String(rawTime).match(/(\d{1,2})/);
+        if (match) {
+            const h = parseInt(match[1], 10);
+            if (!Number.isNaN(h) && h >= 0 && h <= 23) {
+                const startH = String(h).padStart(2, '0');
+                const endH = String((h + 1) % 24).padStart(2, '0');
+                return `${startH}:00 - ${endH}:00`;
+            }
+        }
+        return 'غير محدد';
+    }
+
+    function buildHoursRowsHtml(sellerObj) {
+        const tObj = getLangBundle();
+        const hourMap = {};
+        sellerObj.invoices.forEach(inv => {
+            const slot = extractHourLabel(inv);
+            if (!hourMap[slot]) {
+                hourMap[slot] = { slot, total: 0, count: 0, qty: 0 };
+            }
+            hourMap[slot].total += parseFloat(inv.grand_total || 0);
+            hourMap[slot].count += 1;
+            hourMap[slot].qty += extractInvoiceQty(inv);
+        });
+
+        const rows = Object.values(hourMap).sort((a, b) => a.slot.localeCompare(b.slot));
+        if (!rows.length) {
+            return `<div class="inline-status">لا توجد بيانات ساعات متاحة</div>`;
+        }
+
+        return rows.map(r => {
+            const pct = sellerObj.totalSales > 0 ? (r.total / sellerObj.totalSales) * 100 : 0;
+            return `
+                <div class="inline-detail-row">
+                    <div class="inline-detail-left">
+                        <div class="d-main"><i class="fa-regular fa-clock" style="color:var(--accent);"></i> ${escapeHtml(r.slot)}</div>
+                        <div class="d-sub">
+                            <span>${r.count.toLocaleString('en-US')} ${escapeHtml(tObj.invoices_word)}</span>
+                            <span>•</span>
+                            <span class="qty-tag">${fmtQty(r.qty)} ${escapeHtml(tObj.items_word)}</span>
+                            <span class="pct-badge">${pct.toFixed(1)}%</span>
+                        </div>
+                    </div>
+                    <div class="d-val">${fmtNum(r.total)} SAR</div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function buildGroupsRowsHtml(groupsList, sellerTotalSales) {
+        const tObj = getLangBundle();
+        if (!groupsList || !groupsList.length) {
+            return `<div class="inline-status">لا تتوفر تفاصيل مجموعات الأصناف لهذا الموظف</div>`;
+        }
+
+        const groupsTotal = groupsList.reduce((acc, g) => acc + g.amount, 0) || sellerTotalSales;
+        return groupsList.map((g, idx) => {
+            const pct = groupsTotal > 0 ? (g.amount / groupsTotal) * 100 : 0;
+            return `
+                <div class="inline-detail-row">
+                    <div class="inline-detail-left">
+                        <div class="d-main">${idx === 0 ? '🏆 ' : ''}${escapeHtml(g.group)}</div>
+                        <div class="d-sub">
+                            <span class="qty-tag">${fmtQty(g.qty)} ${escapeHtml(tObj.items_word)}</span>
+                            <span class="pct-badge">${pct.toFixed(1)}%</span>
+                        </div>
+                    </div>
+                    <div class="d-val" style="color:#047857;">${fmtNum(g.amount)} SAR</div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    async function fetchSingleDocItems(inv) {
+        const docName = inv.name || inv.invoice_name || inv.id;
+        if (!docName) return [];
+
+        const doctypeCandidates = inv.doctype
+            ? [inv.doctype]
+            : ["POS Invoice", "Sales Invoice"];
+
+        for (const dt of doctypeCandidates) {
+            try {
+                const url = `${CONFIG.serverUrl}/api/method/frappe.client.get?doctype=${encodeURIComponent(dt)}&name=${encodeURIComponent(docName)}`;
+                const res = await fetch(url, {
+                    method: "GET",
+                    headers: authHeaders
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const doc = data.message;
+                    if (doc && Array.isArray(doc.items) && doc.items.length > 0) {
+                        return doc.items;
+                    }
+                }
+            } catch (err) {
+                console.warn(`frappe.client.get failed for ${dt} ${docName}:`, err);
+            }
+        }
+        return [];
+    }
+
+    async function fetchItemGroupsMap(itemCodes) {
+        const cleanCodes = [...new Set(itemCodes.filter(Boolean))];
+        const map = {};
+        if (!cleanCodes.length) return map;
+
+        try {
+            const response = await fetch(`${CONFIG.serverUrl}/api/method/frappe.client.get_list`, {
+                method: "POST",
+                headers: authHeaders,
+                body: JSON.stringify({
+                    doctype: "Item",
+                    filters: [["name", "in", cleanCodes.slice(0, 200)]],
+                    fields: ["name", "item_group"],
+                    limit_page_length: 500
+                })
+            });
+            if (response.ok) {
+                const data = await response.json();
+                if (Array.isArray(data.message)) {
+                    data.message.forEach(it => {
+                        if (it.name && it.item_group) map[it.name] = it.item_group;
+                    });
+                }
+            }
+        } catch (e) {
+            console.warn("Item group map lookup failed:", e);
+        }
+        return map;
+    }
+
+    async function toggleCardInsight(sellerName, tabType) {
+        const safeKey = encodeURIComponent(sellerName);
+        if (activeCardTab[sellerName] === tabType) {
+            activeCardTab[sellerName] = null;
+            renderSalesmenCards();
+            return;
+        }
+
+        activeCardTab[sellerName] = tabType;
+        renderSalesmenCards();
+
+        if (tabType === 'group') {
+            const sellerObj = latestSortedSalesmen.find(s => s.name === sellerName);
+            if (!sellerObj) return;
+
+            const cacheKey = `${currentQueryFrom}_${currentQueryTo}_${sellerName}`;
+            if (sellerGroupsCache[cacheKey]) {
+                const box = document.getElementById(`inlineBody_${safeKey}`);
+                if (box) box.innerHTML = buildGroupsRowsHtml(sellerGroupsCache[cacheKey], sellerObj.totalSales);
+                return;
+            }
+
+            const groupStats = {};
+            let rawItems = [];
+
+            sellerObj.invoices.forEach(inv => {
+                const items = inv.items || inv.invoice_items || [];
+                if (Array.isArray(items) && items.length > 0) {
+                    items.forEach(it => rawItems.push(it));
+                }
+            });
+
+            if (!rawItems.length && sellerObj.invoices.length > 0) {
+                const targetInvoices = sellerObj.invoices.slice(0, 30);
+                const docsItemsArrays = await Promise.all(targetInvoices.map(inv => fetchSingleDocItems(inv)));
+                docsItemsArrays.forEach(arr => {
+                    if (Array.isArray(arr) && arr.length > 0) {
+                        rawItems.push(...arr);
+                    }
+                });
+            }
+
+            const missingGroupCodes = rawItems
+                .filter(it => !it.item_group && !it.custom_item_group && it.item_code)
+                .map(it => it.item_code);
+            const itemCodeToGroup = missingGroupCodes.length ? await fetchItemGroupsMap(missingGroupCodes) : {};
+
+            rawItems.forEach(it => {
+                const rawGrp = it.item_group || it.custom_item_group || itemCodeToGroup[it.item_code] || it.item_code || 'غير مصنف';
+                const shortGrp = formatShortItemGroup(rawGrp);
+                const amt = parseFloat(it.amount || it.base_amount || it.net_amount || 0) || 0;
+                const qty = parseFloat(it.qty || 0) || 0;
+                if (!groupStats[shortGrp]) groupStats[shortGrp] = { group: shortGrp, qty: 0, amount: 0 };
+                groupStats[shortGrp].qty += qty;
+                groupStats[shortGrp].amount += amt;
+            });
+
+            const sortedGroups = Object.values(groupStats).sort((a, b) => b.amount - a.amount);
+            sellerGroupsCache[cacheKey] = sortedGroups;
+
+            if (activeCardTab[sellerName] === 'group') {
+                const box = document.getElementById(`inlineBody_${safeKey}`);
+                if (box) box.innerHTML = buildGroupsRowsHtml(sortedGroups, sellerObj.totalSales);
+            }
+        }
+    }
+
+    function renderSalesmenCards() {
+        const container = document.getElementById('salesmenContainer');
+        const tObj = getLangBundle();
+
+        if (!latestSortedSalesmen.length) {
+            container.innerHTML = `<div class="status-msg">${tObj.status_no_data}</div>`;
+            return;
+        }
+
+        container.innerHTML = latestSortedSalesmen.map((sm, index) => {
+            const currentTab = activeCardTab[sm.name] || null;
+            const safeKey = encodeURIComponent(sm.name);
+            const attrName = escapeAttr(sm.name);
+            const cacheKey = `${currentQueryFrom}_${currentQueryTo}_${sm.name}`;
+
+            let inlineSectionHtml = '';
+            if (currentTab === 'hours') {
+                inlineSectionHtml = `
+                    <div class="inline-details-box">
+                        <div class="inline-details-header">
+                            <span><i class="fa-regular fa-clock"></i> ${escapeHtml(tObj.btn_hours)}</span>
+                            <button type="button" class="inline-close-btn" onclick="toggleCardInsight('${attrName}', 'hours')">✕</button>
+                        </div>
+                        <div id="inlineBody_${safeKey}">${buildHoursRowsHtml(sm)}</div>
+                    </div>
+                `;
+            } else if (currentTab === 'group') {
+                const bodyContent = sellerGroupsCache[cacheKey]
+                    ? buildGroupsRowsHtml(sellerGroupsCache[cacheKey], sm.totalSales)
+                    : `<div class="inline-status">جاري تحميل مجموعات الأصناف...</div>`;
+                inlineSectionHtml = `
+                    <div class="inline-details-box">
+                        <div class="inline-details-header" style="color:#047857;">
+                            <span><i class="fa-solid fa-layer-group"></i> ${escapeHtml(tObj.btn_top_group)}</span>
+                            <button type="button" class="inline-close-btn" onclick="toggleCardInsight('${attrName}', 'group')">✕</button>
+                        </div>
+                        <div id="inlineBody_${safeKey}">${bodyContent}</div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="salesman-card">
+                    <div class="salesman-top-row">
+                        <div class="salesman-info">
+                            <div class="salesman-rank">#${index + 1}</div>
+                            <div class="salesman-details">
+                                <h3>${escapeHtml(sm.name)}</h3>
+                                <p>${escapeHtml(tObj.branch_label)}: ${escapeHtml(sm.branch)}</p>
+                            </div>
+                        </div>
+                        <div class="salesman-totals">
+                            <div class="amount">${fmtNum(sm.totalSales)} <small>SAR</small></div>
+                            <div class="meta-line">
+                                <span>${sm.invoiceCount.toLocaleString('en-US')} ${escapeHtml(tObj.invoices_word)}</span>
+                                <span>•</span>
+                                <span class="qty-tag">${fmtQty(sm.totalQty)} ${escapeHtml(tObj.items_word)}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="seller-action-btns">
+                        <button type="button" class="seller-insight-btn ${currentTab === 'hours' ? 'active' : ''}" onclick="toggleCardInsight('${attrName}', 'hours')">
+                            <i class="fa-regular fa-clock"></i>
+                            <span>${escapeHtml(tObj.btn_hours)}</span>
+                        </button>
+                        <button type="button" class="seller-insight-btn group-btn ${currentTab === 'group' ? 'active' : ''}" onclick="toggleCardInsight('${attrName}', 'group')">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span>${escapeHtml(tObj.btn_top_group)}</span>
+                        </button>
+                    </div>
+
+                    ${inlineSectionHtml}
+                </div>
+            `;
+        }).join('');
+    }
+
+    async function loadTopSalesmen() {
+        activeCardTab = {};
+        sellerGroupsCache = {};
+        const tObj = getLangBundle();
+        const container = document.getElementById('salesmenContainer');
+        container.innerHTML = `<div class="status-msg">${tObj.status_loading}</div>`;
+
+        let queryToDate = currentQueryTo || currentQueryFrom;
+        let salesmenMap = {};
+        let totalSalesSum = 0;
+        let totalInvoicesSum = 0;
+        let totalQtySum = 0;
+        cachedInvoices = [];
+
+        const EXCLUDED_SALESMEN = ['administrator', 'guest', 'apiuser@almousatrading.com', 'none', 'غير محدد'];
+
+        try {
+            const response = await fetch(`${CONFIG.serverUrl}/api/method/get_branch_sales_summary`, {
+                method: "POST",
+                headers: authHeaders,
+                body: JSON.stringify({
+                    from_date: currentQueryFrom,
+                    to_date: queryToDate,
+                    branch_code: ""
+                })
+            });
+
+            if (response.ok) {
+                const resData = await response.json();
+                const resultMessage = resData.message || { pos: [], sales: [] };
+                cachedInvoices = [...(resultMessage.pos || []), ...(resultMessage.sales || [])];
+
+                cachedInvoices.forEach(inv => {
+                    const seller = resolveSellerName(inv);
+                    const cleanSellerLower = seller.toLowerCase();
+                    if (EXCLUDED_SALESMEN.includes(cleanSellerLower)) {
+                        return;
+                    }
+
+                    const amount = parseFloat(inv.grand_total || 0) || 0;
+                    const qty = extractInvoiceQty(inv);
+                    const branchName = inv.set_warehouse || "-";
+
+                    if (!salesmenMap[seller]) {
+                        salesmenMap[seller] = {
+                            name: seller,
+                            totalSales: 0,
+                            invoiceCount: 0,
+                            totalQty: 0,
+                            branch: branchName,
+                            invoices: []
+                        };
+                    }
+                    salesmenMap[seller].totalSales += amount;
+                    salesmenMap[seller].invoiceCount += 1;
+                    salesmenMap[seller].totalQty += qty;
+                    salesmenMap[seller].invoices.push(inv);
+
+                    totalSalesSum += amount;
+                    totalInvoicesSum += 1;
+                    totalQtySum += qty;
+                });
+            }
+        } catch (err) {
+            console.warn("Error fetching salesmen data:", err);
+        }
+
+        document.getElementById('totalSalesAmount').textContent = fmtNum(totalSalesSum) + ' SAR';
+        document.getElementById('totalInvoicesCount').innerHTML = `
+            <span>${escapeHtml(tObj.total_invoices_count)}: ${totalInvoicesSum.toLocaleString('en-US')} ${escapeHtml(tObj.invoices_word)}</span>
+            <span>•</span>
+            <span>${escapeHtml(tObj.items_word)}: ${fmtQty(totalQtySum)}</span>
+        `;
+
+        latestSortedSalesmen = Object.values(salesmenMap).sort((a, b) => b.totalSales - a.totalSales);
+        renderSalesmenCards();
+    }
+
+    async function openHigh3Report() {
+        const modal = document.getElementById('high3Modal');
+        modal.classList.add('open');
+
+        let queryToDate = currentQueryTo || currentQueryFrom;
+        document.getElementById('dateRangeText').textContent = `${currentQueryFrom} TO ${queryToDate}`;
+
+        if (!cachedInvoices || cachedInvoices.length === 0) {
+            await loadTopSalesmen();
+        }
+
+        await fetchAndRenderHigh3WithRealReference();
+    }
+
+    function closeHigh3Modal() {
+        document.getElementById('high3Modal').classList.remove('open');
+    }
+
+    async function fetchAndRenderHigh3WithRealReference() {
+        const tbody = document.getElementById('high3TableBody');
+        tbody.innerHTML = `<tr><td colspan="8" style="padding: 25px; color: var(--text-muted);">جاري جلب البيانات والأرقام المرجعية...</td></tr>`;
+
+        try {
+            const filteredInvoices = cachedInvoices.filter(inv => parseFloat(inv.grand_total || 0) > 1000);
+            const sortedInvoices = filteredInvoices.sort((a, b) => parseFloat(b.grand_total || 0) - parseFloat(a.grand_total || 0));
+            const top3 = sortedInvoices.slice(0, 3);
+
+            if (top3.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="padding: 25px; color: var(--text-muted);">لا توجد فواتير بقيمة أكبر من 1000 ريال في هذه الفترة</td></tr>`;
+                return;
+            }
+
+            const invoiceNames = top3.map(inv => inv.name);
+
+            const response = await fetch(`${CONFIG.serverUrl}/api/method/frappe.client.get_list`, {
+                method: "POST",
+                headers: authHeaders,
+                body: JSON.stringify({
+                    doctype: "POS Invoice",
+                    filters: [["name", "in", invoiceNames]],
+                    fields: ["name", "custom_reference_doc_no"]
+                })
+            });
+
+            let refMap = {};
+            if (response.ok) {
+                const resData = await response.json();
+                if (resData.message) {
+                    resData.message.forEach(item => {
+                        refMap[item.name] = item.custom_reference_doc_no;
+                    });
+                }
+            }
+
+            renderHigh3TableWithMap(top3, refMap);
+        } catch (err) {
+            console.warn("Error fetching real reference, falling back to cache:", err);
+            renderHigh3TableWithMap(
+                cachedInvoices.filter(inv => parseFloat(inv.grand_total || 0) > 1000).sort((a, b) => parseFloat(b.grand_total || 0) - parseFloat(a.grand_total || 0)).slice(0, 3),
+                {}
+            );
+        }
+    }
+
+    function renderHigh3TableWithMap(top3, refMap) {
+        const tbody = document.getElementById('high3TableBody');
+        tbody.innerHTML = '';
+
+        if (!top3 || top3.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" style="padding: 25px; color: var(--text-muted);">لا توجد فواتير بقيمة أكبر من 1000 ريال في هذه الفترة</td></tr>`;
+            return;
+        }
+
+        const bonusRates = [0.025, 0.015, 0.01];
+
+        top3.forEach((inv, idx) => {
+            const realRef = refMap[inv.name] || inv.custom_reference_doc_no;
+            const docNum = (realRef && realRef.toString().trim() !== '') ? realRef : inv.name;
+
+            const dateStr = inv.posting_date || '-';
+            const branchName = inv.set_warehouse || '-';
+            const sellerId = '3031';
+            const associateName = resolveSellerName(inv);
+            const grandTotal = parseFloat(inv.grand_total || 0);
+
+            const bonusRate = bonusRates[idx] || 0.01;
+            const bonusAmount = grandTotal * bonusRate;
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><span class="zatca-ref-pill">${docNum}</span></td>
+                <td>${dateStr}</td>
+                <td>${branchName}</td>
+                <td>${sellerId}</td>
+                <td style="font-weight: 800; color: var(--text-main);">${associateName}</td>
+                <td style="font-weight: 800; color: #1d4ed8;">${fmtNum(grandTotal)}</td>
+                <td>${(bonusRate * 100).toFixed(2)}%</td>
+                <td class="bonus-amount-cell">${fmtNum(bonusAmount)} <small style="font-size: 10px;">ر.س</small></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    async function shareToWhatsApp() {
+        const shareText = `Huge congrats to our Top 3 from last week! 🏆🔥\n\nYou guys absolutely crushed it. Now, let’s carry that same momentum into this week—the board is reset and the top spots are up for grabs.`;
+
+        const posterEl = document.getElementById('posterSection');
+        const tableEl = document.getElementById('tableSection');
+        const topBar = document.getElementById('modalTopBar');
+        const actionsBar = document.getElementById('shareActionsBar');
+
+        topBar.style.display = 'none';
+        actionsBar.style.display = 'none';
+
+        try {
+            const canvasPoster = await html2canvas(posterEl, { scale: 2, backgroundColor: '#ffffff' });
+
+            const originalWidth = tableEl.style.width;
+            tableEl.style.width = '1000px';
+
+            const canvasTable = await html2canvas(tableEl, {
+                scale: 2,
+                backgroundColor: '#f8fafc',
+                windowWidth: 1100
+            });
+
+            tableEl.style.width = originalWidth;
+
+            topBar.style.display = 'flex';
+            actionsBar.style.display = 'flex';
+
+            canvasPoster.toBlob(async (blobPoster) => {
+                canvasTable.toBlob(async (blobTable) => {
+                    if (!blobPoster || !blobTable) {
+                        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`, '_blank');
+                        return;
+                    }
+
+                    const filePoster = new File([blobPoster], 'Top3_Poster.png', { type: 'image/png' });
+                    const fileTable = new File([blobTable], 'Top3_Invoices_Table.png', { type: 'image/png' });
+
+                    if (navigator.canShare && navigator.canShare({ files: [filePoster, fileTable] })) {
+                        await navigator.share({
+                            title: 'Top 3 Sales Report',
+                            text: shareText,
+                            files: [filePoster, fileTable]
+                        });
+                    } else if (navigator.canShare && navigator.canShare({ files: [filePoster] })) {
+                        await navigator.share({
+                            title: 'Top 3 Sales Report',
+                            text: shareText,
+                            files: [filePoster]
+                        });
+                    } else {
+                        const link1 = document.createElement('a');
+                        link1.download = 'Top3_Poster.png';
+                        link1.href = canvasPoster.toDataURL('image/png');
+                        link1.click();
+
+                        const link2 = document.createElement('a');
+                        link2.download = 'Top3_Invoices_Table.png';
+                        link2.href = canvasTable.toDataURL('image/png');
+                        link2.click();
+
+                        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + '\n\n(تم تحميل البوستر والجدول كصور لإرفاقهما)')}`, '_blank');
+                    }
+                }, 'image/png');
+            }, 'image/png');
+        } catch (err) {
+            console.error("WhatsApp Share Error:", err);
+            topBar.style.display = 'flex';
+            actionsBar.style.display = 'flex';
+            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`, '_blank');
+        }
+    }
+
+    function shareToEmail() {
+        const subject = encodeURIComponent("Huge congrats to our Top 3! 🏆🔥");
+        const body = encodeURIComponent(`Huge congrats to our Top 3 from last week! 🏆🔥\n\nYou guys absolutely crushed it. Now, let’s carry that same momentum into this week.`);
+        window.location.href = `mailto:?subject=${subject}&body=${body}`;
+    }
+
+    function downloadReportImage() {
+        const printableArea = document.getElementById('reportPrintableArea');
+        const topBar = document.getElementById('modalTopBar');
+        const actionsBar = document.getElementById('shareActionsBar');
+
+        topBar.style.display = 'none';
+        actionsBar.style.display = 'none';
+
+        html2canvas(printableArea, { scale: 2, backgroundColor: '#f8fafc' }).then(canvas => {
+            topBar.style.display = 'flex';
+            actionsBar.style.display = 'flex';
+
+            const link = document.createElement('a');
+            link.download = 'High3_Sales_Report.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }).catch(() => {
+            topBar.style.display = 'flex';
+            actionsBar.style.display = 'flex';
+        });
+    }
+</script>
+</body>
+</html>
