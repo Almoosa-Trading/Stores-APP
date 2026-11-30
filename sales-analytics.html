@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Almoosa Trading - Sales Analytics</title>
+
+    <!-- PWA & Mobile App Settings -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style> body { font-family: 'Inter', 'Cairo', sans-serif; } </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex flex-col justify-between text-slate-800">
+
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="./index.html" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                <i class="fa-solid fa-arrow-right"></i> Back to Main
+            </a>
+            <span class="font-extrabold text-base tracking-wide">📊 Sales Analytics</span>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-3 sm:px-4 py-6 flex-grow w-full space-y-6">
+        <div class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 pb-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">📊 Branch Sales Analytics (Item-Level Attribution)</h2>
+                    <p id="sales-branch-name-subtitle" class="text-xs text-indigo-600 font-semibold mt-0.5">Assigned Branch: -</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+                    <select id="sales-preset-select" onchange="setSalesDateRange(this.value)" class="bg-white border border-slate-300 px-2 py-1 rounded-lg text-xs font-bold">
+                        <option value="month">This Month</option>
+                        <option value="today">Today</option>
+                        <option value="yesterday" selected>Yesterday</option>
+                        <option value="week">This Week</option>
+                        <option value="year">This Year</option>
+                    </select>
+                    <input type="date" id="sales-from-date" class="bg-white border border-slate-300 px-2 py-1 rounded-lg text-xs">
+                    <input type="date" id="sales-to-date" class="bg-white border border-slate-300 px-2 py-1 rounded-lg text-xs">
+                    <button onclick="fetchSalesData()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                        <i class="fa-solid fa-filter"></i> Apply
+                    </button>
+                </div>
+            </div>
+
+            <!-- كروت الإحصائيات العامة (شاملة الضريبة Incl. VAT) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="p-5 bg-gradient-to-br from-emerald-500 to-teal-700 text-white rounded-2xl shadow-md">
+                    <p class="text-xs text-emerald-100 font-bold mb-1">Total Grand Total (Incl. VAT)</p>
+                    <p id="sales-total-val" class="text-2xl font-black">Calculating...</p>
+                </div>
+                <div class="p-5 bg-slate-800 text-white rounded-2xl shadow-md flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-slate-400 font-bold mb-1">Completed Invoices Count</p>
+                        <p id="sales-count-val" class="text-2xl font-black text-amber-400">-</p>
+                    </div>
+                    <div class="w-12 h-12 bg-slate-700 rounded-xl flex items-center justify-center text-2xl text-amber-400">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- قسم ترتيب البائعين (شبكة مربعات) -->
+            <div class="space-y-4 pt-2">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-trophy text-amber-500"></i> Salesmen Ranking & Performance (By Item)
+                    </h3>
+                </div>
+
+                <!-- الصندوق الذي سيمتلئ بمربعات البائعين -->
+                <div id="salesmen-results">
+                    <p class="text-slate-400 text-xs">Loading salesman performance...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-3 text-center text-xs text-slate-400">
+        Almoosa Trading Integration &copy; 2026
+    </footer>
+
+    <script>
+        const SERVER_URL = "https://87-237-225-155.nip.io";
+        const API_KEY = "6f039a5a6130b79";
+        const API_SECRET = "9e6d920a8fda252";
+        const authHeaders = {
+            "Authorization": `token ${API_KEY}:${API_SECRET}`,
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+        };
+
+        const BRANCH_MAP = {
+            "001": { code: "001", name: "Unaizah - Almoosa" },
+            "002": { code: "002", name: "Unaizah - Almoosa Men" },
+            "004": { code: "004", name: "Alras - Almoosa" },
+            "005": { code: "005", name: "Jeddah - Colins" },
+            "006": { code: "006", name: "Alhfof - Almoosa" },
+            "007": { code: "007", name: "Buridah - Almoosa" },
+            "011": { code: "011", name: "Hail - Almoosa" },
+            "015": { code: "015", name: "Jeddah - Almoosa Almahmal" },
+            "019": { code: "019", name: "Geel Alnaka" },
+            "028": { code: "028", name: "North of Buridah Almoosa" },
+            "031": { code: "031", name: "Al Mousa Tabuk" },
+            "032": { code: "032", name: "ONLINE POS" },
+            "034": { code: "034", name: "Lacaly Jeddah" },
+            "035": { code: "035", name: "Lacaly Hail" },
+            "036": { code: "036", name: "Lacaly Dareen Mall" },
+            "037": { code: "037", name: "Lacaly AlMahmal" }
+        };
+
+        function getBranchInfo(email) {
+            if (!email) return { code: "019", name: "Geel Alnaka" };
+            const clean = email.trim().toLowerCase();
+
+            for (const code in BRANCH_MAP) {
+                if (clean.startsWith(code) || clean.includes(code)) {
+                    return BRANCH_MAP[code];
+                }
+            }
+
+            const potentialCode = clean.substring(0, 3);
+            if (BRANCH_MAP[potentialCode]) {
+                return BRANCH_MAP[potentialCode];
+            }
+
+            return { code: "019", name: email };
+        }
+
+        document.addEventListener('click', function (e) {
+            const anchor = e.target.closest('a');
+            if (!anchor) return;
+            const href = anchor.getAttribute('href');
+            if (!href || href.startsWith('#') || href.startsWith('http') || anchor.getAttribute('target') === '_blank') {
+                return;
+            }
+            if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
+                e.preventDefault();
+                window.location.href = href;
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW error:', err));
+            }
+            setSalesDateRange('yesterday');
+        });
+
+        function setSalesDateRange(rangeType) {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const todayStr = `${year}-${month}-${day}`;
+
+            let fromStr = todayStr;
+            let toStr = todayStr;
+
+            if (rangeType === 'today') {
+                fromStr = todayStr;
+                toStr = todayStr;
+            } else if (rangeType === 'yesterday') {
+                const yest = new Date();
+                yest.setDate(now.getDate() - 1);
+                fromStr = `${yest.getFullYear()}-${String(yest.getMonth() + 1).padStart(2, '0')}-${String(yest.getDate()).padStart(2, '0')}`;
+                toStr = fromStr;
+            } else if (rangeType === 'week') {
+                const firstDayOfWeek = new Date(now);
+                firstDayOfWeek.setDate(now.getDate() - now.getDay());
+                fromStr = `${firstDayOfWeek.getFullYear()}-${String(firstDayOfWeek.getMonth() + 1).padStart(2, '0')}-${String(firstDayOfWeek.getDate()).padStart(2, '0')}`;
+                toStr = todayStr;
+            } else if (rangeType === 'month') {
+                fromStr = `${year}-${month}-01`;
+                toStr = `${year}-${month}-${new Date(year, month, 0).getDate()}`;
+            } else if (rangeType === 'year') {
+                fromStr = `${year}-01-01`;
+                toStr = `${year}-12-31`;
+            }
+
+            document.getElementById('sales-from-date').value = fromStr;
+            document.getElementById('sales-to-date').value = toStr;
+            fetchSalesData();
+        }
+
+        let salesmanNameMap = {};
+
+        async function loadSalesmenNamesMap() {
+            try {
+                const spRes = await fetch(`${SERVER_URL}/api/method/frappe.client.get_list`, {
+                    method: "POST",
+                    headers: authHeaders,
+                    body: JSON.stringify({ doctype: "Sales Person", fields: ["name", "sales_person_name"], limit_page_length: 0 })
+                });
+                if (spRes.ok) {
+                    const spData = await spRes.json();
+                    if (spData.message) {
+                        spData.message.forEach(row => {
+                            if (row.name && row.sales_person_name) {
+                                salesmanNameMap[String(row.name).trim()] = String(row.sales_person_name).trim();
+                            }
+                        });
+                    }
+                }
+
+                const empRes = await fetch(`${SERVER_URL}/api/method/frappe.client.get_list`, {
+                    method: "POST",
+                    headers: authHeaders,
+                    body: JSON.stringify({ doctype: "Employee", fields: ["name", "employee_name"], limit_page_length: 0 })
+                });
+                if (empRes.ok) {
+                    const empData = await empRes.json();
+                    if (empData.message) {
+                        empData.message.forEach(row => {
+                            if (row.name && row.employee_name) {
+                                salesmanNameMap[String(row.name).trim()] = String(row.employee_name).trim();
+                            }
+                        });
+                    }
+                }
+            } catch (e) {
+                console.warn("Could not load salesman name map:", e);
+            }
+        }
+
+        function resolveSalesmanName(rawId) {
+            if (!rawId) return "Staff";
+            const cleanId = String(rawId).trim();
+            return salesmanNameMap[cleanId] || cleanId;
+        }
+
+        async function frappeGetList(doctype, filters, fields, parent = null) {
+            const payload = {
+                doctype: doctype,
+                filters: filters,
+                fields: fields,
+                limit_page_length: 0
+            };
+            if (parent) payload.parent = parent;
+
+            const res = await fetch(`${SERVER_URL}/api/method/frappe.client.get_list`, {
+                method: "POST",
+                headers: authHeaders,
+                body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) {
+                const errText = await res.text();
+                throw new Error(`${doctype} (${res.status}): ${errText}`);
+            }
+            const data = await res.json();
+            return data.message || [];
+        }
+
+        function chunkArray(arr, size) {
+            const chunks = [];
+            for (let i = 0; i < arr.length; i += size) {
+                chunks.push(arr.slice(i, i + size));
+            }
+            return chunks;
+        }
+
+        function extractSellerName(itemRow, invoiceHeader) {
+            const candidateFields = [
+                "custom_sales_person",
+                "sales_person",
+                "custom_salesman",
+                "salesman",
+                "custom_seller",
+                "custom_employee",
+                "sales_partner"
+            ];
+
+            let rawVal = "";
+            if (itemRow) {
+                for (const key of candidateFields) {
+                    if (itemRow[key] && String(itemRow[key]).trim() !== "") {
+                        rawVal = String(itemRow[key]).trim();
+                        break;
+                    }
+                }
+            }
+
+            if (!rawVal && invoiceHeader) {
+                for (const key of candidateFields) {
+                    if (invoiceHeader[key] && String(invoiceHeader[key]).trim() !== "") {
+                        rawVal = String(invoiceHeader[key]).trim();
+                        break;
+                    }
+                }
+                if (!rawVal && invoiceHeader.owner) rawVal = String(invoiceHeader.owner).trim();
+            }
+
+            return resolveSalesmanName(rawVal);
+        }
+
+        
+        function formatItemGroup(rawGroup) {
+            if (!rawGroup) return "General Items";
+            let clean = String(rawGroup).trim();
+            let parts = clean.split(/[.\/>\-_\s]+/).filter(Boolean);
+            if (parts.length >= 2) {
+                let second = parts[1];
+                let last = parts[parts.length - 1];
+                if (second.toLowerCase() === last.toLowerCase()) {
+                    return capitalize(second);
+                }
+                return `${capitalize(second)} . ${capitalize(last)}`;
+            } else if (parts.length === 1) {
+                return capitalize(parts[0]);
+            }
+            return clean;
+        }
+
+        function capitalize(str) {
+            if (!str) return '';
+            return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+        }
+
+        async function fetchInvoicesAndItemsForDoctype(doctype, fromDate, toDate, branchCode) {
+            const itemDoctype = `${doctype} Item`;
+
+            const allInvoices = await frappeGetList(
+                doctype,
+                [
+                    ["docstatus", "=", 1],
+                    ["posting_date", ">=", fromDate],
+                    ["posting_date", "<=", toDate]
+                ],
+                ["*"]
+            );
+
+            const codeLower = String(branchCode).toLowerCase();
+            const branchInvoices = allInvoices.filter(inv => {
+                const fieldsToCheck = [
+                    inv.cost_center,
+                    inv.set_warehouse,
+                    inv.pos_profile,
+                    inv.branch,
+                    inv.custom_branch,
+                    inv.company_address,
+                    inv.naming_series
+                ];
+                return fieldsToCheck.some(val => val && String(val).toLowerCase().includes(codeLower));
+            });
+
+            if (branchInvoices.length === 0) return [];
+
+            const invoiceMap = {};
+            const invoiceNames = [];
+            branchInvoices.forEach(inv => {
+                invoiceMap[inv.name] = inv;
+                invoiceNames.push(inv.name);
+            });
+
+            const allItems = [];
+            const chunks = chunkArray(invoiceNames, 150);
+
+            for (const chunk of chunks) {
+                try {
+                    const itemsBatch = await frappeGetList(
+                        itemDoctype,
+                        [["parent", "in", chunk]],
+                        ["*"],
+                        doctype
+                    );
+                    allItems.push(...itemsBatch);
+                } catch (e) {
+                    const detailPromises = chunk.map(async (invName) => {
+                        try {
+                            const r = await fetch(`${SERVER_URL}/api/method/frappe.client.get`, {
+                                method: "POST",
+                                headers: authHeaders,
+                                body: JSON.stringify({ doctype: doctype, name: invName })
+                            });
+                            if (r.ok) {
+                                const j = await r.json();
+                                return (j.message && j.message.items) ? j.message.items : [];
+                            }
+                        } catch (_) {}
+                        return [];
+                    });
+                    const resolved = await Promise.all(detailPromises);
+                    resolved.forEach(list => allItems.push(...list));
+                }
+            }
+
+            const attributedRows = [];
+            const invoicesWithItems = new Set();
+
+            allItems.forEach(it => {
+                const parentName = it.parent;
+                const inv = invoiceMap[parentName];
+                if (!inv) return;
+
+                invoicesWithItems.add(parentName);
+
+                const invNet = Number(inv.net_total || inv.total || 0);
+                const invGrand = Number(inv.grand_total || inv.rounded_total || 0);
+                const vatMultiplier = (invNet !== 0 && invGrand !== 0) ? (invGrand / invNet) : 1;
+
+                const rawAmount = Number(it.net_amount ?? it.amount ?? 0);
+                const itemGrandTotal = rawAmount * vatMultiplier;
+                const seller = extractSellerName(it, inv);
+                
+                // استخراج الساعة (Hour) من posting_time (مثال: "14:35:22" -> "02:00 PM" أو "14:00")
+                let hourStr = "Unknown Hour";
+                if (inv.posting_time) {
+                    const parts = String(inv.posting_time).split(":");
+                    if (parts.length > 0) {
+                        let h = parseInt(parts[0], 10);
+                        if (!isNaN(h)) {
+                            let ampm = h >= 12 ? "PM" : "AM";
+                            let h12 = h % 12 || 12;
+                            hourStr = `${String(h12).padStart(2, '0')}:00 ${ampm} (${String(h).padStart(2, '0')}:00)`;
+                        }
+                    }
+                }
+
+                // استخراج المجموعة / التصنيف (Item Group)
+                let itemGroup = formatItemGroup(it.item_group || it.group_name || "General Items");
+
+                attributedRows.push({
+                    invoice_name: parentName,
+                    sales_person: seller,
+                    qty: Number(it.qty || 0),
+                    grand_total: itemGrandTotal,
+                    hour: hourStr,
+                    item_group: itemGroup
+                });
+            });
+
+            branchInvoices.forEach(inv => {
+                if (!invoicesWithItems.has(inv.name)) {
+                    let hourStr = "Unknown Hour";
+                    if (inv.posting_time) {
+                        const parts = String(inv.posting_time).split(":");
+                        if (parts.length > 0) {
+                            let h = parseInt(parts[0], 10);
+                            if (!isNaN(h)) {
+                                let ampm = h >= 12 ? "PM" : "AM";
+                                let h12 = h % 12 || 12;
+                                hourStr = `${String(h12).padStart(2, '0')}:00 ${ampm} (${String(h).padStart(2, '0')}:00)`;
+                            }
+                        }
+                    }
+
+                    attributedRows.push({
+                        invoice_name: inv.name,
+                        sales_person: extractSellerName(null, inv),
+                        qty: Number(inv.total_qty || 0),
+                        grand_total: Number(inv.grand_total || inv.total || 0),
+                        hour: hourStr,
+                        item_group: "General Items"
+                    });
+                }
+            });
+
+            return attributedRows;
+        }
+
+        async function fetchSalesData() {
+            const totalContainer = document.getElementById('sales-total-val');
+            const countContainer = document.getElementById('sales-count-val');
+            const salesmenContainer = document.getElementById('salesmen-results');
+            const branchSubtitle = document.getElementById('sales-branch-name-subtitle');
+
+            const savedEmail = localStorage.getItem('erp_user_email') || "";
+            const branchInfo = getBranchInfo(savedEmail);
+            branchSubtitle.innerText = `Assigned Branch: ${branchInfo.name} (Code: ${branchInfo.code})`;
+
+            const fromDate = document.getElementById('sales-from-date').value;
+            const toDate = document.getElementById('sales-to-date').value;
+
+            totalContainer.innerText = "Calculating...";
+            countContainer.innerText = "...";
+            salesmenContainer.innerHTML = `<p class="text-indigo-600 text-xs animate-pulse"><i class="fa-solid fa-spinner fa-spin ml-2"></i> Loading salesman performance & breakdowns...</p>`;
+
+            try {
+                if (Object.keys(salesmanNameMap).length === 0) {
+                    await loadSalesmenNamesMap();
+                }
+
+                const [posRows, salesRows] = await Promise.all([
+                    fetchInvoicesAndItemsForDoctype("POS Invoice", fromDate, toDate, branchInfo.code).catch(() => []),
+                    fetchInvoicesAndItemsForDoctype("Sales Invoice", fromDate, toDate, branchInfo.code).catch(() => [])
+                ]);
+
+                let allAttributedItems = [...posRows, ...salesRows];
+
+                if (allAttributedItems.length === 0) {
+                    const fallbackRes = await fetch(`${SERVER_URL}/api/method/get_branch_sales_summary`, {
+                        method: "POST",
+                        headers: authHeaders,
+                        body: JSON.stringify({ from_date: fromDate, to_date: toDate, branch_code: branchInfo.code })
+                    });
+
+                    if (fallbackRes.ok) {
+                        const fbJson = await fallbackRes.json();
+                        const fbMsg = fbJson.message || { pos: [], sales: [] };
+                        const fbInvoices = [...(fbMsg.pos || []), ...(fbMsg.sales || [])];
+
+                        fbInvoices.forEach(inv => {
+                            allAttributedItems.push({
+                                invoice_name: inv.name,
+                                sales_person: extractSellerName(null, inv),
+                                qty: Number(inv.total_qty || 0),
+                                grand_total: Number(inv.grand_total ?? inv.calculated_grand_total ?? inv.total ?? 0),
+                                hour: "All Day",
+                                item_group: "General"
+                            });
+                        });
+                    }
+                }
+
+                const salesmenMap = {};
+                const allUniqueInvoices = new Set();
+                let validTotalSales = 0;
+
+                allAttributedItems.forEach(row => {
+                    const seller = (row.sales_person || "Staff").trim();
+                    const sellerLower = seller.toLowerCase();
+
+                    if (sellerLower.includes('specialist') || sellerLower.includes('api') || sellerLower.includes('admin')) {
+                        return;
+                    }
+
+                    const grandVal = Number(row.grand_total || 0);
+                    const qtyVal = Number(row.qty || 0);
+                    const invId = row.invoice_name;
+                    const hour = row.hour || "Unknown Hour";
+                    const group = row.item_group || "General Items";
+
+                    validTotalSales += grandVal;
+                    if (invId) allUniqueInvoices.add(invId);
+
+                    if (!salesmenMap[seller]) {
+                        salesmenMap[seller] = {
+                            invoices: new Set(),
+                            total: 0,
+                            qty: 0,
+                            hourlyMap: {},
+                            groupMap: {}
+                        };
+                    }
+                    if (invId) salesmenMap[seller].invoices.add(invId);
+                    salesmenMap[seller].total += grandVal;
+                    salesmenMap[seller].qty += qtyVal;
+
+                    // Hourly aggregation
+                    if (!salesmenMap[seller].hourlyMap[hour]) {
+                        salesmenMap[seller].hourlyMap[hour] = { total: 0, qty: 0 };
+                    }
+                    salesmenMap[seller].hourlyMap[hour].total += grandVal;
+                    salesmenMap[seller].hourlyMap[hour].qty += qtyVal;
+
+                    // Group aggregation
+                    if (!salesmenMap[seller].groupMap[group]) {
+                        salesmenMap[seller].groupMap[group] = { total: 0, qty: 0 };
+                    }
+                    salesmenMap[seller].groupMap[group].total += grandVal;
+                    salesmenMap[seller].groupMap[group].qty += qtyVal;
+                });
+
+                totalContainer.innerText = `${validTotalSales.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR`;
+                countContainer.innerText = allUniqueInvoices.size;
+
+                const sortedSalesmen = Object.keys(salesmenMap).map(key => ({
+                    name: key,
+                    count: salesmenMap[key].invoices.size,
+                    total: salesmenMap[key].total,
+                    qty: salesmenMap[key].qty,
+                    hourlyMap: salesmenMap[key].hourlyMap,
+                    groupMap: salesmenMap[key].groupMap
+                })).sort((a, b) => b.total - a.total);
+
+                if (sortedSalesmen.length > 0) {
+                    let html = `<div class="grid grid-cols-1 md:grid-cols-3 gap-4">`;
+
+                    sortedSalesmen.forEach((sm, idx) => {
+                        let rankBadge = '';
+                        let cardBorder = 'border-slate-200';
+                        let rankBg = 'bg-slate-100 text-slate-700';
+
+                        if (idx === 0) {
+                            rankBadge = `<span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-300">🏆 #1 Top Seller</span>`;
+                            cardBorder = 'border-amber-300 shadow-md bg-gradient-to-b from-amber-50/40 to-white';
+                            rankBg = 'bg-amber-500 text-white';
+                        } else if (idx === 1) {
+                            rankBadge = `<span class="bg-slate-200 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-slate-300">🥈 #2 Rank</span>`;
+                            cardBorder = 'border-slate-300 shadow-sm';
+                            rankBg = 'bg-slate-400 text-white';
+                        } else if (idx === 2) {
+                            rankBadge = `<span class="bg-orange-100 text-orange-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-orange-200">🥉 #3 Rank</span>`;
+                            cardBorder = 'border-orange-200 shadow-sm';
+                            rankBg = 'bg-orange-400 text-white';
+                        } else {
+                            rankBadge = `<span class="text-slate-400 text-[10px] font-bold">#${idx+1} Rank</span>`;
+                        }
+
+                        // إنشاء معرف آمن للاستخدام في دوال الـ Toggle
+                        let safeId = `seller_${idx}_${Math.abs(hashCode(sm.name))}`;
+
+                        // توليد محتوى قائمة الساعات
+                        let hourlyHtml = '';
+                        const sortedHours = Object.keys(sm.hourlyMap).sort();
+                        if (sortedHours.length > 0) {
+                            sortedHours.forEach(h => {
+                                let hData = sm.hourlyMap[h];
+                                hourlyHtml += `
+                                    <div class="flex justify-between items-center py-1 border-b border-slate-100 last:border-0 text-[11px]">
+                                        <span class="font-semibold text-slate-600"><i class="fa-regular fa-clock mr-1"></i> ${h}</span>
+                                        <div class="text-right">
+                                            <span class="font-bold text-emerald-600">${hData.total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR</span>
+                                            <span class="text-slate-400 text-[10px] block">(${hData.qty} pcs)</span>
+                                        </div>
+                                    </div>
+                                `;
+                            });
+                        } else {
+                            hourlyHtml = `<p class="text-slate-400 text-[11px]">No hourly data.</p>`;
+                        }
+
+                        // توليد محتوى قائمة المجموعات / التصنيفات
+                        let groupHtml = '';
+                        const sortedGroups = Object.keys(sm.groupMap).sort((a, b) => sm.groupMap[b].total - sm.groupMap[a].total);
+                        if (sortedGroups.length > 0) {
+                            sortedGroups.forEach(g => {
+                                let gData = sm.groupMap[g];
+                                groupHtml += `
+                                    <div class="flex justify-between items-center py-1 border-b border-slate-100 last:border-0 text-[11px]">
+                                        <span class="font-semibold text-slate-600"><i class="fa-solid fa-tag mr-1"></i> ${g}</span>
+                                        <div class="text-right">
+                                            <span class="font-bold text-emerald-600">${gData.total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR</span>
+                                            <span class="text-slate-400 text-[10px] block">(${gData.qty} pcs)</span>
+                                        </div>
+                                    </div>
+                                `;
+                            });
+                        } else {
+                            groupHtml = `<p class="text-slate-400 text-[11px]">No group data.</p>`;
+                        }
+
+                        html += `
+                            <div class="bg-white p-5 rounded-2xl border ${cardBorder} flex flex-col justify-between hover:shadow-lg transition">
+                                <div>
+                                    <div class="flex items-center justify-between mb-3">
+                                        <div class="flex items-center gap-2">
+                                            <div class="w-8 h-8 ${rankBg} rounded-xl flex items-center justify-center font-black text-xs shadow-sm">
+                                                #${idx+1}
+                                            </div>
+                                            <span class="text-xs font-bold text-slate-500">Rank</span>
+                                        </div>
+                                        ${rankBadge}
+                                    </div>
+
+                                    <div class="mb-3 p-2.5 bg-slate-50 rounded-xl border border-slate-100">
+                                        <p class="text-[10px] text-slate-400 font-semibold mb-0.5">Salesman Name</p>
+                                        <h4 class="font-black text-slate-900 text-sm line-clamp-2" title="${sm.name}">
+                                            <i class="fa-solid fa-user-tie text-indigo-500 mr-1.5"></i> ${sm.name}
+                                        </h4>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="pt-3 border-t border-slate-100 space-y-2">
+                                        <div class="flex justify-between items-center text-xs">
+                                            <span class="text-slate-500 font-semibold"><i class="fa-solid fa-file-invoice text-slate-400"></i> Invoices Participated:</span>
+                                            <span class="font-bold text-slate-800">${sm.count}</span>
+                                        </div>
+                                        <div class="flex justify-between items-center text-xs">
+                                            <span class="text-slate-500 font-semibold"><i class="fa-solid fa-box-open text-slate-400"></i> Quantity:</span>
+                                            <span class="font-bold text-blue-600">${sm.qty} pcs</span>
+                                        </div>
+                                        <div class="flex justify-between items-center text-xs pt-1 border-t border-dashed border-slate-100">
+                                            <span class="text-slate-500 font-bold">Grand Total:</span>
+                                            <span class="font-black text-sm text-emerald-600">${sm.total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- الأزرار التفاعلية (ساعة / مجموعة) -->
+                                    <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2">
+                                        <button onclick="toggleBreakdown('${safeId}', 'hourly')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[11px] py-2 px-2 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
+                                            <i class="fa-solid fa-clock"></i> Hourly Sales
+                                        </button>
+                                        <button onclick="toggleBreakdown('${safeId}', 'group')" class="bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-[11px] py-2 px-2 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
+                                            <i class="fa-solid fa-layer-group"></i> Sales by Group
+                                        </button>
+                                    </div>
+
+                                    <!-- قائمة مبيعات بالساعة (مخفية) -->
+                                    <div id="hourly-${safeId}" class="hidden mt-3 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1">
+                                        <p class="font-bold text-indigo-700 border-b border-indigo-200 pb-1.5 mb-1.5 flex items-center justify-between">
+                                            <span><i class="fa-solid fa-clock mr-1"></i> Hourly Breakdown</span>
+                                            <span class="text-[10px] text-slate-400 font-normal">By Posting Time</span>
+                                        </p>
+                                        <div class="max-h-36 overflow-y-auto space-y-1 pr-1">
+                                            ${hourlyHtml}
+                                        </div>
+                                    </div>
+
+                                    <!-- قائمة مبيعات بالمجموعة / التصنيف (مخفية) -->
+                                    <div id="group-${safeId}" class="hidden mt-3 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1">
+                                        <p class="font-bold text-amber-700 border-b border-amber-200 pb-1.5 mb-1.5 flex items-center justify-between">
+                                            <span><i class="fa-solid fa-layer-group mr-1"></i> Group Breakdown</span>
+                                            <span class="text-[10px] text-slate-400 font-normal">By Item Category</span>
+                                        </p>
+                                        <div class="max-h-36 overflow-y-auto space-y-1 pr-1">
+                                            ${groupHtml}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    html += `</div>`;
+                    salesmenContainer.innerHTML = html;
+                } else {
+                    salesmenContainer.innerHTML = `<p class="text-amber-600 text-xs p-3 bg-amber-50 rounded-xl">No sales registered for this period.</p>`;
+                }
+            } catch (err) {
+                console.error(err);
+                salesmenContainer.innerHTML = `<p class="text-red-500 text-xs p-3 bg-red-50 rounded-xl border border-red-200"><b>Error loading sales data:</b> ${err.message}</p>`;
+            }
+        }
+
+        // دالة مساعدة لفتح وإغلاق القوائم المنسدلة لكل موظف
+        function toggleBreakdown(id, type) {
+            const hourlyEl = document.getElementById(`hourly-${id}`);
+            const groupEl = document.getElementById(`group-${id}`);
+
+            if (type === 'hourly') {
+                if (hourlyEl.classList.contains('hidden')) {
+                    hourlyEl.classList.remove('hidden');
+                    groupEl.classList.add('hidden');
+                } else {
+                    hourlyEl.classList.add('hidden');
+                }
+            } else if (type === 'group') {
+                if (groupEl.classList.contains('hidden')) {
+                    groupEl.classList.remove('hidden');
+                    hourlyEl.classList.add('hidden');
+                } else {
+                    groupEl.classList.add('hidden');
+                }
+            }
+        }
+
+        function hashCode(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                hash = ((hash << 5) - hash) + str.charCodeAt(i);
+                hash |= 0;
+            }
+            return hash;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Almoosa Trading - Retail Closing & Store Operations</title>
+
+    <!-- PWA & Desktop/Mobile App Settings -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#06142e">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Cairo', 'Inter', 'Noto Sans Devanagari', 'Noto Nastaliq Urdu', sans-serif;
+            background-color: #e6eef8;
+            color: #091526;
+            overflow-x: hidden;
+        }
+        html[lang="ur"] body { font-family: 'Noto Nastaliq Urdu', 'Cairo', sans-serif; }
+        html[lang="hi"] body { font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; }
+
+        .navy-header {
+            background: linear-gradient(90deg, #051126 0%, #0b234d 100%);
+        }
+        .navy-sidebar {
+            background: linear-gradient(180deg, #06132b 0%, #0c2654 100%);
+        }
+
+        .hero-retail-banner {
+            position: relative;
+            overflow: hidden;
+            min-height: 220px;
+        }
+        .hero-retail-banner::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: url("https://images.unsplash.com/photo-1567401893414-76b7b1e5a7a5?auto=format&fit=crop&w=1800&q=90") center 48%/cover no-repeat;
+            filter: saturate(1.62) contrast(1.18) brightness(1.04);
+            z-index: 0;
+        }
+        .hero-retail-banner::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                90deg,
+                rgba(244, 248, 255, 0.94) 0%,
+                rgba(244, 248, 255, 0.72) 34%,
+                rgba(244, 248, 255, 0.08) 65%,
+                rgba(10, 26, 58, 0.22) 100%
+            );
+            z-index: 1;
+        }
+        html[dir="rtl"] .hero-retail-banner::after {
+            background: linear-gradient(
+                270deg,
+                rgba(244, 248, 255, 0.94) 0%,
+                rgba(244, 248, 255, 0.72) 34%,
+                rgba(244, 248, 255, 0.08) 65%,
+                rgba(10, 26, 58, 0.22) 100%
+            );
+        }
+        .hero-retail-banner > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        .action-blue {
+            background: linear-gradient(135deg, #1d74ff 0%, #0644c7 100%);
+            box-shadow: 0 14px 28px -6px rgba(6, 68, 199, 0.58);
+        }
+        .action-green {
+            background: linear-gradient(135deg, #18d45c 0%, #07943b 100%);
+            box-shadow: 0 14px 28px -6px rgba(7, 148, 59, 0.58);
+        }
+        .action-orange {
+            background: linear-gradient(135deg, #ff9500 0%, #eb5200 100%);
+            box-shadow: 0 14px 28px -6px rgba(235, 82, 0, 0.58);
+        }
+        .action-purple {
+            background: linear-gradient(135deg, #964dff 0%, #5e17eb 100%);
+            box-shadow: 0 14px 28px -6px rgba(94, 23, 235, 0.58);
+        }
+        .action-teal {
+            background: linear-gradient(135deg, #06b6d4 0%, #0369a1 100%);
+            box-shadow: 0 14px 28px -6px rgba(3, 105, 161, 0.58);
+        }
+
+        .action-card-hover {
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+        .action-card-hover:hover {
+            transform: translateY(-4px);
+            filter: saturate(1.15) brightness(1.04);
+        }
+
+        .soft-panel {
+            background: #ffffff;
+            border: 1px solid #d0ddee;
+            border-radius: 18px;
+            box-shadow: 0 8px 24px rgba(9, 21, 38, 0.07);
+        }
+
+        .kpi-period-card {
+            cursor: pointer;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, ring-color 0.16s ease;
+        }
+        .kpi-period-card:hover {
+            transform: translateY(-2px);
+        }
+        .kpi-period-card.active-kpi-filter {
+            outline: 3px solid #0644c7;
+            box-shadow: 0 10px 22px -4px rgba(6, 68, 199, 0.35);
+            transform: translateY(-2px);
+        }
+
+        .skyline-footer-bg {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 110' fill='%23c5d7f0'%3E%3Cpath d='M0,110 L0,85 L25,85 L25,65 L45,65 L45,90 L65,90 L65,50 L95,50 L95,80 L115,80 L115,40 L145,40 L145,75 L170,75 L170,58 L200,58 L200,88 L225,88 L225,35 L255,35 L255,70 L280,70 L280,55 L310,55 L310,85 L340,85 L340,45 L375,45 L375,80 L405,80 L405,60 L435,60 L435,92 L465,92 L465,30 L495,30 L495,75 L525,75 L525,52 L560,52 L560,85 L590,85 L590,42 L620,42 L620,78 L650,78 L650,62 L685,62 L685,90 L715,90 L715,38 L750,38 L750,74 L780,74 L780,50 L815,50 L815,84 L845,84 L845,44 L880,44 L880,82 L910,82 L910,58 L945,58 L945,88 L975,88 L975,32 L1010,32 L1010,76 L1045,76 L1045,54 L1080,54 L1080,86 L1115,86 L1115,46 L1150,46 L1150,80 L1180,80 L1180,64 L1200,64 L1200,110 Z'/%3E%3C/svg%3E");
+            background-repeat: repeat-x;
+            background-position: bottom center;
+            background-size: 620px 65px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-16 lg:pb-0">
+
+    <header class="navy-header text-white h-14 sm:h-16 sticky top-0 z-50 border-b border-blue-950 shadow-md">
+        <div class="w-full h-full px-3.5 sm:px-6 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-cart-shopping text-white text-base sm:text-lg"></i>
+                    <span class="absolute -top-1 -end-1 w-4 h-4 rounded-full bg-[#18d45c] text-white text-[9px] flex items-center justify-center border-2 border-[#06132b]">
+                        <i class="fa-solid fa-check"></i>
+                    </span>
+                </div>
+                <div class="min-w-0">
+                    <span class="font-extrabold text-sm sm:text-lg tracking-tight text-white block truncate" data-i18n="brandTitle">شركة الموسى التجارية</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3.5 shrink-0">
+                <button id="install-app-btn" onclick="installDesktopOrMobileApp()" class="hidden text-[11px] bg-blue-500/35 hover:bg-blue-500 text-white border border-blue-400/50 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-download text-[11px]"></i>
+                    <span class="hidden sm:inline" data-i18n="installApp">تثبيت</span>
+                </button>
+
+                <select id="lang-selector" onchange="changeLanguage(this.value)" class="bg-[#112f63] hover:bg-[#194185] text-white border border-white/25 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold cursor-pointer focus:outline-none">
+                    <option value="ar">العربية</option>
+                    <option value="en">EN</option>
+                    <option value="hi">हिन्दी</option>
+                    <option value="ur">اردو</option>
+                </select>
+
+                <button id="header-bell-btn" type="button" onclick="handleProtectedNav('./pending-transfers.html')" class="hidden relative w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center text-white transition">
+                    <i class="fa-regular fa-bell text-base sm:text-lg"></i>
+                    <span class="absolute top-1 end-1 w-4 h-4 rounded-full bg-[#ff3326] text-white text-[10px] font-extrabold flex items-center justify-center shadow">3</span>
+                </button>
+
+                <button type="button" onclick="handleProfileClick()" class="flex items-center gap-1.5 ps-1 pe-2 py-1 rounded-full hover:bg-white/10 transition">
+                    <span id="header-avatar-initials" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1d74ff] text-white font-extrabold text-xs sm:text-sm flex items-center justify-center shadow">
+                        AT
+                    </span>
+                    <i class="fa-solid fa-chevron-down text-[10px] text-blue-200 hidden sm:inline"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex-grow flex w-full">
+        <aside class="hidden lg:flex w-60 xl:w-64 shrink-0 navy-sidebar text-white flex-col justify-between py-6 px-3.5 select-none">
+            <div class="space-y-6">
+                <div class="flex flex-col items-center justify-center py-3">
+                    <div class="relative w-16 h-16 flex items-center justify-center">
+                        <i class="fa-solid fa-cart-shopping text-white text-4xl"></i>
+                        <span class="absolute top-0 end-0 w-7 h-7 rounded-full bg-[#18d45c] text-white text-xs flex items-center justify-center shadow-md border-2 border-[#06132b]">
+                            <i class="fa-solid fa-check font-black"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <nav class="space-y-1.5 text-sm font-semibold">
+                    <a href="./index.html" class="flex items-center gap-3.5 px-4 py-3 rounded-xl bg-[#1d74ff] text-white shadow-md transition">
+                        <i class="fa-solid fa-house w-4 text-center"></i>
+                        <span data-i18n="navHome">الرئيسية</span>
+                    </a>
+
+                    <a href="./stock-check.html" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition">
+                        <i class="fa-solid fa-barcode w-4 text-center text-blue-300"></i>
+                        <span data-i18n="stockCheck">فحص المخزون</span>
+                    </a>
+
+                    <button type="button" onclick="handleBarcodePrintClick()" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition text-start">
+                        <i class="fa-solid fa-print w-4 text-center text-cyan-300"></i>
+                        <span data-i18n="barcodePrint">طباعة باركود</span>
+                    </button>
+
+                    <div id="sidebar-auth-links" class="hidden space-y-1.5 pt-1">
+                        <button type="button" onclick="handleProtectedNav('./branch-stock-check.html')" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition text-start">
+                            <i class="fa-solid fa-boxes-stacked w-4 text-center text-blue-300"></i>
+                            <span data-i18n="branchStockCheck">مخزون الفرع</span>
+                        </button>
+
+                        <button type="button" onclick="handleProtectedNav('./pending-transfers.html')" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition text-start">
+                            <i class="fa-solid fa-boxes-packing w-4 text-center text-blue-300"></i>
+                            <span data-i18n="pendingTransfers">التحويلات</span>
+                        </button>
+
+                        <button type="button" onclick="handleProtectedNav('./material-requests.html')" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition text-start">
+                            <i class="fa-solid fa-clipboard-check w-4 text-center text-blue-300"></i>
+                            <span data-i18n="materialRequests">الطلبات</span>
+                        </button>
+
+                        <button type="button" onclick="handleProtectedNav('./sales-analytics.html')" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition text-start">
+                            <i class="fa-solid fa-chart-column w-4 text-center text-blue-300"></i>
+                            <span data-i18n="salesAnalytics">التقارير والمبيعات</span>
+                        </button>
+                    </div>
+                </nav>
+            </div>
+
+            <div class="pt-4 border-t border-white/10">
+                <button id="sidebar-auth-btn" onclick="handleSidebarAuthAction()" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white text-sm font-semibold transition">
+                    <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
+                    <span id="sidebar-auth-label" data-i18n="loginBtn">تسجيل الدخول</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="flex-grow min-w-0 flex flex-col justify-between skyline-footer-bg">
+            <div>
+                <section class="hero-retail-banner border-b border-slate-300 px-4 sm:px-8 pt-6 pb-12 sm:pt-8 sm:pb-14">
+                    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="hidden lg:block space-y-2 py-1">
+                            <h1 class="text-3xl xl:text-4xl font-black text-[#06132b] tracking-tight" data-i18n="heroTitle">
+                                بوابة عمليات الفروع
+                            </h1>
+                            <div class="flex items-center gap-2.5 text-slate-900 font-bold text-base">
+                                <span class="w-6 h-1 bg-[#1d74ff] rounded-full inline-block"></span>
+                                <span data-i18n="heroSubtitle">أدر عمليات فرعك ومبيعاتك بكل ثقة وسهولة</span>
+                            </div>
+                        </div>
+
+                        <div class="mx-auto lg:mx-0">
+                            <button type="button" onclick="handleBranchPillClick()" class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white/95 backdrop-blur-xs shadow-lg border border-slate-200 text-slate-900 text-xs sm:text-sm font-extrabold hover:border-[#1d74ff] transition">
+                                <i class="fa-solid fa-store text-[#1d74ff]"></i>
+                                <span id="top-branch-pill-text" data-i18n="defaultBranchLabel">غير مسجل الدخول</span>
+                                <i class="fa-solid fa-chevron-down text-[10px] text-slate-500"></i>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="max-w-7xl mx-auto px-3.5 sm:px-8 mt-5 sm:mt-6 pb-10 space-y-6">
+                    <section class="soft-panel px-4 sm:px-6 py-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center md:divide-x rtl:md:divide-x-reverse divide-slate-200">
+                            <div onclick="handleProfileClick()" class="flex items-center justify-between gap-3.5 cursor-pointer group">
+                                <div class="flex items-center gap-3.5">
+                                    <div class="w-12 h-12 rounded-full bg-[#d6e7ff] text-[#0644c7] flex items-center justify-center text-lg shrink-0">
+                                        <i class="fa-solid fa-user"></i>
+                                    </div>
+                                    <div>
+                                        <div id="info-user-name" class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug break-words" data-i18n="guestStaff">زائر (غير مسجل)</div>
+                                        <div id="info-user-role" class="text-xs text-slate-600 font-semibold mt-0.5" data-i18n="tapToSignIn">اضغط لتسجيل الدخول عبر ERPNext</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-chevron-right text-xs text-slate-400 md:hidden rtl:rotate-180 shrink-0"></i>
+                            </div>
+
+                            <div class="flex items-center gap-3.5 md:ps-6 border-t md:border-t-0 pt-3 md:pt-0 border-slate-100">
+                                <div class="w-12 h-12 rounded-2xl bg-[#d6e7ff] text-[#1d74ff] flex items-center justify-center text-lg shrink-0">
+                                    <i class="fa-solid fa-shop"></i>
+                                </div>
+                                <div>
+                                    <div id="info-branch-name" class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug break-words" data-i18n="defaultBranchLabel">غير مسجل الدخول</div>
+                                    <div class="text-xs text-slate-600 font-semibold mt-0.5" data-i18n="branchLabel">الفرع</div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="action-cards-grid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-2 gap-4 sm:gap-5">
+                        <a href="./stock-check.html" class="action-card-hover action-blue rounded-2xl p-4 sm:p-5 text-white flex flex-col items-center justify-center text-center">
+                            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-white/25 text-white flex items-center justify-center text-xl sm:text-2xl mb-2.5 shadow-inner">
+                                <i class="fa-solid fa-barcode"></i>
+                            </div>
+                            <h3 class="text-xs sm:text-base font-extrabold text-white" data-i18n="stockCheck">فحص المخزون</h3>
+                            <div class="flex items-center gap-1.5 text-[11px] sm:text-xs text-white font-semibold mt-1">
+                                <span data-i18n="stockCheckSub">بحث فوري عن الأصناف</span>
+                                <span class="w-4 h-4 rounded-full bg-white text-[#0644c7] inline-flex items-center justify-center text-[9px] shrink-0">
+                                    <i class="fa-solid fa-chevron-right rtl:rotate-180"></i>
+                                </span>
+                            </div>
+                        </a>
+
+                        <button type="button" onclick="handleBarcodePrintClick()" class="action-card-hover action-teal rounded-2xl p-4 sm:p-5 text-white flex flex-col items-center justify-center text-center">
+                            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-white/25 text-white flex items-center justify-center text-xl sm:text-2xl mb-2.5 shadow-inner">
+                                <i class="fa-solid fa-print"></i>
+                            </div>
+                            <h3 class="text-xs sm:text-base font-extrabold text-white" data-i18n="barcodePrint">طباعة باركود</h3>
+                            <div class="flex items-center gap-1.5 text-[11px] sm:text-xs text-white font-semibold mt-1">
+                                <span data-i18n="barcodePrintSub">جاهز للإعداد</span>
+                                <span class="w-4 h-4 rounded-full bg-white text-[#0369a1] inline-flex items-center justify-center text-[9px] shrink-0">
+                                    <i class="fa-solid fa-chevron-right rtl:rotate-180"></i>
+                                </span>
+                            </div>
+                        </button>
+
+                        <button data-auth-only="true" type="button" onclick="handleProtectedNav('./sales-analytics.html')" class="hidden action-card-hover action-green rounded-2xl p-4 sm:p-5 text-white flex flex-col items-center justify-center text-center">
+                            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-white/25 text-white flex items-center justify-center text-xl sm:text-2xl mb-2.5 shadow-inner">
+                                <i class="fa-solid fa-chart-simple"></i>
+                            </div>
+                            <h3 class="text-xs sm:text-base font-extrabold text-white" data-i18n="salesAnalytics">تقارير المبيعات</h3>
+                            <div class="flex items-center gap-1.5 text-[11px] sm:text-xs text-white font-semibold mt-1">
+                                <span data-i18n="salesSub">المبيعات والملخص</span>
+                                <span class="w-4 h-4 rounded-full bg-white text-[#07943b] inline-flex items-center justify-center text-[9px] shrink-0">
+                                    <i class="fa-solid fa-chevron-right rtl:rotate-180"></i>
+                                </span>
+                            </div>
+                        </button>
+
+                        <button data-auth-only="true" type="button" onclick="handleProtectedNav('./pending-transfers.html')" class="hidden action-card-hover action-orange rounded-2xl p-4 sm:p-5 text-white flex flex-col items-center justify-center text-center">
+                            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-white/25 text-white flex items-center justify-center text-xl sm:text-2xl mb-2.5 shadow-inner">
+                                <i class="fa-solid fa-boxes-packing"></i>
+                            </div>
+                            <h3 class="text-xs sm:text-base font-extrabold text-white" data-i18n="pendingTransfers">التحويلات المعلقة</h3>
+                            <div class="flex items-center gap-1.5 text-[11px] sm:text-xs text-white font-semibold mt-1">
+                                <span data-i18n="transfersSub">مراجعة واستلام</span>
+                                <span class="w-4 h-4 rounded-full bg-white text-[#eb5200] inline-flex items-center justify-center text-[9px] shrink-0">
+                                    <i class="fa-solid fa-chevron-right rtl:rotate-180"></i>
+                                </span>
+                            </div>
+                        </button>
+
+                        <button data-auth-only="true" type="button" onclick="handleProtectedNav('./material-requests.html')" class="hidden action-card-hover action-purple rounded-2xl p-4 sm:p-5 text-white flex flex-col items-center justify-center text-center">
+                            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-white/25 text-white flex items-center justify-center text-xl sm:text-2xl mb-2.5 shadow-inner">
+                                <i class="fa-solid fa-clipboard-check"></i>
+                            </div>
+                            <h3 class="text-xs sm:text-base font-extrabold text-white" data-i18n="materialRequests">طلبات المواد</h3>
+                            <div class="flex items-center gap-1.5 text-[11px] sm:text-xs text-white font-semibold mt-1">
+                                <span data-i18n="requestsSub">طلبات الفرع</span>
+                                <span class="w-4 h-4 rounded-full bg-white text-[#5e17eb] inline-flex items-center justify-center text-[9px] shrink-0">
+                                    <i class="fa-solid fa-chevron-right rtl:rotate-180"></i>
+                                </span>
+                            </div>
+                        </button>
+                    </section>
+
+                    <section id="logged-out-notice" class="soft-panel p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 border-r-4 border-r-[#1d74ff]">
+                        <div class="flex items-center gap-3.5 text-center sm:text-start">
+                            <div class="w-11 h-11 rounded-2xl bg-[#d6e7ff] text-[#0644c7] flex items-center justify-center text-lg shrink-0">
+                                <i class="fa-solid fa-lock"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm sm:text-base font-extrabold text-slate-900" data-i18n="loginRequiredTitle">سجّل الدخول لعرض مبيعات وتارجت الفرع</h3>
+                                <p class="text-xs text-slate-600 font-semibold mt-0.5" data-i18n="loginRequiredDesc">بدون تسجيل دخول يظهر فحص المخزون وطباعة الباركود فقط، وبعد الدخول تظهر بيانات الفرع المسجل فقط.</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="openAuthModal(null)" class="action-blue text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shrink-0 transition hover:opacity-95">
+                            <i class="fa-solid fa-right-to-bracket me-1.5"></i>
+                            <span data-i18n="loginBtn">تسجيل الدخول</span>
+                        </button>
+                    </section>
+
+                    <div id="branch-dashboard-section" class="hidden space-y-6">
+                        <section class="soft-panel p-4 sm:p-6 space-y-5">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+                                <div>
+                                    <h2 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                                        <i class="fa-solid fa-gauge-high text-[#1d74ff]"></i>
+                                        <span data-i18n="branchPerformanceTitle">مبيعات وتارجت الفرع</span>
+                                    </h2>
+                                    <p id="dashboard-branch-subtitle" class="text-xs font-bold text-[#0644c7] mt-0.5">-</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span id="sales-sync-status" class="text-[11px] font-bold px-3 py-1 rounded-full bg-blue-50 text-[#0644c7] border border-blue-200">
+                                        <i class="fa-solid fa-sync fa-spin me-1"></i> <span data-i18n="loadingSales">جاري جلب البيانات...</span>
+                                    </span>
+                                    <button type="button" onclick="loadAuthenticatedBranchDashboard()" class="text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1.5 rounded-xl transition">
+                                        <i class="fa-solid fa-rotate-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
+                                <div id="kpi-card-today" data-period="today" onclick="selectGroupPeriod('today')" class="kpi-period-card active-kpi-filter rounded-2xl bg-[#cfe2ff] border border-blue-300 p-3.5 text-center shadow-xs">
+                                    <i class="fa-solid fa-sun text-[#0644c7] text-base mb-1"></i>
+                                    <div class="text-[11px] font-extrabold text-[#0644c7]" data-i18n="todaySales">مبيعات اليوم</div>
+                                    <div id="metric-today-val" class="text-sm sm:text-base font-black text-slate-900 mt-1">-</div>
+                                    <div id="metric-today-cnt" class="text-[10px] font-bold text-slate-600 mt-0.5">-</div>
+                                </div>
+
+                                <div id="kpi-card-yesterday" data-period="yesterday" onclick="selectGroupPeriod('yesterday')" class="kpi-period-card rounded-2xl bg-[#ccfbe0] border border-emerald-300 p-3.5 text-center shadow-xs">
+                                    <i class="fa-solid fa-clock-rotate-left text-[#07943b] text-base mb-1"></i>
+                                    <div class="text-[11px] font-extrabold text-[#07943b]" data-i18n="yesterdaySales">مبيعات أمس</div>
+                                    <div id="metric-yesterday-val" class="text-sm sm:text-base font-black text-slate-900 mt-1">-</div>
+                                    <div id="metric-yesterday-cnt" class="text-[10px] font-bold text-slate-600 mt-0.5">-</div>
+                                </div>
+
+                                <div id="kpi-card-week" data-period="week" onclick="selectGroupPeriod('week')" class="kpi-period-card rounded-2xl bg-[#ffe2c2] border border-orange-300 p-3.5 text-center shadow-xs">
+                                    <i class="fa-solid fa-calendar-week text-[#d94800] text-base mb-1"></i>
+                                    <div class="text-[11px] font-extrabold text-[#d94800]" data-i18n="weekSales">هذا الأسبوع</div>
+                                    <div id="metric-week-val" class="text-sm sm:text-base font-black text-slate-900 mt-1">-</div>
+                                    <div id="metric-week-cnt" class="text-[10px] font-bold text-slate-600 mt-0.5">-</div>
+                                </div>
+
+                                <div id="kpi-card-month" data-period="month" onclick="selectGroupPeriod('month')" class="kpi-period-card rounded-2xl bg-[#e3d9ff] border border-purple-300 p-3.5 text-center shadow-xs">
+                                    <i class="fa-solid fa-calendar-days text-[#5e17eb] text-base mb-1"></i>
+                                    <div class="text-[11px] font-extrabold text-[#5e17eb]" data-i18n="monthSales">هذا الشهر</div>
+                                    <div id="metric-month-val" class="text-sm sm:text-base font-black text-slate-900 mt-1">-</div>
+                                    <div id="metric-month-cnt" class="text-[10px] font-bold text-slate-600 mt-0.5">-</div>
+                                </div>
+
+                                <div class="rounded-2xl bg-[#dbeafe] border border-indigo-300 p-3.5 text-center shadow-xs">
+                                    <i class="fa-solid fa-bullseye text-[#1e40af] text-base mb-1"></i>
+                                    <div class="text-[11px] font-extrabold text-[#1e40af]" data-i18n="branchTarget">تارجت الفرع</div>
+                                    <div id="metric-target-val" class="text-sm sm:text-base font-black text-slate-900 mt-1">-</div>
+                                    <div class="text-[10px] font-bold text-slate-600 mt-0.5" data-i18n="monthlyTargetLabel">الهدف الشهري</div>
+                                </div>
+
+                                <div class="rounded-2xl bg-[#d1fae5] border border-teal-400 p-3.5 text-center shadow-xs">
+                                    <i class="fa-solid fa-chart-line text-[#047857] text-base mb-1"></i>
+                                    <div class="text-[11px] font-extrabold text-[#047857]" data-i18n="targetAchieved">المحقق من التارجت</div>
+                                    <div id="metric-achieved-pct" class="text-sm sm:text-base font-black text-slate-900 mt-1">-</div>
+                                    <div id="metric-remaining-val" class="text-[10px] font-bold text-slate-700 mt-0.5">-</div>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
+                                    <span class="text-slate-800" data-i18n="targetProgressLabel">نسبة تحقيق تارجت الفرع الشهري</span>
+                                    <span id="target-progress-text" class="text-[#0644c7]">0%</span>
+                                </div>
+                                <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden">
+                                    <div id="target-progress-bar" class="h-full bg-gradient-to-r from-[#1d74ff] via-[#18d45c] to-[#07943b] rounded-full transition-all duration-500" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                            <div class="soft-panel p-4 sm:p-6 lg:col-span-6 flex flex-col justify-between space-y-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                                    <div>
+                                        <h2 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                                            <i class="fa-solid fa-chart-area text-[#18d45c]"></i>
+                                            <span data-i18n="monthAnalyticsTitle">تحليل مبيعات الشهر</span>
+                                        </h2>
+                                        <p id="month-analytics-range" class="text-[11px] font-bold text-slate-500 mt-0.5">-</p>
+                                    </div>
+                                    <div class="text-end">
+                                        <div id="month-analytics-total" class="text-sm sm:text-base font-black text-[#07943b]">-</div>
+                                        <div id="month-analytics-avg" class="text-[10px] font-bold text-slate-500">-</div>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-3 gap-2.5">
+                                    <div class="rounded-xl bg-blue-50 border border-blue-200 p-2.5 text-center">
+                                        <div class="text-[10px] font-extrabold text-[#0644c7]" data-i18n="monthInvoices">فواتير الشهر</div>
+                                        <div id="month-inv-count" class="text-xs sm:text-sm font-black text-slate-900 mt-0.5">-</div>
+                                    </div>
+                                    <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5 text-center">
+                                        <div class="text-[10px] font-extrabold text-[#07943b]" data-i18n="monthQty">الكميات المباعة</div>
+                                        <div id="month-qty-total" class="text-xs sm:text-sm font-black text-slate-900 mt-0.5">-</div>
+                                    </div>
+                                    <div class="rounded-xl bg-purple-50 border border-purple-200 p-2.5 text-center">
+                                        <div class="text-[10px] font-extrabold text-[#5e17eb]" data-i18n="bestDayLabel">أعلى يوم بالشهر</div>
+                                        <div id="month-best-day" class="text-xs sm:text-sm font-black text-slate-900 mt-0.5">-</div>
+                                    </div>
+                                </div>
+
+                                <div class="h-44 sm:h-48 w-full pt-1">
+                                    <canvas id="monthAnalyticsChart"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="soft-panel p-4 sm:p-6 lg:col-span-6 flex flex-col justify-between space-y-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                                    <div>
+                                        <h2 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                                            <i class="fa-solid fa-layer-group text-[#ff9500]"></i>
+                                            <span data-i18n="groupSalesTitle">مبيعات المجموعات (Item Group)</span>
+                                        </h2>
+                                        <p class="text-[11px] font-bold text-slate-500 mt-0.5" data-i18n="groupSyncedHint">يتغير تلقائياً بالضغط على كروت الفترة بالأعلى (من الأعلى للأقل)</p>
+                                    </div>
+                                    <span id="group-period-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300" data-i18n="periodToday">اليوم</span>
+                                </div>
+
+                                <div id="group-sales-list" class="space-y-2.5 max-h-72 overflow-y-auto pe-1">
+                                    <p class="text-xs text-slate-400 font-bold py-4 text-center" data-i18n="loadingGroups">جاري ترتيب المجموعات حسب الفترة...</p>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-2 py-2 flex items-center justify-around shadow-[0_-4px_12px_rgba(15,23,42,0.06)]">
+        <a href="./index.html" class="flex flex-col items-center gap-1 text-[#1d74ff] font-extrabold text-[11px]">
+            <i class="fa-solid fa-house text-base"></i>
+            <span data-i18n="navHome">الرئيسية</span>
+        </a>
+
+        <a href="./stock-check.html" class="flex flex-col items-center gap-1 text-slate-700 hover:text-[#1d74ff] font-bold text-[11px]">
+            <i class="fa-solid fa-barcode text-base"></i>
+            <span data-i18n="stockCheck">فحص المخزون</span>
+        </a>
+
+        <button type="button" onclick="handleBarcodePrintClick()" class="flex flex-col items-center gap-1 text-slate-700 hover:text-[#0369a1] font-bold text-[11px]">
+            <i class="fa-solid fa-print text-base"></i>
+            <span data-i18n="barcodePrint">طباعة باركود</span>
+        </button>
+
+        <button data-auth-only="true" type="button" onclick="handleProtectedNav('./sales-analytics.html')" class="hidden flex-col items-center gap-1 text-slate-700 hover:text-[#1d74ff] font-bold text-[11px]">
+            <i class="fa-solid fa-chart-simple text-base"></i>
+            <span data-i18n="navReports">التقارير</span>
+        </button>
+
+        <button type="button" onclick="handleProfileClick()" class="flex flex-col items-center gap-1 text-slate-700 hover:text-[#1d74ff] font-bold text-[11px]">
+            <i class="fa-solid fa-user-check text-base"></i>
+            <span id="mobile-auth-label" data-i18n="loginBtn">تسجيل الدخول</span>
+        </button>
+    </nav>
+
+    <div id="barcode-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="px-5 py-4 navy-header text-white flex justify-between items-center">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-[#06b6d4] text-white flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-print"></i>
+                    </div>
+                    <h3 class="font-extrabold text-sm" data-i18n="barcodePrint">طباعة باركود</h3>
+                </div>
+                <button onclick="closeBarcodeModal()" class="text-blue-200 hover:text-white w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-center">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-cyan-50 border border-cyan-200 text-[#0369a1] flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-barcode"></i>
+                </div>
+                <h4 class="text-sm font-black text-slate-900" data-i18n="barcodeReadyTitle">زر طباعة الباركود جاهز</h4>
+                <p class="text-xs text-slate-600 font-semibold leading-relaxed" data-i18n="barcodeReadyDesc">تم تجهيز الزر في الواجهة الرئيسية والقائمة والبار السفلي بانتظار تحديد السكربت أو الإعداد المطلوب تنفيذه عند الضغط.</p>
+                <button type="button" onclick="closeBarcodeModal()" class="w-full action-teal text-white font-extrabold py-2.5 px-4 rounded-xl text-xs transition" data-i18n="closeBtn">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="auth-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="px-5 py-4 navy-header text-white flex justify-between items-center">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-[#1d74ff] text-white flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <h3 class="font-extrabold text-sm" data-i18n="authTitle">مصادقة ERPNext</h3>
+                </div>
+                <button onclick="closeAuthModal()" class="text-blue-200 hover:text-white w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+            <form onsubmit="handleERPNextLogin(event)" class="p-5 space-y-4">
+                <div id="auth-error-msg" class="hidden p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-semibold"></div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="emailLabel">البريد الإلكتروني:</label>
+                    <input type="text" id="login-email" required data-i18n-placeholder="emailPlaceholder" placeholder="مثال: 001a@almoosa.com.sa" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="passwordLabel">كلمة المرور:</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 transition">
+                </div>
+                <div class="pt-2 flex gap-2.5">
+                    <button type="submit" id="login-btn" class="flex-1 action-blue hover:opacity-95 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 transition" data-i18n="loginBtn">تسجيل الدخول</button>
+                    <button type="button" onclick="closeAuthModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-bold transition" data-i18n="cancel">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const SERVER_URL = "https://87-237-225-155.nip.io";
+        const API_KEY = "6f039a5a6130b79";
+        const API_SECRET = "9e6d920a8fda252";
+        const authHeaders = { "Authorization": `token ${API_KEY}:${API_SECRET}`, "Content-Type": "application/json" };
+
+        const BRANCH_MAP = {
+            "001": { code: "001", name: "001 - Almoosa Outlet Unaizah", target: 180000 },
+            "002": { code: "002", name: "002 - Almoosa Unaizah Men", target: 165000 },
+            "004": { code: "004", name: "004 - Almousa - Alrass", target: 140000 },
+            "005": { code: "005", name: "005 - Jeddah - Colins", target: 210000 },
+            "006": { code: "006", name: "006 - Almousa Hufuf", target: 155000 },
+            "007": { code: "007", name: "007 - Almousa Buraidah Al Khubaib", target: 175000 },
+            "011": { code: "011", name: "011 - Almousa Hail", target: 150000 },
+            "015": { code: "015", name: "015 - Jeddah - Almoosa Almahmal", target: 195000 },
+            "019": { code: "019", name: "019 - Geel Alnaka", target: 160000 },
+            "028": { code: "028", name: "028 - Buraidah North", target: 170000 },
+            "031": { code: "031", name: "031 - Al Mousa Tabuk", target: 165000 },
+            "032": { code: "032", name: "032 - ONLINE POS", target: 250000 },
+            "034": { code: "034", name: "034 - Lacaly Jeddah", target: 220000 },
+            "035": { code: "035", name: "035 - Lacaly Hail", target: 155000 },
+            "036": { code: "036", name: "036 - Lacaly Dareen Mall", target: 205000 },
+            "037": { code: "037", name: "037 - Lacaly AlMahmal", target: 185000 }
+        };
+
+        const translations = {
+            ar: {
+                brandTitle: "شركة الموسى التجارية",
+                heroTitle: "بوابة عمليات الفروع",
+                heroSubtitle: "أدر عمليات فرعك ومبيعاتك بكل ثقة وسهولة",
+                defaultBranchLabel: "غير مسجل الدخول",
+                branchLabel: "الفرع",
+                guestStaff: "زائر (غير مسجل)",
+                tapToSignIn: "اضغط لتسجيل الدخول عبر ERPNext",
+                authenticatedRole: "مسؤول عمليات الفرع",
+                navHome: "الرئيسية",
+                navReports: "التقارير",
+                stockCheck: "فحص المخزون",
+                stockCheckSub: "بحث فوري عن الأصناف",
+                barcodePrint: "طباعة باركود",
+                barcodePrintSub: "جاهز للإعداد",
+                barcodeReadyTitle: "زر طباعة الباركود جاهز",
+                barcodeReadyDesc: "تم تجهيز الزر في الواجهة الرئيسية والقائمة والبار السفلي بانتظار تحديد السكربت أو الإعداد المطلوب تنفيذه عند الضغط.",
+                closeBtn: "إغلاق",
+                branchStockCheck: "مخزون الفرع",
+                salesAnalytics: "التقارير والمبيعات",
+                salesSub: "المبيعات والملخص",
+                pendingTransfers: "التحويلات المعلقة",
+                transfersSub: "مراجعة واستلام",
+                materialRequests: "طلبات المواد",
+                requestsSub: "طلبات الفرع",
+                loginRequiredTitle: "سجّل الدخول لعرض مبيعات وتارجت الفرع",
+                loginRequiredDesc: "بدون تسجيل دخول يظهر فحص المخزون وطباعة الباركود فقط، وبعد الدخول تظهر بيانات الفرع المسجل فقط.",
+                branchPerformanceTitle: "مبيعات وتارجت الفرع",
+                loadingSales: "جاري جلب البيانات...",
+                syncedSales: "تم التحديث للفرع المسجل",
+                errorSales: "تعذر جلب البيانات",
+                todaySales: "مبيعات اليوم",
+                yesterdaySales: "مبيعات أمس",
+                weekSales: "هذا الأسبوع",
+                monthSales: "هذا الشهر",
+                branchTarget: "تارجت الفرع",
+                monthlyTargetLabel: "الهدف الشهري",
+                targetAchieved: "المحقق من التارجت",
+                targetProgressLabel: "نسبة تحقيق تارجت الفرع الشهري",
+                monthAnalyticsTitle: "تحليل مبيعات الشهر",
+                monthInvoices: "فواتير الشهر",
+                monthQty: "الكميات المباعة",
+                bestDayLabel: "أعلى يوم بالشهر",
+                groupSalesTitle: "مبيعات المجموعات (Item Group)",
+                groupSyncedHint: "يتغير تلقائياً بالضغط على كروت الفترة بالأعلى (من الأعلى للأقل)",
+                loadingGroups: "جاري ترتيب المجموعات حسب الفترة...",
+                periodToday: "اليوم",
+                periodYesterday: "أمس",
+                periodWeek: "هذا الأسبوع",
+                periodMonth: "هذا الشهر",
+                installApp: "تثبيت",
+                logout: "تسجيل الخروج",
+                loginBtn: "تسجيل الدخول",
+                verifyingBtn: "جاري التحقق...",
+                authTitle: "مصادقة ERPNext",
+                emailLabel: "البريد الإلكتروني:",
+                emailPlaceholder: "مثال: 001a@almoosa.com.sa",
+                passwordLabel: "كلمة المرور:",
+                invalidCreds: "بيانات الدخول غير صحيحة",
+                connError: "خطأ في الاتصال بالخادم",
+                cancel: "إلغاء",
+                invoicesWord: "فاتورة",
+                pcsWord: "قطعة",
+                remainingWord: "متبقي",
+                exceededWord: "تم تجاوز التارجت"
+            },
+            en: {
+                brandTitle: "Almoosa Trading",
+                heroTitle: "Almoosa Retail Hub",
+                heroSubtitle: "Manage your branch operations with confidence",
+                defaultBranchLabel: "Not Signed In",
+                branchLabel: "Branch",
+                guestStaff: "Guest Staff",
+                tapToSignIn: "Tap to sign in with ERPNext",
+                authenticatedRole: "Branch Operations Staff",
+                navHome: "Home",
+                navReports: "Reports",
+                stockCheck: "Stock Check",
+                stockCheckSub: "Live Item Lookup",
+                barcodePrint: "Barcode Print",
+                barcodePrintSub: "Ready for Script",
+                barcodeReadyTitle: "Barcode Print Button Ready",
+                barcodeReadyDesc: "The Barcode Print button is ready in the main dashboard, sidebar, and mobile bar awaiting your script instructions.",
+                closeBtn: "Close",
+                branchStockCheck: "Branch Stock",
+                salesAnalytics: "Sales Reports",
+                salesSub: "Sales & Summary",
+                pendingTransfers: "Pending Transfers",
+                transfersSub: "Verify & Receive",
+                materialRequests: "Material Requests",
+                requestsSub: "Branch Orders",
+                loginRequiredTitle: "Sign in to view branch sales and target",
+                loginRequiredDesc: "When logged out, only Stock Check and Barcode Print appear. After login, only the signed-in branch data is shown.",
+                branchPerformanceTitle: "Branch Sales & Target",
+                loadingSales: "Loading branch data...",
+                syncedSales: "Synced for active branch",
+                errorSales: "Failed to load data",
+                todaySales: "Today Sales",
+                yesterdaySales: "Yesterday Sales",
+                weekSales: "This Week",
+                monthSales: "This Month",
+                branchTarget: "Branch Target",
+                monthlyTargetLabel: "Monthly Target",
+                targetAchieved: "Target Achieved",
+                targetProgressLabel: "Monthly Branch Target Progress",
+                monthAnalyticsTitle: "Month Sales Analytics",
+                monthInvoices: "Month Invoices",
+                monthQty: "Sold Qty",
+                bestDayLabel: "Top Day",
+                groupSalesTitle: "Item Group Sales (High to Low)",
+                groupSyncedHint: "Controlled by clicking Today, Yesterday, This Week, or This Month above",
+                loadingGroups: "Sorting item groups by selected period...",
+                periodToday: "Today",
+                periodYesterday: "Yesterday",
+                periodWeek: "This Week",
+                periodMonth: "This Month",
+                installApp: "Install",
+                logout: "Logout",
+                loginBtn: "Login",
+                verifyingBtn: "Verifying...",
+                authTitle: "ERPNext Authentication",
+                emailLabel: "ERPNext Email:",
+                emailPlaceholder: "e.g. 001a@almoosa.com.sa",
+                passwordLabel: "Password:",
+                invalidCreds: "Invalid credentials",
+                connError: "Connection Error",
+                cancel: "Cancel",
+                invoicesWord: "inv",
+                pcsWord: "pcs",
+                remainingWord: "rem",
+                exceededWord: "Target Exceeded"
+            },
+            hi: {
+                brandTitle: "अलमूसा ट्रेडिंग",
+                heroTitle: "अलमूसा रिटेल हब",
+                heroSubtitle: "आत्मविश्वास के साथ अपनी शाखा का संचालन करें",
+                defaultBranchLabel: "लॉगिन नहीं है",
+                branchLabel: "शाखा",
+                guestStaff: "अतिथि कर्मचारी",
+                tapToSignIn: "ERPNext से साइन इन करने के लिए टैप करें",
+                authenticatedRole: "शाखा संचालन स्टाफ",
+                navHome: "होम",
+                navReports: "रिपोर्ट्स",
+                stockCheck: "स्टॉक जांच",
+                stockCheckSub: "लाइव आइटम खोज",
+                barcodePrint: "बारकोड प्रिंट",
+                barcodePrintSub: "स्क्रिप्ट के लिए तैयार",
+                barcodeReadyTitle: "बारकोड प्रिंट बटन तैयार है",
+                barcodeReadyDesc: "बारकोड प्रिंट बटन मुख्य डैशबोर्ड, साइडबार और मोबाइल बार में तैयार है।",
+                closeBtn: "बंद करें",
+                branchStockCheck: "शाखा स्टॉक",
+                salesAnalytics: "बिक्री रिपोर्ट",
+                salesSub: "बिक्री और सारांश",
+                pendingTransfers: "लंबित स्थानांतरण",
+                transfersSub: "सत्यापित करें",
+                materialRequests: "सामग्री अनुरोध",
+                requestsSub: "शाखा ऑर्डर",
+                loginRequiredTitle: "शाखा बिक्री और लक्ष्य देखने के लिए लॉगिन करें",
+                loginRequiredDesc: "लॉगआउट होने पर केवल स्टॉक जांच और बारकोड प्रिंट दिखता है।",
+                branchPerformanceTitle: "शाखा बिक्री और लक्ष्य",
+                loadingSales: "डेटा लोड हो रहा है...",
+                syncedSales: "शाखा डेटा अपडेट हुआ",
+                errorSales: "डेटा लोड त्रुटि",
+                todaySales: "आज की बिक्री",
+                yesterdaySales: "कल की बिक्री",
+                weekSales: "इस सप्ताह",
+                monthSales: "इस महीने",
+                branchTarget: "शाखा लक्ष्य",
+                monthlyTargetLabel: "मासिक लक्ष्य",
+                targetAchieved: "लक्ष्य प्राप्त",
+                targetProgressLabel: "मासिक शाखा लक्ष्य प्रगति",
+                monthAnalyticsTitle: "मासिक बिक्री विश्लेषण",
+                monthInvoices: "मासिक चालान",
+                monthQty: "बिक्री मात्रा",
+                bestDayLabel: "सर्वश्रेष्ठ दिन",
+                groupSalesTitle: "आइटम ग्रुप बिक्री (उच्च से निम्न)",
+                groupSyncedHint: "ऊपर के पीरियड कार्ड दबाने पर अपने आप अपडेट होता है",
+                loadingGroups: "अवधि के अनुसार ग्रुप क्रमबद्ध हो रहे हैं...",
+                periodToday: "आज",
+                periodYesterday: "कल",
+                periodWeek: "इस सप्ताह",
+                periodMonth: "इस महीने",
+                installApp: "इंस्टॉल",
+                logout: "लॉग आउट",
+                loginBtn: "लॉगिन",
+                verifyingBtn: "सत्यापित हो रहा है...",
+                authTitle: "ERPNext प्रमाणीकरण",
+                emailLabel: "ERPNext ईमेल:",
+                emailPlaceholder: "उदा. 001a@almoosa.com.sa",
+                passwordLabel: "पासवर्ड:",
+                invalidCreds: "अमान्य विवरण",
+                connError: "कनेक्शन त्रुटि",
+                cancel: "रद्द करें",
+                invoicesWord: "बिल",
+                pcsWord: "नग",
+                remainingWord: "शेष",
+                exceededWord: "लक्ष्य पूर्ण"
+            },
+            ur: {
+                brandTitle: "الموسیٰ ٹریڈنگ",
+                heroTitle: "الموسیٰ ریٹیل ہب",
+                heroSubtitle: "اعتماد کے ساتھ اپنی برانچ کے امور چلائیں",
+                defaultBranchLabel: "لاگ ان نہیں ہے",
+                branchLabel: "برانچ",
+                guestStaff: "مہمان اسٹاف",
+                tapToSignIn: "ERPNext سے لاگ ان کرنے کے لیے کلک کریں",
+                authenticatedRole: "برانچ آپریشنز اسٹاف",
+                navHome: "ہوم",
+                navReports: "رپورٹس",
+                stockCheck: "اسٹاک چیک",
+                stockCheckSub: "لائیو آئٹم تلاش",
+                barcodePrint: "بارکوڈ پرنٹ",
+                barcodePrintSub: "اسکرپٹ کے لیے تیار",
+                barcodeReadyTitle: "بارکوڈ پرنٹ بٹن تیار ہے",
+                barcodeReadyDesc: "بارکوڈ پرنٹ بٹن تیار ہے اور آپ کی ہدایات کا منتظر ہے۔",
+                closeBtn: "بند کریں",
+                branchStockCheck: "برانچ اسٹاک",
+                salesAnalytics: "سیلز رپورٹس",
+                salesSub: "سیلز اور خلاصہ",
+                pendingTransfers: "زیر التوا منتقلی",
+                transfersSub: "تصدیق کریں",
+                materialRequests: "مٹیریل کی درخواستیں",
+                requestsSub: "برانچ آرڈرز",
+                loginRequiredTitle: "برانچ سیلز اور ٹارگٹ دیکھنے کے لیے لاگ ان کریں",
+                loginRequiredDesc: "لاگ آؤٹ کی صورت میں صرف اسٹاک چیک اور بارکوڈ پرنٹ نظر آتا ہے۔",
+                branchPerformanceTitle: "برانچ سیلز اور ٹارگٹ",
+                loadingSales: "ڈیٹا لوڈ ہو رہا ہے...",
+                syncedSales: "برانچ ڈیٹا اپڈیٹ ہو گیا",
+                errorSales: "ڈیٹا لوڈ کرنے میں خرابی",
+                todaySales: "آج کی فروخت",
+                yesterdaySales: "گزشتہ روز",
+                weekSales: "اس ہفتے",
+                monthSales: "اس مہینے",
+                branchTarget: "برانچ ٹارگٹ",
+                monthlyTargetLabel: "ماہانہ ٹارگٹ",
+                targetAchieved: "حاصل شدہ ٹارگٹ",
+                targetProgressLabel: "ماہانہ برانچ ٹارگٹ پیشرفت",
+                monthAnalyticsTitle: "ماہانہ سیلز تجزیہ",
+                monthInvoices: "ماہانہ انوائسز",
+                monthQty: "فروخت شدہ مقدار",
+                bestDayLabel: "بہترین دن",
+                groupSalesTitle: "آئٹم گروپ سیلز (زیادہ سے کم)",
+                groupSyncedHint: "اوپر والے پیریڈ کارڈز دبانے سے خودکار تبدیل ہوتا ہے",
+                loadingGroups: "مدت کے مطابق گروپس ترتیب دیے جا رہے ہیں...",
+                periodToday: "آج",
+                periodYesterday: "گزشتہ روز",
+                periodWeek: "اس ہفتے",
+                periodMonth: "اس مہینے",
+                installApp: "انسٹال",
+                logout: "لاگ آؤٹ",
+                loginBtn: "لاگ ان",
+                verifyingBtn: "تصدیق جاری ہے...",
+                authTitle: "ERPNext توثیق",
+                emailLabel: "ERPNext ای میل:",
+                emailPlaceholder: "مثال: 001a@almoosa.com.sa",
+                passwordLabel: "پاس ورڈ:",
+                invalidCreds: "غلط لاگ ان تفصیلات",
+                connError: "کنکشن میں خرابی",
+                cancel: "منسوخ کریں",
+                invoicesWord: "بل",
+                pcsWord: "عدد",
+                remainingWord: "باقی",
+                exceededWord: "ٹارگٹ مکمل"
+            }
+        };
+
+        let currentLang = localStorage.getItem('app_lang') || 'ar';
+        let isAuthenticated = false;
+        let pendingRedirectUrl = null;
+        let deferredInstallPrompt = null;
+        let monthChartInstance = null;
+        let selectedGroupPeriod = 'today';
+
+        let dashboardDataCache = {
+            branchInfo: null,
+            ranges: {},
+            periods: {
+                today: { total: 0, count: 0, qty: 0, groups: {} },
+                yesterday: { total: 0, count: 0, qty: 0, groups: {} },
+                week: { total: 0, count: 0, qty: 0, groups: {} },
+                month: { total: 0, count: 0, qty: 0, groups: {}, dailyTotals: {} }
+            }
+        };
+
+        function t(key) {
+            return translations[currentLang]?.[key] ?? translations.ar[key] ?? translations.en[key] ?? key;
+        }
+
+        function formatSAR(val) {
+            const num = Number(val || 0);
+            return `${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR`;
+        }
+
+        function formatDateISO(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function computeDateRanges() {
+            const now = new Date();
+            const todayStr = formatDateISO(now);
+
+            const yest = new Date(now);
+            yest.setDate(now.getDate() - 1);
+            const yesterdayStr = formatDateISO(yest);
+
+            const diffSinceSaturday = (now.getDay() + 1) % 7;
+            const weekStart = new Date(now);
+            weekStart.setDate(now.getDate() - diffSinceSaturday);
+            const weekStartStr = formatDateISO(weekStart);
+
+            const monthStartStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+            const monthEndStr = formatDateISO(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+
+            return {
+                today: { from: todayStr, to: todayStr },
+                yesterday: { from: yesterdayStr, to: yesterdayStr },
+                week: { from: weekStartStr, to: todayStr },
+                month: { from: monthStartStr, to: monthEndStr }
+            };
+        }
+
+        function getBranchInfo(email) {
+            if (!email) return { code: "001", name: "001 - Almoosa Outlet Unaizah", target: 180000 };
+            const clean = email.trim().toLowerCase();
+
+            for (const code in BRANCH_MAP) {
+                if (clean.startsWith(code) || clean.includes(code)) {
+                    return BRANCH_MAP[code];
+                }
+            }
+            const prefix3 = clean.substring(0, 3);
+            if (BRANCH_MAP[prefix3]) {
+                return BRANCH_MAP[prefix3];
+            }
+            return { code: "001", name: email, target: 170000 };
+        }
+
+        function getInitials(name) {
+            if (!name) return "AT";
+            const parts = name.trim().split(/\s+/);
+            if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+            return name.slice(0, 2).toUpperCase();
+        }
+
+        function handleBarcodePrintClick() {
+            document.getElementById('barcode-modal').classList.remove('hidden');
+        }
+
+        function closeBarcodeModal() {
+            document.getElementById('barcode-modal').classList.add('hidden');
+        }
+
+        function openAuthModal(redirectUrl = null) {
+            pendingRedirectUrl = redirectUrl;
+            document.getElementById('auth-error-msg').classList.add('hidden');
+            document.getElementById('auth-modal').classList.remove('hidden');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+            pendingRedirectUrl = null;
+        }
+
+        function handleProtectedNav(targetUrl) {
+            if (!isAuthenticated) {
+                openAuthModal(targetUrl);
+            } else {
+                window.location.href = targetUrl;
+            }
+        }
+
+        function handleProfileClick() {
+            if (!isAuthenticated) {
+                openAuthModal(null);
+            } else if (confirm(currentLang === 'ar' ? 'هل تريد تسجيل الخروج؟' : 'Do you want to logout?')) {
+                handleLogout();
+            }
+        }
+
+        function handleBranchPillClick() {
+            if (!isAuthenticated) {
+                openAuthModal(null);
+            }
+        }
+
+        function handleSidebarAuthAction() {
+            if (isAuthenticated) {
+                handleLogout();
+            } else {
+                openAuthModal(null);
+            }
+        }
+
+        function syncAuthVisibility() {
+            const actionGrid = document.getElementById('action-cards-grid');
+            const authOnlyElements = document.querySelectorAll('[data-auth-only="true"]');
+            const sidebarAuthLinks = document.getElementById('sidebar-auth-links');
+            const bellBtn = document.getElementById('header-bell-btn');
+            const branchDashboard = document.getElementById('branch-dashboard-section');
+            const loggedOutNotice = document.getElementById('logged-out-notice');
+            const sidebarAuthLabel = document.getElementById('sidebar-auth-label');
+            const mobileAuthLabel = document.getElementById('mobile-auth-label');
+
+            if (isAuthenticated) {
+                actionGrid.classList.remove('lg:grid-cols-2');
+                actionGrid.classList.add('sm:grid-cols-3', 'lg:grid-cols-5');
+                authOnlyElements.forEach(el => el.classList.remove('hidden'));
+                if (sidebarAuthLinks) sidebarAuthLinks.classList.remove('hidden');
+                if (bellBtn) bellBtn.classList.remove('hidden');
+                if (branchDashboard) branchDashboard.classList.remove('hidden');
+                if (loggedOutNotice) loggedOutNotice.classList.add('hidden');
+                if (sidebarAuthLabel) sidebarAuthLabel.innerText = t('logout');
+                if (mobileAuthLabel) mobileAuthLabel.innerText = t('logout');
+            } else {
+                actionGrid.classList.remove('sm:grid-cols-3', 'lg:grid-cols-5');
+                actionGrid.classList.add('sm:grid-cols-2', 'lg:grid-cols-2');
+                authOnlyElements.forEach(el => el.classList.add('hidden'));
+                if (sidebarAuthLinks) sidebarAuthLinks.classList.add('hidden');
+                if (bellBtn) bellBtn.classList.add('hidden');
+                if (branchDashboard) branchDashboard.classList.add('hidden');
+                if (loggedOutNotice) loggedOutNotice.classList.remove('hidden');
+                if (sidebarAuthLabel) sidebarAuthLabel.innerText = t('loginBtn');
+                if (mobileAuthLabel) mobileAuthLabel.innerText = t('loginBtn');
+            }
+        }
+
+        function updateUserUI(fullName, emailOrBranch) {
+            const userNameEl = document.getElementById('info-user-name');
+            const userRoleEl = document.getElementById('info-user-role');
+            const branchNameEl = document.getElementById('info-branch-name');
+            const topPillEl = document.getElementById('top-branch-pill-text');
+            const avatarEl = document.getElementById('header-avatar-initials');
+
+            syncAuthVisibility();
+
+            if (isAuthenticated && fullName) {
+                const branchObj = getBranchInfo(emailOrBranch || fullName);
+                userNameEl.innerText = fullName;
+                userRoleEl.innerText = t('authenticatedRole');
+                branchNameEl.innerText = branchObj.name;
+                topPillEl.innerText = branchObj.name;
+                avatarEl.innerText = getInitials(fullName);
+            } else {
+                userNameEl.innerText = t('guestStaff');
+                userRoleEl.innerText = t('tapToSignIn');
+                branchNameEl.innerText = t('defaultBranchLabel');
+                topPillEl.innerText = t('defaultBranchLabel');
+                avatarEl.innerText = "AT";
+            }
+        }
+
+        function extractInvoiceDate(inv, fallbackDate) {
+            const rawDate = inv.posting_date || inv.transaction_date || inv.creation || fallbackDate;
+            return String(rawDate).slice(0, 10);
+        }
+
+        function isExcludedSystemInvoice(inv) {
+            const seller = String(inv.custom_sales_person || inv.sales_partner || "").toLowerCase();
+            return seller.includes("specialist") || seller.includes("api");
+        }
+
+        function resolveItemGroupFromLine(item, inv) {
+            const direct =
+                item?.item_group ??
+                item?.custom_item_group ??
+                inv?.item_group ??
+                inv?.custom_item_group;
+            if (direct && String(direct).trim()) {
+                return String(direct).trim();
+            }
+            return "Uncategorized";
+        }
+
+        function aggregatePeriodInvoices(invoices, fallbackDate, includeDaily = false) {
+            let total = 0;
+            let count = 0;
+            let qty = 0;
+            const groups = {};
+            const dailyTotals = {};
+
+            (invoices || []).forEach(inv => {
+                if (isExcludedSystemInvoice(inv)) return;
+
+                const grandVal = Number(inv.grand_total ?? inv.calculated_grand_total ?? inv.total ?? 0);
+                const invQty = Number(inv.total_qty || 0);
+
+                if (Array.isArray(inv.items) && inv.items.length > 0) {
+                    const rawLineAmts = inv.items.map(it => Number(it.amount ?? it.base_amount ?? it.net_amount ?? 0));
+                    const sumLineAmt = rawLineAmts.reduce((acc, v) => acc + v, 0);
+                    const totalLineQty = inv.items.reduce((acc, it) => acc + Number(it.qty ?? 0), 0);
+
+                    let hasValidLine = false;
+
+                    inv.items.forEach((item, idx) => {
+                        const grp = resolveItemGroupFromLine(item, inv);
+                        const grpUpper = String(grp).toUpperCase();
+
+                        if (grpUpper.includes("NON-SALEABLE") || grpUpper.includes("NON_SALEABLE")) {
+                            return;
+                        }
+
+                        hasValidLine = true;
+                        const itemQty = Number(item.qty ?? 0);
+                        let itemAmt = rawLineAmts[idx];
+
+                        if (!itemAmt && grandVal > 0) {
+                            if (sumLineAmt > 0 && rawLineAmts[idx] > 0) {
+                                itemAmt = grandVal * (rawLineAmts[idx] / sumLineAmt);
+                            } else if (totalLineQty > 0 && itemQty > 0) {
+                                itemAmt = grandVal * (itemQty / totalLineQty);
+                            } else if (inv.items.length === 1) {
+                                itemAmt = grandVal;
+                            }
+                        } else if (itemAmt > 0 && sumLineAmt > 0 && Math.abs(sumLineAmt - grandVal) > 0.05) {
+                            itemAmt = grandVal * (itemAmt / sumLineAmt);
+                        }
+
+                        total += Number(itemAmt || 0);
+                        qty += itemQty;
+
+                        if (!groups[grp]) {
+                            groups[grp] = { name: grp, total: 0, qty: 0 };
+                        }
+                        groups[grp].total += Number(itemAmt || 0);
+                        groups[grp].qty += itemQty;
+                    });
+
+                    if (hasValidLine) {
+                        count += 1;
+                        if (includeDaily) {
+                            const dayKey = extractInvoiceDate(inv, fallbackDate);
+                            dailyTotals[dayKey] = (dailyTotals[dayKey] || 0) + grandVal;
+                        }
+                    }
+                } else {
+                    const grp = resolveItemGroupFromLine(null, inv);
+                    const grpUpper = String(grp).toUpperCase();
+
+                    if (grpUpper.includes("NON-SALEABLE") || grpUpper.includes("NON_SALEABLE")) {
+                        return;
+                    }
+
+                    total += grandVal;
+                    count += 1;
+                    qty += invQty;
+
+                    if (!groups[grp]) {
+                        groups[grp] = { name: grp, total: 0, qty: 0 };
+                    }
+                    groups[grp].total += grandVal;
+                    groups[grp].qty += invQty;
+
+                    if (includeDaily) {
+                        const dayKey = extractInvoiceDate(inv, fallbackDate);
+                        dailyTotals[dayKey] = (dailyTotals[dayKey] || 0) + grandVal;
+                    }
+                }
+            });
+
+            return { total, count, qty, groups, dailyTotals };
+        }
+
+        async function enrichInvoicesWithLineItems(invoices) {
+            if (!Array.isArray(invoices) || invoices.length === 0) return invoices;
+
+            const alreadyHasItems = invoices.some(inv => Array.isArray(inv.items) && inv.items.length > 0 && inv.items[0].item_group);
+            if (alreadyHasItems) return invoices;
+
+            const invNames = invoices.map(inv => inv.name).filter(Boolean);
+            if (invNames.length === 0) return invoices;
+
+            const itemsByParent = {};
+            const chunkSize = 150;
+
+            async function fetchChildLines(doctype) {
+                for (let i = 0; i < invNames.length; i += chunkSize) {
+                    const chunk = invNames.slice(i, i + chunkSize);
+                    const filters = JSON.stringify([["parent", "in", chunk]]);
+                    const fields = JSON.stringify(["parent", "item_code", "item_group", "qty", "amount", "net_amount"]);
+                    const url = `${SERVER_URL}/api/resource/${encodeURIComponent(doctype)}?filters=${encodeURIComponent(filters)}&fields=${encodeURIComponent(fields)}&limit_page_length=0`;
+                    try {
+                        const res = await fetch(url, { method: "GET", headers: authHeaders });
+                        if (res.ok) {
+                            const json = await res.json();
+                            (json.data || []).forEach(row => {
+                                if (!itemsByParent[row.parent]) itemsByParent[row.parent] = [];
+                                itemsByParent[row.parent].push(row);
+                            });
+                        }
+                    } catch (e) {
+                        console.warn(`Child lines fetch skipped for ${doctype}:`, e);
+                    }
+                }
+            }
+
+            await Promise.all([
+                fetchChildLines("POS Invoice Item"),
+                fetchChildLines("Sales Invoice Item")
+            ]);
+
+            return invoices.map(inv => {
+                if (itemsByParent[inv.name] && itemsByParent[inv.name].length > 0) {
+                    return { ...inv, items: itemsByParent[inv.name] };
+                }
+                return inv;
+            });
+        }
+
+        async function frappeGetList(doctype, filters, fields, parent = null) {
+            const payload = {
+                doctype: doctype,
+                filters: filters,
+                fields: fields,
+                limit_page_length: 0
+            };
+            if (parent) payload.parent = parent;
+
+            const res = await fetch(`${SERVER_URL}/api/method/frappe.client.get_list`, {
+                method: "POST",
+                headers: authHeaders,
+                body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) {
+                const errText = await res.text();
+                throw new Error(`${doctype} (${res.status}): ${errText}`);
+            }
+            const data = await res.json();
+            return data.message || [];
+        }
+
+        function chunkArray(arr, size) {
+            const chunks = [];
+            for (let i = 0; i < arr.length; i += size) {
+                chunks.push(arr.slice(i, i + size));
+            }
+            return chunks;
+        }
+
+        async function fetchInvoicesForDoctype(doctype, fromDate, toDate, branchCode) {
+            const itemDoctype = `${doctype} Item`;
+            const allInvoices = await frappeGetList(
+                doctype,
+                [
+                    ["docstatus", "=", 1],
+                    ["posting_date", ">=", fromDate],
+                    ["posting_date", "<=", toDate]
+                ],
+                ["*"]
+            );
+
+            const codeLower = String(branchCode).toLowerCase();
+            const branchInvoices = allInvoices.filter(inv => {
+                const fieldsToCheck = [
+                    inv.cost_center,
+                    inv.set_warehouse,
+                    inv.pos_profile,
+                    inv.branch,
+                    inv.custom_branch,
+                    inv.company_address,
+                    inv.naming_series
+                ];
+                return fieldsToCheck.some(val => val && String(val).toLowerCase().includes(codeLower));
+            });
+
+            if (branchInvoices.length === 0) return [];
+
+            const invoiceNames = branchInvoices.map(inv => inv.name);
+            const allItems = [];
+            const chunks = chunkArray(invoiceNames, 150);
+
+            for (const chunk of chunks) {
+                try {
+                    const itemsBatch = await frappeGetList(
+                        itemDoctype,
+                        [["parent", "in", chunk]],
+                        ["*"],
+                        doctype
+                    );
+                    allItems.push(...itemsBatch);
+                } catch (e) {
+                    const detailPromises = chunk.map(async (invName) => {
+                        try {
+                            const r = await fetch(`${SERVER_URL}/api/method/frappe.client.get`, {
+                                method: "POST",
+                                headers: authHeaders,
+                                body: JSON.stringify({ doctype: doctype, name: invName })
+                            });
+                            if (r.ok) {
+                                const j = await r.json();
+                                return (j.message && j.message.items) ? j.message.items : [];
+                            }
+                        } catch (_) {}
+                        return [];
+                    });
+                    const resolved = await Promise.all(detailPromises);
+                    resolved.forEach(list => allItems.push(...list));
+                }
+            }
+
+            const itemsByInvoice = {};
+            allItems.forEach(it => {
+                if (!itemsByInvoice[it.parent]) itemsByInvoice[it.parent] = [];
+                itemsByInvoice[it.parent].push(it);
+            });
+
+            return branchInvoices.map(inv => ({
+                ...inv,
+                items: itemsByInvoice[inv.name] || []
+            }));
+        }
+
+        async function fetchPeriodRange(fromDate, toDate, branchCode) {
+            try {
+                const [posList, salesList] = await Promise.all([
+                    fetchInvoicesForDoctype("POS Invoice", fromDate, toDate, branchCode).catch(() => []),
+                    fetchInvoicesForDoctype("Sales Invoice", fromDate, toDate, branchCode).catch(() => [])
+                ]);
+                const combined = [...posList, ...salesList];
+                if (combined.length > 0) return combined;
+            } catch (e) {
+                console.warn("Direct fetch fallback error:", e);
+            }
+
+            try {
+                const response = await fetch(`${SERVER_URL}/api/method/get_branch_sales_summary`, {
+                    method: "POST",
+                    headers: authHeaders,
+                    body: JSON.stringify({ from_date: fromDate, to_date: toDate, branch_code: branchCode })
+                });
+                if (response.ok) {
+                    const resData = await response.json();
+                    const msg = resData.message || { pos: [], sales: [] };
+                    return [...(msg.pos || []), ...(msg.sales || [])];
+                }
+            } catch (e2) {}
+            return [];
+        }
+
+        function renderPeriodMetricsAndTarget() {
+            const branchObj = dashboardDataCache.branchInfo;
+            if (!branchObj) return;
+
+            const { today, yesterday, week, month } = dashboardDataCache.periods;
+            const targetVal = Number(branchObj.target || 170000);
+            const achievedPct = targetVal > 0 ? (month.total / targetVal) * 100 : 0;
+            const clampedPct = Math.min(100, Math.max(0, achievedPct));
+            const diffVal = targetVal - month.total;
+
+            document.getElementById('dashboard-branch-subtitle').innerText = `${branchObj.name} (${branchObj.code})`;
+
+            document.getElementById('metric-today-val').innerText = formatSAR(today.total);
+            document.getElementById('metric-today-cnt').innerText = `${today.count} ${t('invoicesWord')}`;
+
+            document.getElementById('metric-yesterday-val').innerText = formatSAR(yesterday.total);
+            document.getElementById('metric-yesterday-cnt').innerText = `${yesterday.count} ${t('invoicesWord')}`;
+
+            document.getElementById('metric-week-val').innerText = formatSAR(week.total);
+            document.getElementById('metric-week-cnt').innerText = `${week.count} ${t('invoicesWord')}`;
+
+            document.getElementById('metric-month-val').innerText = formatSAR(month.total);
+            document.getElementById('metric-month-cnt').innerText = `${month.count} ${t('invoicesWord')}`;
+
+            document.getElementById('metric-target-val').innerText = formatSAR(targetVal);
+            document.getElementById('metric-achieved-pct').innerText = `${achievedPct.toFixed(1)}%`;
+
+            if (diffVal > 0) {
+                document.getElementById('metric-remaining-val').innerText = `${t('remainingWord')}: ${formatSAR(diffVal)}`;
+            } else {
+                document.getElementById('metric-remaining-val').innerText = `${t('exceededWord')} (${formatSAR(Math.abs(diffVal))})`;
+            }
+
+            document.getElementById('target-progress-text').innerText = `${achievedPct.toFixed(1)}% (${formatSAR(month.total)} / ${formatSAR(targetVal)})`;
+            document.getElementById('target-progress-bar').style.width = `${clampedPct}%`;
+        }
+
+        function renderMonthAnalytics() {
+            const { month } = dashboardDataCache.periods;
+            const range = dashboardDataCache.ranges.month;
+            if (!range) return;
+
+            const dailyEntries = Object.entries(month.dailyTotals || {}).sort((a, b) => a[0].localeCompare(b[0]));
+            const activeDaysCount = Math.max(1, dailyEntries.length);
+            const avgDaily = month.total / activeDaysCount;
+
+            let bestDay = "-";
+            let bestDayAmt = 0;
+            dailyEntries.forEach(([d, amt]) => {
+                if (amt > bestDayAmt) {
+                    bestDayAmt = amt;
+                    bestDay = d.slice(5);
+                }
+            });
+
+            document.getElementById('month-analytics-range').innerText = `${range.from} → ${range.to}`;
+            document.getElementById('month-analytics-total').innerText = formatSAR(month.total);
+            document.getElementById('month-analytics-avg').innerText = `${avgDaily.toLocaleString('en-US', { maximumFractionDigits: 0 })} / day`;
+            document.getElementById('month-inv-count').innerText = month.count;
+            document.getElementById('month-qty-total').innerText = `${month.qty.toLocaleString('en-US')} ${t('pcsWord')}`;
+            document.getElementById('month-best-day').innerText = bestDay;
+
+            const canvas = document.getElementById('monthAnalyticsChart');
+            if (!canvas || typeof Chart === 'undefined') return;
+            if (monthChartInstance) monthChartInstance.destroy();
+
+            const labels = dailyEntries.length > 0
+                ? dailyEntries.map(([d]) => d.slice(5))
+                : [range.from.slice(5), range.to.slice(5)];
+
+            const values = dailyEntries.length > 0
+                ? dailyEntries.map(([, amt]) => Number(amt.toFixed(2)))
+                : [0, 0];
+
+            const ctx = canvas.getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, 0, 180);
+            gradient.addColorStop(0, 'rgba(24, 212, 92, 0.42)');
+            gradient.addColorStop(1, 'rgba(29, 116, 255, 0.03)');
+
+            monthChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: t('monthSales'),
+                        data: values,
+                        borderColor: '#0644c7',
+                        backgroundColor: gradient,
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.38,
+                        pointBackgroundColor: '#18d45c',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 3.5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(148, 163, 184, 0.18)' },
+                            ticks: {
+                                color: '#334155',
+                                font: { size: 10, weight: '700' }
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                color: '#334155',
+                                font: { size: 10, weight: '700' },
+                                maxTicksLimit: 8
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function selectGroupPeriod(periodKey) {
+            selectedGroupPeriod = periodKey;
+            document.querySelectorAll('.kpi-period-card').forEach(card => {
+                const isSelected = card.getAttribute('data-period') === periodKey;
+                card.classList.toggle('active-kpi-filter', isSelected);
+            });
+            renderGroupSalesForSelectedPeriod();
+        }
+
+        function renderGroupSalesForSelectedPeriod() {
+            const listEl = document.getElementById('group-sales-list');
+            const badgeEl = document.getElementById('group-period-badge');
+            if (!listEl) return;
+
+            const periodLabelMap = {
+                today: t('periodToday'),
+                yesterday: t('periodYesterday'),
+                week: t('periodWeek'),
+                month: t('periodMonth')
+            };
+            if (badgeEl) badgeEl.innerText = periodLabelMap[selectedGroupPeriod] || t('periodToday');
+
+            const periodObj = dashboardDataCache.periods[selectedGroupPeriod] || { total: 0, groups: {} };
+            const groupsArr = Object.values(periodObj.groups || {}).sort((a, b) => b.total - a.total);
+            const periodTotal = periodObj.total || 0;
+
+            if (!groupsArr.length || periodTotal <= 0) {
+                listEl.innerHTML = `<div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold text-center">${currentLang === 'ar' ? 'لا توجد مبيعات مجموعات مسجلة في هذه الفترة' : 'No item group sales registered in this period.'}</div>`;
+                return;
+            }
+
+            const topTotal = groupsArr[0].total || 1;
+            const palette = [
+                'from-[#1d74ff] to-[#0644c7]',
+                'from-[#18d45c] to-[#07943b]',
+                'from-[#ff9500] to-[#eb5200]',
+                'from-[#964dff] to-[#5e17eb]',
+                'from-[#06b6d4] to-[#0369a1]'
+            ];
+
+            listEl.innerHTML = groupsArr.map((grp, idx) => {
+                const pctOfPeriod = periodTotal > 0 ? (grp.total / periodTotal) * 100 : 0;
+                const barWidth = Math.max(8, Math.min(100, (grp.total / topTotal) * 100));
+                const barGrad = palette[idx % palette.length];
+
+                return `
+                    <div class="p-3 rounded-xl bg-slate-50 hover:bg-blue-50/50 border border-slate-200/90 transition space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-6 h-6 rounded-lg bg-gradient-to-br ${barGrad} text-white text-[11px] font-black flex items-center justify-center shrink-0 shadow-xs">
+                                    ${idx + 1}
+                                </span>
+                                <span class="text-xs sm:text-sm font-extrabold text-slate-900 truncate" title="${grp.name}">${grp.name}</span>
+                            </div>
+                            <div class="text-end shrink-0">
+                                <span class="text-xs sm:text-sm font-black text-slate-900">${formatSAR(grp.total)}</span>
+                                <span class="text-[10px] font-extrabold text-[#0644c7] ms-1">(${pctOfPeriod.toFixed(1)}%)</span>
+                            </div>
+                        </div>
+                        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r ${barGrad} rounded-full" style="width: ${barWidth}%;"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] font-extrabold text-slate-600">
+                            <span>${t('monthQty')}:</span>
+                            <span class="text-slate-900">${grp.qty.toLocaleString('en-US')} ${t('pcsWord')}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function loadAuthenticatedBranchDashboard() {
+            if (!isAuthenticated) return;
+
+            const savedEmail = localStorage.getItem('erp_user_email') || "";
+            const branchObj = getBranchInfo(savedEmail);
+            const ranges = computeDateRanges();
+
+            dashboardDataCache.branchInfo = branchObj;
+            dashboardDataCache.ranges = ranges;
+
+            const statusEl = document.getElementById('sales-sync-status');
+            if (statusEl) {
+                statusEl.className = "text-[11px] font-bold px-3 py-1 rounded-full bg-blue-50 text-[#0644c7] border border-blue-200";
+                statusEl.innerHTML = `<i class="fa-solid fa-sync fa-spin me-1"></i> ${t('loadingSales')}`;
+            }
+
+            try {
+                const [todayRaw, yesterdayRaw, weekRaw, monthRaw] = await Promise.all([
+                    fetchPeriodRange(ranges.today.from, ranges.today.to, branchObj.code),
+                    fetchPeriodRange(ranges.yesterday.from, ranges.yesterday.to, branchObj.code),
+                    fetchPeriodRange(ranges.week.from, ranges.week.to, branchObj.code),
+                    fetchPeriodRange(ranges.month.from, ranges.month.to, branchObj.code)
+                ]);
+
+                dashboardDataCache.periods = {
+                    today: aggregatePeriodInvoices(todayRaw, ranges.today.from, false),
+                    yesterday: aggregatePeriodInvoices(yesterdayRaw, ranges.yesterday.from, false),
+                    week: aggregatePeriodInvoices(weekRaw, ranges.week.from, false),
+                    month: aggregatePeriodInvoices(monthRaw, ranges.month.from, true)
+                };
+
+                renderPeriodMetricsAndTarget();
+                renderMonthAnalytics();
+                renderGroupSalesForSelectedPeriod();
+
+                if (statusEl) {
+                    statusEl.className = "text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-50 text-[#07943b] border border-emerald-200";
+                    statusEl.innerHTML = `<i class="fa-solid fa-circle-check me-1"></i> ${t('syncedSales')}`;
+                }
+
+                const monthEnriched = await enrichInvoicesWithLineItems(monthRaw);
+                const itemsLookupByInv = {};
+                monthEnriched.forEach(inv => {
+                    if (inv.name && Array.isArray(inv.items)) {
+                        itemsLookupByInv[inv.name] = inv.items;
+                    }
+                });
+
+                const attachItems = (list) => (list || []).map(inv =>
+                    itemsLookupByInv[inv.name] ? { ...inv, items: itemsLookupByInv[inv.name] } : inv
+                );
+
+                dashboardDataCache.periods = {
+                    today: aggregatePeriodInvoices(attachItems(todayRaw), ranges.today.from, false),
+                    yesterday: aggregatePeriodInvoices(attachItems(yesterdayRaw), ranges.yesterday.from, false),
+                    week: aggregatePeriodInvoices(attachItems(weekRaw), ranges.week.from, false),
+                    month: aggregatePeriodInvoices(monthEnriched, ranges.month.from, true)
+                };
+
+                renderGroupSalesForSelectedPeriod();
+            } catch (err) {
+                console.error("Branch dashboard error:", err);
+                if (statusEl) {
+                    statusEl.className = "text-[11px] font-bold px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200";
+                    statusEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation me-1"></i> ${t('errorSales')}`;
+                }
+            }
+        }
+
+        function changeLanguage(langCode) {
+            currentLang = langCode;
+            localStorage.setItem('app_lang', currentLang);
+            applyLanguage();
+        }
+
+        function applyLanguage() {
+            const htmlRoot = document.getElementById('html-root');
+            const langSelector = document.getElementById('lang-selector');
+            if (langSelector) langSelector.value = currentLang;
+
+            htmlRoot.setAttribute('lang', currentLang);
+            htmlRoot.setAttribute('dir', (currentLang === 'ar' || currentLang === 'ur') ? 'rtl' : 'ltr');
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[currentLang]?.[key]) {
+                    el.innerText = translations[currentLang][key];
+                }
+            });
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (translations[currentLang]?.[key]) {
+                    el.setAttribute('placeholder', translations[currentLang][key]);
+                }
+            });
+
+            const savedFullName = localStorage.getItem('erp_user_fullname') || localStorage.getItem('erp_user_email');
+            const savedEmail = localStorage.getItem('erp_user_email');
+            updateUserUI(savedFullName, savedEmail);
+
+            if (isAuthenticated && dashboardDataCache.branchInfo) {
+                renderPeriodMetricsAndTarget();
+                renderMonthAnalytics();
+                renderGroupSalesForSelectedPeriod();
+            }
+        }
+
+        async function handleERPNextLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const btn = document.getElementById('login-btn');
+            const err = document.getElementById('auth-error-msg');
+
+            err.classList.add('hidden');
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${t('verifyingBtn')}`;
+
+            try {
+                const res = await fetch(`${SERVER_URL}/api/method/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ usr: email, pwd: password })
+                });
+
+                if (res.ok) {
+                    isAuthenticated = true;
+                    let fullName = email;
+                    try {
+                        const userRes = await fetch(`${SERVER_URL}/api/resource/User/${email}`, { method: "GET", headers: authHeaders });
+                        if (userRes.ok) {
+                            const userData = await userRes.json();
+                            if (userData.data && userData.data.full_name) {
+                                fullName = userData.data.full_name;
+                            }
+                        }
+                    } catch (fetchErr) {}
+
+                    const branchObj = getBranchInfo(email);
+                    localStorage.setItem('erp_user_email', email);
+                    localStorage.setItem('erp_user_fullname', fullName);
+                    localStorage.setItem('erp_user_branch', branchObj.name);
+
+                    updateUserUI(fullName, email);
+                    const nextUrl = pendingRedirectUrl;
+                    closeAuthModal();
+
+                    if (nextUrl) {
+                        window.location.href = nextUrl;
+                    } else {
+                        loadAuthenticatedBranchDashboard();
+                    }
+                } else {
+                    err.innerText = t('invalidCreds');
+                    err.classList.remove('hidden');
+                }
+            } catch (connErr) {
+                err.innerText = t('connError');
+                err.classList.remove('hidden');
+            } finally {
+                btn.innerHTML = t('loginBtn');
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('erp_user_email');
+            localStorage.removeItem('erp_user_fullname');
+            localStorage.removeItem('erp_user_branch');
+            isAuthenticated = false;
+            dashboardDataCache.branchInfo = null;
+            if (monthChartInstance) {
+                monthChartInstance.destroy();
+                monthChartInstance = null;
+            }
+            updateUserUI(null, null);
+        }
+
+        function checkSavedSession() {
+            const savedEmail = localStorage.getItem('erp_user_email');
+            const savedFullName = localStorage.getItem('erp_user_fullname');
+            if (savedEmail) {
+                isAuthenticated = true;
+                updateUserUI(savedFullName || savedEmail, savedEmail);
+                loadAuthenticatedBranchDashboard();
+            } else {
+                isAuthenticated = false;
+                updateUserUI(null, null);
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const installBtn = document.getElementById('install-app-btn');
+            if (installBtn) installBtn.classList.remove('hidden');
+        });
+
+        async function installDesktopOrMobileApp() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            document.getElementById('install-app-btn')?.classList.add('hidden');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            checkSavedSession();
+            applyLanguage();
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
+        });
+    </script>
+</body>
+</html>

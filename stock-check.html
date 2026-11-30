@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Almoosa Trading - Stock Check</title>
+
+    <!-- PWA & Mobile App Settings -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+    <style> body { font-family: 'Inter', 'Cairo', sans-serif; } </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex flex-col justify-between text-slate-800">
+
+    <!-- Header -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="./index.html" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                <i class="fa-solid fa-arrow-right"></i> <span data-i18n="backToMain">Back to Main</span>
+            </a>
+            <div class="flex items-center gap-3">
+                <select id="lang-selector" onchange="changeLanguage(this.value)" class="bg-slate-800 text-indigo-300 border border-slate-700 px-2.5 py-1 rounded-lg text-xs font-bold focus:outline-none cursor-pointer">
+                    <option value="en">English</option>
+                    <option value="ar">العربية</option>
+                    <option value="hi">हिन्दी</option>
+                    <option value="ur">اردو</option>
+                </select>
+                <span class="font-extrabold text-sm sm:text-base tracking-wide">Stock Check Portal</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-3 sm:px-4 py-6 flex-grow w-full space-y-4">
+        <div class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <h2 class="text-base sm:text-xl font-bold text-slate-800 flex items-center gap-2">🔍 <span data-i18n="stockCheckTitle">Stock Check & Barcode Search</span></h2>
+
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 flex items-center gap-4">
+                <span data-i18n="searchMethod">Search Method:</span>
+                <label class="flex items-center gap-1 cursor-pointer">
+                    <input type="radio" name="search_type" value="item" checked onchange="updateSearchPlaceholder()" class="text-indigo-600">
+                    <span data-i18n="itemCodeUpc">Item Code / UPC</span>
+                </label>
+                <label class="flex items-center gap-1 cursor-pointer">
+                    <input type="radio" name="search_type" value="model" onchange="updateSearchPlaceholder()" class="text-indigo-600">
+                    <span data-i18n="modelName">Model</span>
+                </label>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+                <input type="text" id="stock-search-input" onkeypress="handleKeyPress(event)" placeholder="Enter item code, barcode or UPC..." class="flex-grow border border-slate-300 px-3.5 py-2 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <div class="flex gap-2">
+                    <button onclick="toggleScanner()" class="bg-emerald-600 text-white px-3.5 py-2 rounded-xl font-bold text-xs hover:bg-emerald-700 transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-camera"></i> <span data-i18n="cameraScan">Camera Scan</span>
+                    </button>
+                    <button onclick="fetchStockData()" class="bg-indigo-600 text-white px-5 py-2 rounded-xl font-bold text-xs hover:bg-indigo-700 transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="searchBtn">Search</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="scanner-container-box" class="hidden bg-slate-900 p-4 rounded-2xl border border-slate-700 text-center space-y-3">
+                <div class="flex justify-between items-center text-white px-2">
+                    <span class="text-xs font-bold"><i class="fa-solid fa-camera text-emerald-400"></i> Point camera at barcode or UPC</span>
+                    <button onclick="toggleScanner()" class="text-red-400 hover:text-red-300 text-xs font-bold">Close</button>
+                </div>
+                <div id="reader" class="w-full max-w-md mx-auto overflow-hidden rounded-xl"></div>
+            </div>
+
+            <!-- Product Details Box -->
+            <div id="stock-details" class="hidden my-3 p-3.5 sm:p-5 bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white rounded-2xl shadow-lg border border-blue-700/50 space-y-3">
+                <div class="flex items-center justify-between border-b border-blue-700/50 pb-2.5">
+                    <h3 class="text-xs sm:text-base font-bold flex items-center gap-1.5 text-blue-200" id="details-title">
+                        <i class="fa-solid fa-box-open text-blue-400"></i> Product Basic Details
+                    </h3>
+                    <span id="item-code-badge" class="bg-blue-800/80 text-blue-200 text-[11px] sm:text-xs px-2 py-0.5 rounded-full font-mono font-semibold border border-blue-600"></span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2" id="item-info-grid"></div>
+
+                <div id="item-variants-container" class="hidden pt-2.5 border-t border-blue-700/50">
+                    <span class="text-blue-300 block text-[11px] mb-2 font-semibold">
+                        <i class="fa-solid fa-layer-group text-blue-400"></i> Available Variants for this Model:
+                    </span>
+                    <div id="item-variants-list" class="flex flex-wrap gap-1.5"></div>
+                </div>
+            </div>
+
+            <div id="stock-results" class="mt-4 overflow-x-auto">
+                <p class="text-slate-400 text-xs sm:text-sm">Enter item code, UPC or scan it with camera to view product details and branch balances.</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-3 text-center text-xs text-slate-400">
+        Almoosa Trading Integration &copy; 2026
+    </footer>
+
+    <script>
+        const SERVER_URL = "https://87-237-225-155.nip.io";
+        const API_KEY = "6f039a5a6130b79";
+        const API_SECRET = "9e6d920a8fda252";
+
+        const authHeaders = {
+            "Authorization": `token ${API_KEY}:${API_SECRET}`,
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+        };
+
+        const translations = {
+            en: { backToMain: "Back to Main", stockCheckTitle: "Stock Check & Barcode Search", searchMethod: "Search Method:", itemCodeUpc: "Item Code / UPC", modelName: "Model", cameraScan: "Camera Scan", searchBtn: "Search" },
+            ar: { backToMain: "العودة للقائمة الرئيسية", stockCheckTitle: "فحص المخزون والباركود", searchMethod: "طريقة البحث:", itemCodeUpc: "كود المنتج / UPC", modelName: "الموديل (Model)", cameraScan: "المسح بالكاميرا", searchBtn: "بحث" },
+            hi: { backToMain: "मुख्य पृष्ठ पर वापस जाएं", stockCheckTitle: "स्टॉक जांच और बारकोड खोज", searchMethod: "खोज विधि:", itemCodeUpc: "आइटम कोड / UPC", modelName: "मॉडल", cameraScan: "कैमरा स्कैन", searchBtn: "खोज" },
+            ur: { backToMain: "مکیش پیج پر واپس جائیں", stockCheckTitle: "اسٹاک چیک اور بارکوڈ تلاش", searchMethod: "تلاش کا طریقہ:", itemCodeUpc: "آئٹم کوڈ / UPC", modelName: "ماڈل", cameraScan: "کیمرہ اسکین", searchBtn: "تلاش کریں" }
+        };
+
+        let currentLang = localStorage.getItem('app_lang') || 'en';
+        let currentAbortController = null;
+        let html5QrCode = null;
+        let isScannerRunning = false;
+
+        function changeLanguage(langCode) {
+            currentLang = langCode;
+            localStorage.setItem('app_lang', currentLang);
+            applyLanguage();
+        }
+
+        function applyLanguage() {
+            const htmlRoot = document.getElementById('html-root');
+            const langSelector = document.getElementById('lang-selector');
+            if (langSelector) langSelector.value = currentLang;
+
+            if (currentLang === 'ar' || currentLang === 'ur') {
+                htmlRoot.setAttribute('lang', currentLang); htmlRoot.setAttribute('dir', 'rtl');
+            } else {
+                htmlRoot.setAttribute('lang', currentLang); htmlRoot.setAttribute('dir', 'ltr');
+            }
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[currentLang] && translations[currentLang][key]) {
+                    el.innerText = translations[currentLang][key];
+                }
+            });
+        }
+
+        // إجبار الروابط الداخلية على الفتح داخل نفس نافذة التطبيق (PWA Standalone)
+        document.addEventListener('click', function (e) {
+            const anchor = e.target.closest('a');
+            if (!anchor) return;
+            const href = anchor.getAttribute('href');
+            if (!href || href.startsWith('#') || href.startsWith('http') || anchor.getAttribute('target') === '_blank') {
+                return;
+            }
+            if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
+                e.preventDefault();
+                window.location.href = href;
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            applyLanguage();
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW error:', err));
+            }
+        });
+
+        function updateSearchPlaceholder() {
+            const searchType = document.querySelector('input[name="search_type"]:checked').value;
+            const input = document.getElementById('stock-search-input');
+            input.placeholder = searchType === 'item' ? "Enter item code, barcode or UPC..." : "Enter Model name (e.g. 1065219)...";
+        }
+
+        function handleKeyPress(e) { if (e.key === 'Enter') fetchStockData(); }
+
+        async function fetchWithAuth(url, options = {}) {
+            if (currentAbortController) currentAbortController.abort();
+            currentAbortController = new AbortController();
+            return fetch(url, { ...options, headers: { ...authHeaders, ...options.headers }, signal: currentAbortController.signal });
+        }
+
+        function cleanColorName(colorStr) {
+            if (!colorStr || colorStr === '-') return '';
+            let cleaned = colorStr.replace(/[^a-zA-Z\s]/g, '').trim();
+            let parts = cleaned.split(/\s+/).filter(p => p.length > 0);
+            return parts.length > 0 ? parts[parts.length - 1].toLowerCase() : '';
+        }
+
+        function playSuccessBeep() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                const ctx = new AudioContext(); if (ctx.state === 'suspended') ctx.resume();
+                const osc = ctx.createOscillator(), gain = ctx.createGain();
+                osc.type = 'sine'; osc.frequency.setValueAtTime(950, ctx.currentTime);
+                gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.start(); osc.stop(ctx.currentTime + 0.2);
+            } catch (e) {}
+        }
+
+        function toggleScanner() {
+            const box = document.getElementById('scanner-container-box');
+            if (isScannerRunning) {
+                if (html5QrCode) html5QrCode.stop().then(() => { isScannerRunning = false; box.classList.add('hidden'); });
+            } else {
+                box.classList.remove('hidden');
+                if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+                html5QrCode.start({ facingMode: "environment" }, { fps: 20, qrbox: { width: 280, height: 160 } }, (text) => {
+                    document.getElementById('stock-search-input').value = text;
+                    toggleScanner(); playSuccessBeep(); fetchStockData();
+                }).then(() => isScannerRunning = true);
+            }
+        }
+
+        async function fetchStockData() {
+            const searchValue = document.getElementById('stock-search-input').value.trim();
+            const searchType = document.querySelector('input[name="search_type"]:checked').value;
+            const container = document.getElementById('stock-results');
+            const detailsBox = document.getElementById('stock-details');
+            const infoGrid = document.getElementById('item-info-grid');
+            const itemCodeBadge = document.getElementById('item-code-badge');
+            const detailsTitle = document.getElementById('details-title');
+
+            if (!searchValue) return alert('Please enter a search value');
+
+            container.innerHTML = `<p class="text-indigo-600 text-xs sm:text-sm animate-pulse"><i class="fa-solid fa-spinner fa-spin ml-2"></i>Searching item or UPC...</p>`;
+            detailsBox.classList.add('hidden');
+            infoGrid.innerHTML = '';
+
+            try {
+                if (searchType === 'item') {
+                    let item = null;
+                    let realItemCode = searchValue;
+
+                    const apiRes = await fetch(`${SERVER_URL}/api/method/search_item_by_barcode?barcode=${encodeURIComponent(searchValue)}`, {
+                        method: "GET",
+                        headers: { "Authorization": authHeaders["Authorization"], "Accept": "application/json" }
+                    });
+
+                    if (apiRes.ok) {
+                        const json = await apiRes.json();
+                        if (json.message) {
+                            item = json.message;
+                            realItemCode = item.name;
+                        }
+                    }
+
+                    if (!item) {
+                        const searchRes = await fetchWithAuth(`${SERVER_URL}/api/resource/Item?filters=${encodeURIComponent(JSON.stringify([["item_code", "=", searchValue]]))}`);
+                        if (searchRes.ok) {
+                            const searchJson = await searchRes.json();
+                            if (searchJson.data && searchJson.data.length > 0) {
+                                item = searchJson.data[0];
+                                realItemCode = item.name;
+                            }
+                        }
+                    }
+
+                    if (!item) {
+                        container.innerHTML = `<p class="text-amber-600 text-xs sm:text-sm font-semibold bg-amber-50 p-3 rounded-xl border border-amber-200">Item not found using entered code or UPC.</p>`;
+                        return;
+                    }
+
+                    const variantOfVal = item.variant_of || '-';
+                    let colorVal = item.color || '-';
+                    let sizeVal = item.size || '-';
+                    let rawGroup = item.item_group || '';
+
+                    if (variantOfVal && variantOfVal !== '-') {
+                        const scriptUrl = `${SERVER_URL}/api/method/get_item_variants?search_value=${encodeURIComponent(variantOfVal)}`;
+                        const scriptRes = await fetchWithAuth(scriptUrl).catch(() => null);
+                        if (scriptRes && scriptRes.ok) {
+                            const scriptJson = await scriptRes.json();
+                            const variants = scriptJson.message || [];
+                            const matchedVar = variants.find(v => (v.item_code === realItemCode || v.name === realItemCode));
+                            if (matchedVar) {
+                                colorVal = matchedVar.color || colorVal;
+                                sizeVal = matchedVar.size || sizeVal;
+                                if (matchedVar.item_group) rawGroup = matchedVar.item_group;
+                            }
+                        }
+                    }
+
+                    let genderVal = '-';
+                    let categoryVal = '-';
+                    let groupVal = '-';
+                    let subGroupVal = '-';
+
+                    if (rawGroup) {
+                        const parts = rawGroup.split('.').map(p => p.trim()).filter(p => p.toUpperCase() !== 'SALEABLE');
+                        if (parts.length >= 1) genderVal = parts[0];
+                        if (parts.length >= 2) categoryVal = parts[1];
+                        if (parts.length >= 3) groupVal = parts[2];
+                        if (parts.length >= 4) subGroupVal = parts[3];
+                    }
+
+                    let rspValue = item.standard_rate || item.custom_rsp || 0;
+                    try {
+                        const priceRes = await fetchWithAuth(`${SERVER_URL}/api/resource/Item Price?filters=${encodeURIComponent(JSON.stringify([["item_code", "=", realItemCode]]))}&fields=${encodeURIComponent(JSON.stringify(["price_list_rate"]))}`);
+                        if (priceRes.ok) {
+                            const priceJson = await priceRes.json();
+                            if (priceJson.data && priceJson.data.length > 0) {
+                                rspValue = priceJson.data[0].price_list_rate;
+                            }
+                        }
+                    } catch (e) {
+                        console.log("Error fetching price", e);
+                    }
+
+                    detailsTitle.innerHTML = `<i class="fa-solid fa-box-open text-blue-400"></i> Product Basic Details`;
+                    itemCodeBadge.innerText = realItemCode;
+
+                    const brandVal = item.brand || "Almoosa";
+                    const cleanModel = (variantOfVal !== '-' ? variantOfVal : searchValue).trim();
+                    const pureColor = cleanColorName(colorVal);
+
+                    let baseImageName = cleanModel;
+                    if (pureColor) baseImageName += `-${pureColor}`;
+
+                    const originalUrl = `http://almoosa3537115.drayddns.com:6035/${baseImageName}.jpg`;
+                    const proxyImageUrl = `https://images.weserv.nl/?url=${encodeURIComponent(originalUrl.replace('http://', ''))}&w=400&h=400&fit=cover&q=85`;
+
+                    infoGrid.innerHTML = `
+                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner col-span-2 flex flex-col items-center justify-center space-y-2">
+                            <span class="text-blue-300 block text-[11px] font-semibold">
+                                <i class="fa-solid fa-image text-cyan-400"></i> Product Image (Click to open/download)
+                            </span>
+                            <a href="${originalUrl}" target="_blank" download="${baseImageName}.jpg" class="w-32 h-32 sm:w-40 sm:h-40 bg-slate-900 rounded-lg overflow-hidden border border-blue-600 hover:border-cyan-400 transition flex items-center justify-center p-0.5 group relative">
+                                <img src="${proxyImageUrl}" alt="Product Image" class="w-full h-full object-cover rounded group-hover:scale-105 transition duration-200" onerror="this.onerror=null;this.src='https://via.placeholder.com/150?text=No+Image';">
+                                <div class="absolute inset-0 bg-blue-900/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-bold gap-1">
+                                    <i class="fa-solid fa-download"></i> Download
+                                </div>
+                            </a>
+                        </div>
+
+                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-emerald-500/60 shadow-inner col-span-2">
+                            <span class="text-emerald-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-tag text-emerald-400"></i> Retail Selling Price (RSP)</span>
+                            <span class="font-black text-emerald-300 text-base sm:text-lg">${Number(rspValue).toLocaleString('en-US', { minimumFractionDigits: 2 })} SAR</span>
+                        </div>
+
+                        <div onclick="searchByModel('${variantOfVal}')" class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner col-span-2 sm:col-span-1 cursor-pointer hover:border-cyan-400 hover:bg-blue-900 transition">
+                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold flex items-center justify-between">
+                                <span><i class="fa-solid fa-diagram-project text-amber-400"></i> Model / Variant Of</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-cyan-300"></i>
+                            </span>
+                            <span class="font-extrabold text-amber-300 text-xs sm:text-sm font-mono break-all underline decoration-dotted">${variantOfVal}</span>
+                        </div>
+                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner">
+                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-venus-mars text-blue-400"></i> Gender</span>
+                            <span class="font-bold text-white text-xs break-all">${genderVal}</span>
+                        </div>
+                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner">
+                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-layer-group text-blue-400"></i> Category</span>
+                            <span class="font-bold text-white text-xs break-all">${categoryVal}</span>
+                        </div>
+                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner">
+                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-folder text-blue-400"></i> Group</span>
+                            <span class="font-bold text-white text-xs break-all">${groupVal}</span>
+                        </div>
+                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner">
+                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-list-check text-blue-400"></i> Sub Group</span>
+                            <span class="font-bold text-white text-xs break-all">${subGroupVal}</span>
+                        </div>
+                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner">
+                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-palette text-blue-400"></i> Color</span>
+                            <span class="font-extrabold text-cyan-300 text-xs break-all">${colorVal}</span>
+                        </div>
+                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner">
+                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-ruler-combined text-blue-400"></i> Size</span>
+                            <span class="font-extrabold text-cyan-300 text-xs break-all">${sizeVal}</span>
+                        </div>
+                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner">
+                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-copyright text-blue-400"></i> Brand</span>
+                            <span class="font-bold text-white text-xs break-all">${brandVal}</span>
+                        </div>
+                    `;
+                    detailsBox.classList.remove('hidden');
+
+                    const binFilters = JSON.stringify([["item_code", "=", realItemCode], ["actual_qty", ">", 0]]);
+                    const binUrl = `${SERVER_URL}/api/resource/Bin?filters=${encodeURIComponent(binFilters)}&fields=${encodeURIComponent(JSON.stringify(["warehouse", "actual_qty"]))}`;
+                    const binRes = await fetchWithAuth(binUrl);
+                    const binJson = await binRes.json();
+
+                    if (binJson.data && binJson.data.length > 0) {
+                        let html = `
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+                            <table class="w-full text-xs text-right bg-white">
+                                <thead class="bg-slate-800 text-white whitespace-nowrap">
+                                    <tr><th class="p-2.5">Warehouse / Branch</th><th class="p-2.5">Available Qty</th></tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">`;
+                        binJson.data.forEach(row => {
+                            html += `<tr class="hover:bg-slate-50"><td class="p-2.5 font-semibold text-slate-800 whitespace-nowrap">${row.warehouse}</td><td class="p-2.5 text-indigo-600 font-bold text-sm whitespace-nowrap">${row.actual_qty}</td></tr>`;
+                        });
+                        container.innerHTML = html + `</tbody></table></div>`;
+                    } else {
+                        container.innerHTML = `<p class="text-amber-600 text-xs sm:text-sm font-semibold bg-amber-50 p-3 rounded-xl border border-amber-200">No available stock in any branch.</p>`;
+                    }
+
+                    playSuccessBeep();
+
+                } else {
+                    detailsTitle.innerHTML = `<i class="fa-solid fa-layer-group text-blue-400"></i> Main Model Details`;
+                    itemCodeBadge.innerText = `Model: ${searchValue}`;
+
+                    infoGrid.innerHTML = `
+                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner col-span-2">
+                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-diagram-project text-blue-400"></i> Variant Of</span>
+                            <span class="font-extrabold text-amber-300 text-xs sm:text-sm font-mono">${searchValue}</span>
+                        </div>
+                    `;
+                    detailsBox.classList.remove('hidden');
+
+                    let variantData = [];
+                    const scriptUrl = `${SERVER_URL}/api/method/get_item_variants?search_value=${encodeURIComponent(searchValue)}`;
+                    const scriptRes = await fetchWithAuth(scriptUrl).catch(() => null);
+
+                    if (scriptRes && scriptRes.ok) {
+                        const scriptJson = await scriptRes.json();
+                        variantData = scriptJson.message || [];
+                    }
+
+                    if (variantData.length > 0) {
+                        let html = `<div class="mb-2.5 flex justify-between items-center"><h4 class="font-bold text-slate-700 text-xs sm:text-sm">Variants of Model (${variantData.length}):</h4></div>`;
+                        html += `
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+                            <table class="w-full text-xs text-right bg-white">
+                                <thead class="bg-slate-800 text-white whitespace-nowrap">
+                                    <tr><th class="p-2.5">Item Code</th><th class="p-2.5">Color</th><th class="p-2.5">Size</th><th class="p-2.5 text-center">Action</th></tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">`;
+
+                        variantData.forEach(row => {
+                            const itemCode = row.item_code || row.name;
+                            html += `<tr class="hover:bg-indigo-50 transition"><td class="p-2.5 font-bold text-indigo-600 font-mono whitespace-nowrap">${itemCode}</td><td class="p-2.5 font-semibold text-slate-700 whitespace-nowrap">${row.color || '-'}</td><td class="p-2.5 font-semibold text-slate-700 whitespace-nowrap">${row.size || '-'}</td><td class="p-2.5 text-center whitespace-nowrap"><button onclick="selectItemDirectly('${itemCode}')" class="bg-indigo-100 hover:bg-indigo-600 hover:text-white text-indigo-700 px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Check Stock <i class="fa-solid fa-arrow-left mx-1"></i></button></td></tr>`;
+                        });
+                        container.innerHTML = html + `</tbody></table></div>`;
+                    } else {
+                        container.innerHTML = `<p class="text-amber-600 text-xs sm:text-sm font-semibold bg-amber-50 p-3 rounded-xl border border-amber-200">No variants found for this model.</p>`;
+                    }
+
+                    playSuccessBeep();
+                }
+            } catch (err) {
+                if (err.name === 'AbortError') return;
+                console.error("Stock Error:", err);
+                container.innerHTML = `<div class="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl"><b>Error:</b> ${err.message}.</div>`;
+            }
+        }
+
+        function searchByModel(modelCode) {
+            if (!modelCode || modelCode === '-' || modelCode === 'undefined') return;
+            const cleanModel = modelCode.trim();
+            document.getElementById('stock-results').innerHTML = '';
+            const radioButtons = document.querySelectorAll('input[name="search_type"]');
+            if (radioButtons.length > 1) { radioButtons[1].checked = true; updateSearchPlaceholder(); }
+            document.getElementById('stock-search-input').value = cleanModel;
+            fetchStockData();
+        }
+
+        function selectItemDirectly(itemCode) {
+            document.querySelectorAll('input[name="search_type"]')[0].checked = true;
+            document.getElementById('stock-search-input').value = itemCode;
+            fetchStockData();
+        }
+    </script>
+</body>
+</html>
