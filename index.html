@@ -11,6 +11,8 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3081/3081559.png">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3081/3081559.png">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -211,17 +213,30 @@
                 </div>
             </div>
 
-            <!-- Language Switcher: Both Arabic & English in crisp white text -->
-            <div class="flex items-center gap-2 bg-[#061d4d]/85 backdrop-blur-md px-3.5 py-2 rounded-xl border border-white/25 shadow-md">
-                <i class="fa-solid fa-globe text-white text-xs"></i>
-                <button type="button" onclick="changeLanguage('ar')" id="guest-lang-ar" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-[#1d74ff] text-white transition">عربي</button>
-                <span class="text-white/40">|</span>
-                <button type="button" onclick="changeLanguage('en')" id="guest-lang-en" class="text-xs font-extrabold px-2.5 py-1 rounded-lg text-white hover:bg-white/15 transition">English</button>
-                <select id="guest-lang-extra" onchange="changeLanguage(this.value)" aria-label="More Languages" class="text-xs font-extrabold bg-transparent text-white focus:outline-none cursor-pointer ps-1">
-                    <option value="ar" class="text-slate-900">...</option>
-                    <option value="hi" class="text-slate-900">हिन्दी</option>
-                    <option value="ur" class="text-slate-900">اردو</option>
-                </select>
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- App Update & Desktop Install Buttons on Guest View -->
+                <button type="button" id="guest-update-btn" onclick="checkForAppUpdates('guest-update-btn')" class="bg-[#061d4d]/85 hover:bg-emerald-600 backdrop-blur-md px-3 py-2 rounded-xl border border-white/25 text-white text-xs font-extrabold shadow-md transition flex items-center gap-1.5 cursor-pointer" title="تحديث ملفات التطبيق">
+                    <i class="fa-solid fa-cloud-arrow-down text-emerald-300" data-update-icon></i>
+                    <span data-i18n="updateAppBtn">تحديثات</span>
+                </button>
+
+                <button type="button" id="guest-install-btn" onclick="installDesktopOrMobileApp()" class="bg-[#1d74ff] hover:bg-[#0644c7] px-3.5 py-2 rounded-xl border border-white/30 text-white text-xs font-extrabold shadow-md transition flex items-center gap-1.5 cursor-pointer" title="تثبيت التطبيق على الكمبيوتر أو الهاتف">
+                    <i class="fa-solid fa-desktop"></i>
+                    <span data-i18n="installDesktopApp">تثبيت التطبيق</span>
+                </button>
+
+                <!-- Language Switcher: Both Arabic & English in crisp white text -->
+                <div class="flex items-center gap-2 bg-[#061d4d]/85 backdrop-blur-md px-3.5 py-2 rounded-xl border border-white/25 shadow-md">
+                    <i class="fa-solid fa-globe text-white text-xs"></i>
+                    <button type="button" onclick="changeLanguage('ar')" id="guest-lang-ar" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-[#1d74ff] text-white transition">عربي</button>
+                    <span class="text-white/40">|</span>
+                    <button type="button" onclick="changeLanguage('en')" id="guest-lang-en" class="text-xs font-extrabold px-2.5 py-1 rounded-lg text-white hover:bg-white/15 transition">English</button>
+                    <select id="guest-lang-extra" onchange="changeLanguage(this.value)" aria-label="More Languages" class="text-xs font-extrabold bg-transparent text-white focus:outline-none cursor-pointer ps-1">
+                        <option value="ar" class="text-slate-900">...</option>
+                        <option value="hi" class="text-slate-900">हिन्दी</option>
+                        <option value="ur" class="text-slate-900">اردو</option>
+                    </select>
+                </div>
             </div>
         </header>
 
@@ -320,15 +335,22 @@
                     <span class="font-extrabold text-sm sm:text-lg tracking-tight text-white truncate" data-i18n="heroTitle">Almoosa Retail Hub</span>
                 </div>
 
-                <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                     <div class="hidden md:flex items-center gap-2 bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold">
                         <i class="fa-solid fa-shop text-blue-200"></i>
                         <span id="header-branch-label">-</span>
                     </div>
 
-                    <button id="install-app-btn" onclick="installDesktopOrMobileApp()" class="hidden text-[11px] bg-blue-500/35 hover:bg-blue-500 text-white border border-blue-400/50 px-2.5 py-1.5 rounded-xl font-bold transition items-center gap-1.5">
-                        <i class="fa-solid fa-download text-[11px]"></i>
-                        <span class="hidden sm:inline" data-i18n="installApp">تثبيت</span>
+                    <!-- Force App Update Button -->
+                    <button type="button" id="check-updates-btn" onclick="checkForAppUpdates('check-updates-btn')" class="text-[11px] bg-emerald-500/35 hover:bg-emerald-500 text-white border border-emerald-400/50 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1.5 cursor-pointer" title="تحميل أحدث ملفات وتحديثات التطبيق">
+                        <i class="fa-solid fa-cloud-arrow-down text-[11px]" data-update-icon></i>
+                        <span class="hidden sm:inline" data-i18n="updateAppBtn">تحديثات</span>
+                    </button>
+
+                    <!-- Desktop / Mobile PWA Install Button -->
+                    <button type="button" id="install-app-btn" onclick="installDesktopOrMobileApp()" class="text-[11px] bg-blue-500/45 hover:bg-blue-500 text-white border border-blue-400/60 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1.5 cursor-pointer" title="تثبيت التطبيق على سطح المكتب أو الهاتف">
+                        <i class="fa-solid fa-desktop text-[11px]"></i>
+                        <span class="hidden sm:inline" data-i18n="installDesktopApp">تثبيت التطبيق</span>
                     </button>
 
                     <select id="lang-selector" onchange="changeLanguage(this.value)" class="bg-[#112f63] hover:bg-[#194185] text-white border border-white/25 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold cursor-pointer focus:outline-none">
@@ -575,6 +597,41 @@
         </div>
     </div>
 
+    <!-- Desktop / Mobile App Installation Guide Modal (Fallback when browser prompt is not automatic) -->
+    <div id="install-guide-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="px-5 py-4 navy-header text-white flex justify-between items-center">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-[#1d74ff] text-white flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-desktop"></i>
+                    </div>
+                    <h3 class="font-extrabold text-sm" data-i18n="installGuideTitle">تثبيت التطبيق كـ Desktop App</h3>
+                </div>
+                <button onclick="closeInstallGuideModal()" class="text-blue-200 hover:text-white w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-3.5 text-xs text-slate-700 font-semibold leading-relaxed">
+                <p class="text-slate-900 font-extrabold" data-i18n="installGuideIntro">لتثبيت البوابة كتطبيق مستقل على الكمبيوتر أو الهاتف:</p>
+                <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 space-y-1.5">
+                    <div class="font-black text-[#0644c7]"><i class="fa-brands fa-chrome me-1"></i> Google Chrome / Microsoft Edge (Desktop):</div>
+                    <p data-i18n="installGuideDesktopStep">اضغط على أيقونة التثبيت <i class="fa-solid fa-download"></i> في يمين شريط العنوان بالأعلى، أو من قائمة المتصفح (⋮) اختر <b>"تثبيت Almoosa Retail Hub"</b> (Install App).</p>
+                </div>
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
+                    <div class="font-black text-[#07943b]"><i class="fa-solid fa-mobile-screen me-1"></i> Android / iPhone:</div>
+                    <p data-i18n="installGuideMobileStep">من قائمة المتصفح اختر <b>"الإضافة إلى الشاشة الرئيسية"</b> (Add to Home Screen).</p>
+                </div>
+                <button type="button" onclick="closeInstallGuideModal()" class="w-full action-blue text-white font-extrabold py-2.5 px-4 rounded-xl text-xs transition" data-i18n="closeBtn">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div id="app-toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#041536] text-white border border-blue-400/40 px-4 py-2.5 rounded-2xl shadow-xl text-xs font-extrabold flex items-center gap-2">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="app-toast-msg">-</span>
+    </div>
+
     <!-- Barcode Modal -->
     <div id="barcode-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
@@ -706,6 +763,13 @@
                 periodWeek: "هذا الأسبوع",
                 periodMonth: "هذا الشهر",
                 installApp: "تثبيت",
+                installDesktopApp: "تثبيت التطبيق",
+                updateAppBtn: "تحديثات",
+                updatingAppBtn: "جاري التحديث...",
+                installGuideTitle: "تثبيت التطبيق كـ Desktop App",
+                installGuideIntro: "لتثبيت البوابة كتطبيق مستقل على الكمبيوتر أو الهاتف:",
+                installGuideDesktopStep: "اضغط على أيقونة التثبيت في شريط العنوان بالأعلى، أو من قائمة المتصفح (⋮) اختر تثبيت Almoosa Retail Hub (Install App).",
+                installGuideMobileStep: "من قائمة المتصفح اختر الإضافة إلى الشاشة الرئيسية (Add to Home Screen).",
                 logout: "تسجيل الخروج",
                 loginBtn: "تسجيل الدخول",
                 verifyingBtn: "جاري التحقق...",
@@ -769,6 +833,13 @@
                 periodWeek: "This Week",
                 periodMonth: "This Month",
                 installApp: "Install",
+                installDesktopApp: "Install App",
+                updateAppBtn: "Updates",
+                updatingAppBtn: "Updating...",
+                installGuideTitle: "Install as Desktop / Mobile App",
+                installGuideIntro: "To install this portal as a standalone app on PC or mobile:",
+                installGuideDesktopStep: "Click the Install icon in the browser address bar, or open browser menu (⋮) and choose Install Almoosa Retail Hub.",
+                installGuideMobileStep: "Open your mobile browser menu and tap Add to Home Screen.",
                 logout: "Logout",
                 loginBtn: "Login",
                 verifyingBtn: "Verifying...",
@@ -832,6 +903,13 @@
                 periodWeek: "इस सप्ताह",
                 periodMonth: "इस महीने",
                 installApp: "इंस्टॉल",
+                installDesktopApp: "ऐप इंस्टॉल करें",
+                updateAppBtn: "अपडेट",
+                updatingAppBtn: "अपडेट हो रहा है...",
+                installGuideTitle: "डेस्कटॉप ऐप इंस्टॉल करें",
+                installGuideIntro: "कंप्यूटर या मोबाइल पर ऐप इंस्टॉल करने के लिए:",
+                installGuideDesktopStep: "एड्रेस बार में इंस्टॉल आइकन दबाएं या ब्राउज़र मेनू (⋮) से Install App चुनें।",
+                installGuideMobileStep: "ब्राउज़र मेनू से Add to Home Screen चुनें।",
                 logout: "लॉग आउट",
                 loginBtn: "लॉगिन",
                 verifyingBtn: "सत्यापित हो रहा है...",
@@ -895,6 +973,13 @@
                 periodWeek: "اس ہفتے",
                 periodMonth: "اس مہینے",
                 installApp: "انسٹال",
+                installDesktopApp: "ایپ انسٹال کریں",
+                updateAppBtn: "اپڈیٹس",
+                updatingAppBtn: "اپڈیٹ ہو رہا ہے...",
+                installGuideTitle: "ڈیسک ٹاپ ایپ انسٹال کریں",
+                installGuideIntro: "کمپیوٹر یا موبائل پر ایپ انسٹال کرنے کے لیے:",
+                installGuideDesktopStep: "ایڈریس بار میں انسٹال آئیکن دبائیں یا براؤزر مینو (⋮) سے Install App منتخب کریں۔",
+                installGuideMobileStep: "براؤزر مینو سے Add to Home Screen منتخب کریں۔",
                 logout: "لاگ آؤٹ",
                 loginBtn: "لاگ ان",
                 verifyingBtn: "تصدیق جاری ہے...",
@@ -918,6 +1003,7 @@
         let deferredInstallPrompt = null;
         let monthChartInstance = null;
         let selectedGroupPeriod = 'today';
+        let refreshing = false;
 
         let dashboardDataCache = {
             branchInfo: null,
@@ -943,14 +1029,12 @@
             if (isDesktopScreen()) {
                 sidebar.classList.remove('sidebar-open');
                 if (backdrop) backdrop.classList.add('hidden');
-                // Default on Desktop/Laptop is OPEN unless explicitly collapsed
                 if (savedDesktopState === 'collapsed') {
                     sidebar.classList.add('sidebar-collapsed');
                 } else {
                     sidebar.classList.remove('sidebar-collapsed');
                 }
             } else {
-                // Default on Tablet/Mobile is CLOSED
                 sidebar.classList.remove('sidebar-collapsed');
                 sidebar.classList.remove('sidebar-open');
                 if (backdrop) backdrop.classList.add('hidden');
@@ -981,6 +1065,15 @@
 
         function t(key) {
             return translations[currentLang]?.[key] ?? translations.ar[key] ?? translations.en[key] ?? key;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('app-toast');
+            const msgEl = document.getElementById('app-toast-msg');
+            if (!toast || !msgEl) return;
+            msgEl.innerText = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
         }
 
         function formatSAR(val) {
@@ -1048,6 +1141,10 @@
 
         function closeBarcodeModal() {
             document.getElementById('barcode-modal').classList.add('hidden');
+        }
+
+        function closeInstallGuideModal() {
+            document.getElementById('install-guide-modal').classList.add('hidden');
         }
 
         function openAuthModal(redirectUrl = null) {
@@ -1810,19 +1907,105 @@
             }
         }
 
+        // =====================================================================
+        // APP LIVE UPDATE & CACHE REFRESH LOGIC
+        // =====================================================================
+        navigator.serviceWorker?.addEventListener('controllerchange', () => {
+            if (refreshing) return;
+            refreshing = true;
+            window.location.reload();
+        });
+
+        async function checkForAppUpdates(btnId = 'check-updates-btn') {
+            const btn = document.getElementById(btnId);
+            const icon = btn?.querySelector('[data-update-icon]');
+            const textSpan = btn?.querySelector('span');
+
+            if (icon) icon.classList.add('fa-spin');
+            if (textSpan) textSpan.innerText = t('updatingAppBtn');
+
+            try {
+                if ('serviceWorker' in navigator) {
+                    const registration = await navigator.serviceWorker.getRegistration();
+                    if (registration) {
+                        await registration.update();
+
+                        if (registration.waiting) {
+                            registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+                            return;
+                        }
+
+                        if (registration.active) {
+                            await new Promise((resolve) => {
+                                const msgChannel = new MessageChannel();
+                                msgChannel.port1.onmessage = () => resolve();
+                                setTimeout(resolve, 2500);
+                                registration.active.postMessage({ type: 'FORCE_REFRESH_CACHE' }, [msgChannel.port2]);
+                            });
+                        }
+                    }
+                }
+
+                // Clear old CacheStorage entries if any remain
+                if ('caches' in window) {
+                    const keys = await caches.keys();
+                    await Promise.all(keys.map(k => caches.delete(k)));
+                }
+
+                showToast(currentLang === 'ar' ? 'تم تحميل أحدث التحديثات بنجاح، جاري إعادة التحميل...' : 'Latest updates downloaded, reloading...');
+                setTimeout(() => {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('v', Date.now());
+                    window.location.replace(url.toString());
+                }, 700);
+            } catch (err) {
+                console.error("Update check failed:", err);
+                window.location.reload();
+            }
+        }
+
+        // =====================================================================
+        // DESKTOP & MOBILE PWA INSTALLATION LOGIC
+        // =====================================================================
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredInstallPrompt = e;
-            const installBtn = document.getElementById('install-app-btn');
-            if (installBtn) installBtn.classList.remove('hidden');
+            ['install-app-btn', 'guest-install-btn'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('hidden');
+            });
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            ['install-app-btn', 'guest-install-btn'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+            showToast(currentLang === 'ar' ? 'تم تثبيت التطبيق بنجاح!' : 'App installed successfully!');
         });
 
         async function installDesktopOrMobileApp() {
-            if (!deferredInstallPrompt) return;
-            deferredInstallPrompt.prompt();
-            await deferredInstallPrompt.userChoice;
-            deferredInstallPrompt = null;
-            document.getElementById('install-app-btn')?.classList.add('hidden');
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const { outcome } = await deferredInstallPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    deferredInstallPrompt = null;
+                }
+            } else {
+                // Show clear instructions modal if browser hasn't fired prompt yet or on Safari/iOS
+                document.getElementById('install-guide-modal').classList.remove('hidden');
+            }
+        }
+
+        // Hide install button automatically if already running inside installed Desktop/Mobile standalone window
+        if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+            document.addEventListener('DOMContentLoaded', () => {
+                ['install-app-btn', 'guest-install-btn'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.classList.add('hidden');
+                });
+            });
         }
 
         window.addEventListener('resize', initSidebarResponsiveState);
@@ -1832,9 +2015,129 @@
             checkSavedSession();
             applyLanguage();
             if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
+                navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
             }
         });
     </script>
 </body>
 </html>
+
+manifest
+ JSON 
+
+sw
+const CACHE_NAME = 'almoosa-retail-v3';
+const APP_SHELL_FILES = [
+  './',
+  './index.html',
+  './manifest.json',
+  './stock-check.html',
+  './branch-stock-check.html',
+  './pending-transfers.html',
+  './material-requests.html',
+  './sales-analytics.html',
+  './sales-by-group.html',
+  './sales-by-supplier.html'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(async (cache) => {
+      for (const url of APP_SHELL_FILES) {
+        try {
+          const response = await fetch(new Request(url, { cache: 'reload' }));
+          if (response && response.ok) {
+            await cache.put(url, response);
+          }
+        } catch (err) {
+          // Skip optional pages if not yet created on server
+        }
+      }
+    })
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((cacheNames) => {
+      return Promise.all(
+        cacheNames.map((cache) => {
+          if (cache !== CACHE_NAME) {
+            return caches.delete(cache);
+          }
+        })
+      );
+    })
+  );
+  self.clients.claim();
+});
+
+// Listen for force update commands from index.html
+self.addEventListener('message', async (event) => {
+  if (!event.data) return;
+
+  if (event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+
+  if (event.data.type === 'FORCE_REFRESH_CACHE') {
+    try {
+      const cache = await caches.open(CACHE_NAME);
+      const cachedRequests = await cache.keys();
+      const urlsToRefresh = new Set([
+        ...APP_SHELL_FILES,
+        ...cachedRequests.map((req) => req.url)
+      ]);
+
+      await Promise.all(
+        Array.from(urlsToRefresh).map(async (url) => {
+          try {
+            const freshResponse = await fetch(new Request(url, { cache: 'reload' }));
+            if (freshResponse && freshResponse.ok) {
+              await cache.put(url, freshResponse);
+            }
+          } catch (e) {}
+        })
+      );
+
+      if (event.ports && event.ports[0]) {
+        event.ports[0].postMessage({ status: 'UPDATED' });
+      }
+    } catch (error) {
+      if (event.ports && event.ports[0]) {
+        event.ports[0].postMessage({ status: 'ERROR' });
+      }
+    }
+  }
+});
+
+// Network-First for HTML/JS/JSON so updates arrive immediately, Cache fallback for offline
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+  // Bypass cache for ERPNext API calls
+  if (url.pathname.includes('/api/')) {
+    return;
+  }
+
+  event.respondWith(
+    fetch(req)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200 && url.origin === self.location.origin) {
+          const responseClone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(req, responseClone);
+          });
+        }
+        return networkResponse;
+      })
+      .catch(() => {
+        return caches.match(req).then((cached) => {
+          return cached || caches.match('./index.html');
+        });
+      })
+  );
+});
