@@ -1,601 +1,2127 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" id="html-root">
+<html lang="ar" dir="rtl" id="htmlRoot">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Almoosa Trading - Enterprise Incoming Transfers</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#041536">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title data-i18n="page_title">التحويلات الواردة المعلقة - الموسى ERP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --navy-sidebar: #05183b;
+      --navy-sidebar-end: #0b2b69;
+      --navy-topbar: #041536;
+      --navy-topbar-end: #09275e;
+      --blue-primary: #1d74ff;
+      --blue-accent: #0644c7;
+      --bg-body: #eef4fb;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #091526;
+      --text-muted: #64748b;
+      --border: #d5e2f2;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(9, 21, 38, 0.06);
+      --sidebar-w: 256px;
+    }
 
-    <!-- PWA & Mobile App Settings -->
-    <link rel="manifest" href="./manifest.json">
-    <meta name="theme-color" content="#0f172a">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    [data-theme="dark"] {
+      --bg-body: #071124;
+      --bg-card: #10203d;
+      --bg-subtle: #16294d;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #233b69;
+      --shadow: 0 8px 24px rgba(2, 8, 23, 0.45);
+    }
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style> 
-        body { font-family: 'Inter', 'Cairo', sans-serif; background-color: #f1f5f9; }
-        .glass-header { background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(16px); }
-        .erp-card { 
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); 
-            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04), 0 2px 6px -1px rgba(0, 0, 0, 0.02); 
-        }
-        .erp-card:hover { 
-            transform: translateY(-4px); 
-            box-shadow: 0 20px 35px -10px rgba(79, 70, 229, 0.12), 0 4px 12px -2px rgba(0, 0, 0, 0.04); 
-            border-color: rgba(99, 102, 241, 0.4); 
-        }
-        .btn-refresh {
-            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
-            transition: all 0.25s ease;
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
-        }
-        .btn-refresh:hover {
-            background: linear-gradient(135deg, #4338ca 0%, #3730a3 100%);
-            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.4);
-            transform: translateY(-1px);
-        }
-    </style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Cairo', 'Inter', 'Noto Sans Devanagari', 'Noto Nastaliq Urdu', sans-serif;
+      background: var(--bg-body);
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    html[lang="ur"] body {
+      font-family: 'Noto Nastaliq Urdu', 'Cairo', sans-serif;
+    }
+
+    html[lang="hi"] body {
+      font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+    }
+
+    .app-layout {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      inset-inline-start: 0;
+      width: var(--sidebar-w);
+      background: linear-gradient(180deg, var(--navy-sidebar) 0%, var(--navy-sidebar-end) 100%);
+      color: #dbeafe;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      border-inline-end: 1px solid rgba(255, 255, 255, 0.1);
+      transition: transform 0.25s ease, width 0.25s ease;
+      box-shadow: 4px 0 20px rgba(4, 21, 54, 0.25);
+    }
+
+    .sidebar-brand-header {
+      height: 60px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      background: rgba(4, 21, 54, 0.65);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+
+    .brand-logo-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1d74ff 0%, #0644c7 100%);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(29, 116, 255, 0.4);
+    }
+
+    .brand-text-group .brand-name {
+      font-size: 14px;
+      font-weight: 900;
+      color: #ffffff;
+      display: block;
+      line-height: 1.2;
+    }
+
+    .brand-text-group .brand-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #93c5fd;
+      display: block;
+      margin-top: 1px;
+    }
+
+    .sidebar-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px;
+    }
+
+    .sidebar-scroll-area::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .sidebar-scroll-area::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+    }
+
+    .nav-section-caption {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #93c5fd;
+      padding: 12px 12px 6px;
+      letter-spacing: 0.3px;
+    }
+
+    .nav-item {
+      margin-bottom: 4px;
+    }
+
+    .nav-link-btn,
+    .nav-accordion-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-left i {
+      width: 18px;
+      text-align: center;
+      font-size: 13.5px;
+      color: #93c5fd;
+    }
+
+    .nav-link-btn:hover,
+    .nav-accordion-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .nav-link-btn.active {
+      background: #1d74ff;
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(29, 116, 255, 0.38);
+    }
+
+    .nav-link-btn.active .nav-left i {
+      color: #ffffff;
+    }
+
+    .chevron-icon {
+      font-size: 10px;
+      color: #93c5fd;
+      transition: transform 0.2s ease;
+    }
+
+    .nav-item.open > .nav-accordion-btn .chevron-icon {
+      transform: rotate(-90deg);
+    }
+
+    html[dir="ltr"] .nav-item.open > .nav-accordion-btn .chevron-icon {
+      transform: rotate(90deg);
+    }
+
+    .submenu {
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 4px;
+      margin-bottom: 8px;
+      padding-inline-start: 12px;
+      border-inline-start: 1.5px solid rgba(147, 197, 253, 0.25);
+      margin-inline-start: 16px;
+    }
+
+    .nav-item.open > .submenu {
+      display: flex;
+    }
+
+    .submenu a {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7.5px 10px;
+      border-radius: 9px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .submenu a:hover {
+      background: rgba(29, 116, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .submenu a i {
+      font-size: 6px;
+      color: #60a5fa;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 15, 38, 0.6);
+      z-index: 115;
+      backdrop-filter: blur(2px);
+    }
+
+    .sidebar-backdrop.active {
+      display: block;
+    }
+
+    /* Topbar */
+    .app-topbar {
+      position: fixed;
+      top: 0;
+      inset-inline-start: var(--sidebar-w);
+      inset-inline-end: 0;
+      height: 60px;
+      background: linear-gradient(90deg, var(--navy-topbar) 0%, var(--navy-topbar-end) 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-inline: 18px;
+      z-index: 100;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 4px 16px rgba(4, 21, 54, 0.18);
+      transition: inset-inline-start 0.25s ease;
+    }
+
+    .topbar-left-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .topbar-title-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar-main-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-branch-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #93c5fd;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .topbar-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 13.5px;
+    }
+
+    .topbar-btn:hover {
+      background: #1d74ff;
+      border-color: #60a5fa;
+    }
+
+    .lang-select-top {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      height: 36px;
+      padding-inline: 10px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .lang-select-top option {
+      background: #05183b;
+      color: #ffffff;
+    }
+
+    /* Main Content */
+    .app-main-content {
+      flex: 1;
+      margin-inline-start: var(--sidebar-w);
+      margin-top: 60px;
+      padding: 20px;
+      min-width: 0;
+      transition: margin-inline-start 0.25s ease;
+    }
+
+    @media (min-width: 1024px) {
+      .app-layout.sidebar-collapsed .sidebar {
+        transform: translateX(100%);
+      }
+      html[dir="ltr"] .app-layout.sidebar-collapsed .sidebar {
+        transform: translateX(-100%);
+      }
+      .app-layout.sidebar-collapsed .app-topbar,
+      .app-layout.sidebar-collapsed .app-main-content {
+        inset-inline-start: 0;
+        margin-inline-start: 0;
+      }
+      .sidebar-backdrop {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 1023.98px) {
+      .sidebar {
+        transform: translateX(100%);
+      }
+      html[dir="ltr"] .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.mobile-open {
+        transform: translateX(0) !important;
+      }
+      .app-topbar {
+        inset-inline-start: 0 !important;
+        padding-inline: 12px;
+      }
+      .app-main-content {
+        margin-inline-start: 0 !important;
+        padding: 14px;
+      }
+    }
+
+    .main-container {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    /* Session Banner */
+    .session-alert-banner {
+      display: none;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1.5px solid rgba(245, 158, 11, 0.45);
+      color: var(--text-main);
+      padding: 12px 16px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .session-alert-banner.visible {
+      display: flex;
+    }
+
+    .session-alert-banner a {
+      color: var(--blue-primary);
+      font-weight: 900;
+      text-decoration: underline;
+    }
+
+    /* Hero Card */
+    .hero-card {
+      background: linear-gradient(135deg, #061b44 0%, #092c6e 55%, #1d74ff 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 22px;
+      box-shadow: 0 16px 34px -8px rgba(6, 68, 199, 0.35);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      position: relative;
+    }
+
+    .hero-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .hero-branch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .hero-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #d1fae5;
+    }
+
+    .hero-subtitle-note {
+      font-size: 12px;
+      color: #dbeafe;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .hero-embedded-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      margin-bottom: 16px;
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      width: 100%;
+    }
+
+    @media (min-width: 768px) {
+      .controls-row {
+        grid-template-columns: 2fr 1fr;
+        gap: 14px;
+      }
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+      width: 100%;
+    }
+
+    .control-label {
+      font-size: 11.5px;
+      color: #dbeafe;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-select {
+      background: rgba(4, 21, 54, 0.65);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      padding: 8px 12px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      outline: none;
+      cursor: pointer;
+      height: 42px;
+      width: 100%;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .hero-select:hover,
+    .hero-select:focus {
+      border-color: #93c5fd;
+      background: rgba(4, 21, 54, 0.85);
+    }
+
+    .hero-select option {
+      background: #05183b;
+      color: #ffffff;
+    }
+
+    .hero-action-btn {
+      background: #ffffff;
+      color: #0644c7;
+      border: 1.5px solid #ffffff;
+      padding: 8px 16px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+      height: 42px;
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(4, 21, 54, 0.25);
+      transition: all 0.18s ease;
+    }
+
+    .hero-action-btn:hover {
+      background: #eff6ff;
+      transform: translateY(-1px);
+    }
+
+    /* Hero Summary KPIs */
+    .hero-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .hero-summary-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .hero-stat-box {
+      background: rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(8px);
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .hero-stat-box label {
+      font-size: 11px;
+      color: #dbeafe;
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .hero-stat-box span {
+      font-size: 15px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    /* Report Section */
+    .report-section {
+      background: var(--bg-card);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 26px;
+      border: 1.5px solid var(--border);
+    }
+
+    .section-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-actions-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Sort Popover matching sales-by-supplier */
+    .sort-control-wrap {
+      position: relative;
+    }
+
+    .sort-trigger-btn {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+      height: 36px;
+    }
+
+    .sort-trigger-btn:hover,
+    .sort-trigger-btn.open {
+      border-color: var(--blue-primary);
+      background: rgba(29, 116, 255, 0.08);
+      color: var(--blue-accent);
+    }
+
+    [data-theme="dark"] .sort-trigger-btn:hover,
+    [data-theme="dark"] .sort-trigger-btn.open {
+      color: #93c5fd;
+    }
+
+    .sort-popover-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      inset-inline-end: 0;
+      width: 260px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 18px 34px rgba(9, 21, 38, 0.18);
+      padding: 12px;
+      z-index: 130;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    [data-theme="dark"] .sort-popover-menu {
+      box-shadow: 0 18px 34px rgba(2, 8, 23, 0.65);
+    }
+
+    .sort-popover-menu.open {
+      display: flex;
+    }
+
+    .sort-step-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .sort-select-field {
+      width: 100%;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .sort-select-field:focus {
+      border-color: var(--blue-primary);
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 15px;
+    }
+
+    @media (min-width: 768px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1100px) {
+      .cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .transfer-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .transfer-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--blue-primary);
+    }
+
+    .transfer-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .doc-label-caption {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .doc-link-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-family: 'Inter', 'Cairo', monospace;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--blue-accent);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-align: start;
+      transition: color 0.15s ease;
+    }
+
+    [data-theme="dark"] .doc-link-btn {
+      color: #60a5fa;
+    }
+
+    .doc-link-btn:hover {
+      text-decoration: underline;
+      color: var(--blue-primary);
+    }
+
+    .incoming-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(29, 116, 255, 0.12);
+      color: #0644c7;
+      border: 1px solid rgba(29, 116, 255, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    [data-theme="dark"] .incoming-badge {
+      color: #93c5fd;
+    }
+
+    .store-box-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .store-box-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .store-pill-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .store-pill-box span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .transfer-metrics-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .metric-mini-box {
+      padding: 8px 10px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      border: 1px solid transparent;
+    }
+
+    .metric-mini-box.box-date {
+      background: var(--bg-subtle);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+
+    .metric-mini-box.box-qty {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.28);
+      color: #047857;
+    }
+
+    [data-theme="dark"] .metric-mini-box.box-qty {
+      color: #6ee7b7;
+    }
+
+    .metric-mini-box label {
+      font-size: 10px;
+      font-weight: 800;
+      opacity: 0.85;
+    }
+
+    .metric-mini-box b {
+      font-size: 12.5px;
+      font-weight: 900;
+    }
+
+    .status-msg {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 800;
+      grid-column: 1 / -1;
+      background: var(--bg-subtle);
+      border: 1.5px dashed var(--border);
+      border-radius: 14px;
+    }
+
+    /* Modal Styling */
+    .erp-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 15, 38, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .erp-modal-overlay.open {
+      display: flex;
+    }
+
+    .erp-modal-box {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 1120px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 48px rgba(3, 12, 34, 0.45);
+    }
+
+    .erp-modal-header {
+      background: linear-gradient(90deg, var(--navy-topbar) 0%, var(--navy-topbar-end) 100%);
+      color: #ffffff;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .modal-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-icon-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(29, 116, 255, 0.25);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      color: #93c5fd;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+    }
+
+    .modal-meta-strip {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .modal-meta-strip {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .modal-meta-cell label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .modal-meta-cell span {
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .erp-modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-table-wrap {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      overflow-x: auto;
+      background: var(--bg-card);
+    }
+
+    .modal-items-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .modal-items-table th {
+      background: #05183b;
+      color: #ffffff;
+      padding: 11px 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .modal-items-table td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-main);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .modal-items-table tbody tr:hover td {
+      background: rgba(29, 116, 255, 0.05);
+    }
+
+    .erp-modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .modal-close-btn {
+      background: #05183b;
+      color: #ffffff;
+      border: none;
+      padding: 9px 20px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal-close-btn:hover {
+      background: var(--blue-accent);
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between text-slate-800" onclick="closeDropdownOutside(event)">
-
-    <!-- Enterprise Header -->
-    <header class="glass-header text-white sticky top-0 z-50 border-b border-slate-800/80 shadow-lg">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex justify-between items-center gap-2">
-            <div class="flex items-center gap-3">
-                <a href="./index.html" class="flex items-center gap-2 bg-slate-800/90 hover:bg-slate-700 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold transition border border-slate-700 shadow-sm">
-                    <i class="fa-solid fa-arrow-left text-[10px]"></i> <span>Main Dashboard</span>
-                </a>
-                <div class="h-5 w-px bg-slate-800 hidden sm:block"></div>
-                <div class="hidden sm:flex items-center gap-2 text-xs font-semibold text-slate-300">
-                    <i class="fa-solid fa-cube text-indigo-400"></i>
-                    <span>ERPNext Logistics Hub</span>
-                </div>
-            </div>
-            <div class="flex items-center gap-2.5 bg-slate-800/90 border border-slate-700/80 px-3.5 py-1.5 rounded-xl text-xs shadow-inner max-w-[60vw]">
-                <div class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></div>
-                <i class="fa-solid fa-store text-indigo-400 shrink-0"></i>
-                <span id="header-branch-info" class="font-bold text-slate-200 truncate">Loading branch...</span>
-            </div>
+<body data-theme="light" onclick="closeDropdownOutside(event)">
+  <div class="app-layout" id="appLayout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebarMenu">
+      <div class="sidebar-brand-header">
+        <div class="brand-logo-icon"><i class="fa-solid fa-layer-group"></i></div>
+        <div class="brand-text-group">
+          <span class="brand-name" data-i18n="brand_name">Almoosa Retail Hub</span>
+          <span class="brand-sub" data-i18n="brand_sub">تشغيل الفروع والمبيعات</span>
         </div>
+      </div>
+
+      <div class="sidebar-scroll-area">
+        <div class="nav-section-caption" data-i18n="menu_caption">القائمة الرئيسية</div>
+
+        <div class="nav-item">
+          <a href="./index.html" class="nav-link-btn">
+            <span class="nav-left">
+              <i class="fa-solid fa-house"></i>
+              <span data-i18n="nav_dashboard">الشاشة الرئيسية</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="nav-item">
+          <a href="./stock-check.html" class="nav-link-btn">
+            <span class="nav-left">
+              <i class="fa-solid fa-barcode"></i>
+              <span data-i18n="nav_stock_check">فحص المخزون</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="nav-item">
+          <a href="./branch-stock-check.html" class="nav-link-btn">
+            <span class="nav-left">
+              <i class="fa-solid fa-boxes-stacked"></i>
+              <span data-i18n="nav_branch_stock">مخزون الفرع</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="nav-item">
+          <a href="./pending-transfers.html" class="nav-link-btn active">
+            <span class="nav-left">
+              <i class="fa-solid fa-boxes-packing"></i>
+              <span data-i18n="nav_transfers">التحويلات</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="nav-item">
+          <a href="./material-requests.html" class="nav-link-btn">
+            <span class="nav-left">
+              <i class="fa-solid fa-clipboard-check"></i>
+              <span data-i18n="nav_requests">الطلبات</span>
+            </span>
+          </a>
+        </div>
+
+        <!-- Sales Reports Section -->
+        <div class="nav-section-caption" data-i18n="sales_reports_heading">تقارير المبيعات</div>
+
+        <div class="nav-item open">
+          <button type="button" class="nav-accordion-btn">
+            <span class="nav-left">
+              <i class="fa-solid fa-chart-column"></i>
+              <span data-i18n="sales_reports_heading">تقارير المبيعات</span>
+            </span>
+            <i class="fa-solid fa-chevron-left chevron-icon"></i>
+          </button>
+          <div class="submenu">
+            <a href="./sales-analytics.html">
+              <i class="fa-solid fa-circle"></i>
+              <span data-i18n="nav_daily_branch_sales">مبيعات الفرع اليومية</span>
+            </a>
+            <a href="./sales-by-group.html">
+              <i class="fa-solid fa-circle"></i>
+              <span data-i18n="nav_sales_by_group">المبيعات حسب المجموعة</span>
+            </a>
+            <a href="./sales-by-supplier.html">
+              <i class="fa-solid fa-circle"></i>
+              <span data-i18n="nav_sales_by_supplier">المبيعات حسب المورد</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="nav-section-caption" data-i18n="support_caption">الحساب والنظام</div>
+        <div class="nav-item">
+          <button type="button" class="nav-link-btn" onclick="handleLogout()">
+            <span class="nav-left">
+              <i class="fa-solid fa-right-from-bracket" style="color:#f87171;"></i>
+              <span data-i18n="nav_logout">تسجيل الخروج</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+
+    <!-- Topbar -->
+    <header class="app-topbar">
+      <div class="topbar-left-group">
+        <button type="button" class="topbar-btn" id="sidebarToggleBtn" onclick="toggleSidebar()" title="القائمة الجانبية" aria-label="Toggle Sidebar">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="topbar-title-group">
+          <div class="topbar-main-title" data-i18n="nav_transfers">التحويلات الواردة المعلقة</div>
+          <div class="topbar-branch-badge">
+            <i class="fa-solid fa-shop"></i>
+            <span id="header-branch-info">Loading branch...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right-actions">
+        <button type="button" class="topbar-btn" id="refreshBtnTop" data-i18n-title="title_refresh" title="تحديث البيانات" onclick="triggerRefresh(this)">
+          <i class="fa-solid fa-rotate"></i>
+        </button>
+        <select id="langSelect" class="lang-select-top" onchange="changeLanguage(this.value)" aria-label="Language Selector">
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+          <option value="ur">اردو</option>
+        </select>
+        <button type="button" class="topbar-btn" id="darkModeToggleBtn" data-i18n-title="title_darkmode" title="الوضع الليلي">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        <button type="button" class="topbar-btn" id="fullscreenBtn" data-i18n-title="title_fullscreen" title="ملء الشاشة">
+          <i class="fa-solid fa-expand"></i>
+        </button>
+      </div>
     </header>
 
-    <!-- Main Content Container -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex-grow w-full space-y-6">
-        
+    <!-- Main Content -->
+    <main class="app-main-content">
+      <div class="main-container">
+
         <!-- Session / Branch Info Banner -->
-        <div id="session-debug-banner" class="hidden bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 rounded-2xl text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="flex items-center gap-2 font-semibold">
-                <i class="fa-solid fa-circle-info text-amber-600"></i>
-                <span id="session-banner-text"></span>
-            </div>
-            <a href="./index.html" class="text-indigo-700 font-bold underline shrink-0">Login / Switch Branch</a>
+        <div id="session-debug-banner" class="session-alert-banner">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <i class="fa-solid fa-circle-info" style="color:#d97706;"></i>
+            <span id="session-banner-text"></span>
+          </div>
+          <a href="./index.html" data-i18n="login_switch_branch">تسجيل الدخول / تغيير الفرع</a>
         </div>
 
-        <!-- Top Control & Filter Toolbar -->
-        <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-5">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-5">
-                <div class="space-y-1">
-                    <div class="flex items-center gap-2.5">
-                        <div class="p-2.5 bg-indigo-50 text-indigo-600 rounded-2xl border border-indigo-100/60 shadow-2xs">
-                            <i class="fa-solid fa-truck-ramp-box text-sm"></i>
-                        </div>
-                        <h1 class="text-base font-extrabold text-slate-900 tracking-tight">Pending Incoming Transfers (In)</h1>
-                    </div>
-                    <p class="text-xs text-slate-500 font-medium ps-1">Click on any Document No to inspect full item specifications (Since 2026-02-13)</p>
-                </div>
-
-                <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
-                    <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200/80 px-4 py-2.5 rounded-2xl shadow-2xs">
-                        <span class="text-slate-500 text-[11px] font-semibold">Total Qty:</span>
-                        <span id="total-qty-badge" class="font-extrabold text-indigo-600 text-xs">0</span>
-                    </div>
-                    <button onclick="triggerRefresh(this)" class="btn-refresh flex items-center gap-2 text-white px-5 py-2.5 rounded-2xl text-xs font-bold transition">
-                        <i id="refresh-icon" class="fa-solid fa-rotate-right text-[11px]"></i> <span>Refresh Data</span>
-                    </button>
-                </div>
+        <!-- Hero Card -->
+        <div class="hero-card">
+          <div class="hero-top-bar">
+            <div class="hero-branch-pill">
+              <i class="fa-solid fa-store"></i>
+              <span data-i18n="active_branch_prefix">الفرع النشط:</span>
+              <span id="heroBranchName">-</span>
             </div>
-
-            <!-- Filter & Sort Toolbar with Popover Menu -->
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-1">
-                <!-- Source Store Filter -->
-                <div class="w-full sm:w-84">
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1.5 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-filter text-indigo-500 text-[10px]"></i> Source Store <span class="text-slate-400 font-normal">(الفرع الراسل)</span>:
-                    </label>
-                    <div class="relative">
-                        <select id="store-filter" onchange="renderData()" class="w-full text-xs border border-slate-300 rounded-2xl p-3.5 bg-slate-50/50 focus:outline-none focus:border-indigo-600 focus:bg-white font-semibold text-slate-700 transition appearance-none shadow-2xs cursor-pointer">
-                            <option value="all">All Source Stores (جميع الفروع)</option>
-                        </select>
-                        <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-slate-400">
-                            <i class="fa-solid fa-chevron-down text-[10px]"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Sort Popover Button & Menu -->
-                <div class="relative mt-auto">
-                    <button onclick="toggleSortMenu(event)" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-3.5 rounded-2xl text-xs font-bold transition border border-slate-200 shadow-2xs cursor-pointer">
-                        <i class="fa-solid fa-arrow-up-wide-short text-indigo-600"></i>
-                        <span>Sort Options (خيارات الترتيب)</span>
-                        <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 ml-1"></i>
-                    </button>
-
-                    <!-- Popup Dropdown Menu -->
-                    <div id="sort-dropdown" class="hidden absolute right-0 mt-2 w-64 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 p-4 space-y-3.5">
-                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 border-b border-slate-100 pb-2">
-                            Sort Configuration
-                        </div>
-
-                        <!-- Sort By Field -->
-                        <div class="space-y-1">
-                            <label class="block text-[11px] font-bold text-slate-600">Sort By (ترتيب حسب):</label>
-                            <select id="sort-by" onchange="renderData()" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-slate-50 font-semibold text-slate-700 focus:outline-none focus:border-indigo-600">
-                                <option value="date">Posting Date (التاريخ)</option>
-                                <option value="qty">Quantity (الكمية)</option>
-                                <option value="store">Source Store (الفرع الراسل)</option>
-                            </select>
-                        </div>
-
-                        <!-- Sort Order -->
-                        <div class="space-y-1">
-                            <label class="block text-[11px] font-bold text-slate-600">Direction (الاتجاه):</label>
-                            <select id="sort-order" onchange="renderData()" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-slate-50 font-semibold text-slate-700 focus:outline-none focus:border-indigo-600">
-                                <option value="desc">Descending (تنازلي ↓)</option>
-                                <option value="asc">Ascending (تصاعدي ↑)</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
+            <div class="hero-status-pill">
+              <i class="fa-solid fa-truck-ramp-box"></i>
+              <span data-i18n="status_incoming_live">التحويلات الواردة (منذ 2026-02-13)</span>
             </div>
+          </div>
 
-            <div class="flex justify-between items-center pt-2 border-t border-slate-100">
-                <div class="text-xs text-slate-600 font-semibold bg-slate-100/80 px-4 py-2 rounded-xl border border-slate-200/60 shadow-2xs flex items-center gap-2" id="results-count-text">
-                    <i class="fa-solid fa-circle-check text-emerald-500 text-[10px]"></i> Showing 0 items
-                </div>
+          <div class="hero-subtitle-note">
+            <i class="fa-solid fa-circle-info"></i>
+            <span data-i18n="hero_hint">اضغط على رقم المستند لعرض تفاصيل الأصناف والمقاسات والألوان والكميات</span>
+          </div>
+
+          <div class="hero-embedded-controls">
+            <div class="controls-row">
+              <div class="control-group">
+                <label class="control-label" for="store-filter">
+                  <i class="fa-solid fa-filter"></i>
+                  <span data-i18n="label_source_store">الفرع الراسل (Source Store):</span>
+                </label>
+                <select id="store-filter" class="hero-select" onchange="renderData()">
+                  <option value="all">جميع الفروع (All Source Stores)</option>
+                </select>
+              </div>
+
+              <div class="control-group">
+                <label class="control-label">&nbsp;</label>
+                <button type="button" onclick="triggerRefresh(this)" class="hero-action-btn">
+                  <i id="refresh-icon" class="fa-solid fa-rotate-right"></i>
+                  <span data-i18n="btn_refresh_data">تحديث البيانات</span>
+                </button>
+              </div>
             </div>
+          </div>
+
+          <!-- Hero KPIs -->
+          <div class="hero-summary-grid">
+            <div class="hero-stat-box">
+              <label data-i18n="kpi_pending_docs">عدد التحويلات المعلقة</label>
+              <span id="kpiTransfersCount">0</span>
+            </div>
+            <div class="hero-stat-box">
+              <label data-i18n="kpi_total_qty">إجمالي الكميات الواردة</label>
+              <span id="total-qty-badge">0</span>
+            </div>
+            <div class="hero-stat-box">
+              <label data-i18n="kpi_source_branches">عدد الفروع المرسلة</label>
+              <span id="kpiSourceBranchesCount">0</span>
+            </div>
+          </div>
         </div>
 
-        <!-- Cards Grid Container -->
-        <div id="cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div class="col-span-full py-20 text-center text-indigo-600 text-xs font-semibold space-y-3">
-                <i class="fa-solid fa-circle-notch fa-spin text-3xl text-indigo-500"></i>
-                <p class="text-slate-500">Synchronizing enterprise data...</p>
+        <!-- Transfers Section -->
+        <div class="report-section">
+          <div class="section-header-row">
+            <div class="section-title">
+              <i class="fa-solid fa-boxes-packing" style="color: #1d74ff;"></i>
+              <span id="results-count-text">Showing 0 items</span>
             </div>
+
+            <div class="section-actions-group">
+              <!-- Sort Popover Menu -->
+              <div class="sort-control-wrap">
+                <button type="button" class="sort-trigger-btn" onclick="toggleSortMenu(event)">
+                  <i class="fa-solid fa-arrow-up-wide-short" style="color: var(--blue-primary);"></i>
+                  <span data-i18n="sort_options_btn">خيارات الترتيب</span>
+                  <i class="fa-solid fa-chevron-down" style="font-size: 10px; opacity: 0.8;"></i>
+                </button>
+
+                <div id="sort-dropdown" class="sort-popover-menu" onclick="event.stopPropagation()">
+                  <div>
+                    <span class="sort-step-title" data-i18n="sort_by_label">ترتيب حسب:</span>
+                    <select id="sort-by" onchange="renderData()" class="sort-select-field">
+                      <option value="date">Posting Date (التاريخ)</option>
+                      <option value="qty">Quantity (الكمية)</option>
+                      <option value="store">Source Store (الفرع الراسل)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <span class="sort-step-title" data-i18n="sort_dir_label">اتجاه الترتيب:</span>
+                    <select id="sort-order" onchange="renderData()" class="sort-select-field">
+                      <option value="desc">Descending (تنازلي ↓)</option>
+                      <option value="asc">Ascending (تصاعدي ↑)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cards Grid Container -->
+          <div id="cards-container" class="cards-grid">
+            <div class="status-msg">
+              <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 22px; color: #1d74ff; margin-bottom: 8px; display: block;"></i>
+              <span data-i18n="status_syncing">جاري مزامنة بيانات التحويلات الواردة...</span>
+            </div>
+          </div>
         </div>
 
+      </div>
     </main>
+  </div>
 
-    <!-- Modal تفاصيل المستند والأصناف -->
-    <div id="transfer-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-6xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden transform transition-all">
-            <!-- Modal Header -->
-            <div class="bg-slate-900 text-white p-5 flex justify-between items-center border-b border-slate-800">
-                <div class="flex items-center gap-3">
-                    <div class="p-2.5 bg-indigo-600/30 text-indigo-400 rounded-2xl border border-indigo-500/30">
-                        <i class="fa-solid fa-file-invoice text-base"></i>
-                    </div>
-                    <div>
-                        <span class="text-[10px] uppercase font-mono tracking-wider text-indigo-300 block">Transfer Details Inspection</span>
-                        <h3 id="modal-doc-title" class="text-base font-extrabold font-mono text-white">-</h3>
-                    </div>
-                </div>
-                <button onclick="closeModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition border border-slate-700">
-                    <i class="fa-solid fa-xmark text-sm"></i>
-                </button>
-            </div>
-
-            <!-- Modal Meta Info Bar -->
-            <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
-                <div>
-                    <span class="text-slate-400 text-[10px] uppercase font-semibold block mb-0.5">Source Store</span>
-                    <span id="modal-source" class="font-bold text-slate-800 truncate block">-</span>
-                </div>
-                <div>
-                    <span class="text-slate-400 text-[10px] uppercase font-semibold block mb-0.5">Posting Date</span>
-                    <span id="modal-date" class="font-bold text-slate-800 block">-</span>
-                </div>
-                <div>
-                    <span class="text-slate-400 text-[10px] uppercase font-semibold block mb-0.5">Total Items Qty</span>
-                    <span id="modal-total-qty" class="font-extrabold text-indigo-600 block">-</span>
-                </div>
-            </div>
-
-            <!-- Modal Body (Items Table) -->
-            <div class="p-6 overflow-y-auto flex-grow bg-slate-50/50">
-                <h4 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
-                    <i class="fa-solid fa-list-check text-indigo-600"></i> Included Items Breakdown
-                </h4>
-                <div class="border border-slate-200/80 rounded-2xl overflow-hidden bg-white shadow-xs">
-                    <table class="w-full text-xs text-left">
-                        <thead class="bg-slate-100 text-slate-600 uppercase font-bold text-[10px] border-b border-slate-200">
-                            <tr>
-                                <th class="p-3.5">Item Number</th>
-                                <th class="p-3.5">Model No</th>
-                                <th class="p-3.5">Gender</th>
-                                <th class="p-3.5">Sub Group</th>
-                                <th class="p-3.5">Brand</th>
-                                <th class="p-3.5 text-center">Size</th>
-                                <th class="p-3.5 text-center">Color</th>
-                                <th class="p-3.5 text-right">Price (RSP)</th>
-                                <th class="p-3.5 text-center">Qty</th>
-                            </tr>
-                        </thead>
-                        <tbody id="modal-items-tbody" class="divide-y divide-slate-100">
-                            <!-- Items inserted dynamically -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Modal Footer -->
-            <div class="bg-white px-6 py-4 border-t border-slate-200 flex justify-end">
-                <button onclick="closeModal()" class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition shadow-sm">
-                    Close Window
-                </button>
-            </div>
+  <!-- Modal تفاصيل المستند والأصناف -->
+  <div id="transfer-modal" class="erp-modal-overlay">
+    <div class="erp-modal-box">
+      <div class="erp-modal-header">
+        <div class="modal-title-wrap">
+          <div class="modal-icon-badge">
+            <i class="fa-solid fa-file-invoice"></i>
+          </div>
+          <div>
+            <span style="font-size:10px; text-transform:uppercase; letter-spacing:0.5px; color:#93c5fd; display:block;" data-i18n="modal_subtitle">تفاصيل أصناف التحويل</span>
+            <h3 id="modal-doc-title" style="margin:0; font-size:15px; font-weight:900; font-family:monospace;">-</h3>
+          </div>
         </div>
+        <button type="button" onclick="closeModal()" class="topbar-btn" aria-label="Close Modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="modal-meta-strip">
+        <div class="modal-meta-cell">
+          <label data-i18n="modal_source_store">الفرع الراسل (Source Store)</label>
+          <span id="modal-source">-</span>
+        </div>
+        <div class="modal-meta-cell">
+          <label data-i18n="modal_posting_date">تاريخ الإنشاء (Posting Date)</label>
+          <span id="modal-date">-</span>
+        </div>
+        <div class="modal-meta-cell">
+          <label data-i18n="modal_total_qty">إجمالي الكمية (Total Qty)</label>
+          <span id="modal-total-qty" style="color: var(--blue-primary);">-</span>
+        </div>
+      </div>
+
+      <div class="erp-modal-body">
+        <div style="font-size:12.5px; font-weight:900; margin-bottom:10px; display:flex; align-items:center; gap:6px;">
+          <i class="fa-solid fa-list-check" style="color: var(--blue-primary);"></i>
+          <span data-i18n="modal_items_breakdown">قائمة الأصناف المشمولة في التحويل</span>
+        </div>
+        <div class="modal-table-wrap">
+          <table class="modal-items-table">
+            <thead>
+              <tr>
+                <th>Item Number</th>
+                <th>Model No</th>
+                <th>Gender</th>
+                <th>Sub Group</th>
+                <th>Brand</th>
+                <th>Size</th>
+                <th>Color</th>
+                <th>Price (RSP)</th>
+                <th>Qty</th>
+              </tr>
+            </thead>
+            <tbody id="modal-items-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="erp-modal-footer">
+        <button type="button" onclick="closeModal()" class="modal-close-btn" data-i18n="btn_close">إغلاق النافذة</button>
+      </div>
     </div>
+  </div>
 
-    <!-- Enterprise Footer -->
-    <footer class="bg-white border-t border-slate-200/80 py-4 text-center text-xs text-slate-400 font-medium">
-        Almoosa Trading Enterprise Integration &copy; 2026 &bull; ERPNext Engine v15
-    </footer>
+  <script>
+    const SERVER_URL = "https://87-237-225-155.nip.io";
+    const API_KEY = "6f039a5a6130b79";
+    const API_SECRET = "9e6d920a8fda252";
+    const authHeaders = { "Authorization": `token ${API_KEY}:${API_SECRET}`, "Content-Type": "application/json" };
 
-    <script>
-        const SERVER_URL = "https://87-237-225-155.nip.io";
-        const API_KEY = "6f039a5a6130b79";
-        const API_SECRET = "9e6d920a8fda252";
-        const authHeaders = { "Authorization": `token ${API_KEY}:${API_SECRET}`, "Content-Type": "application/json" };
+    const WAREHOUSE_MAP = {
+      "001": "001 - Unaizah - Almoosa - MAATC",
+      "002": "002 - Unaizah - Almoosa - MAATC",
+      "004": "004 - Alras - Almoosa - MAATC",
+      "005": "005 - Jeddah- Colins - MAATC",
+      "006": "006 - Alhfof - Almoosa - MAATC",
+      "007": "007 - Buridah - Almoosa - MAATC",
+      "011": "011 - Hail - Almoosa - MAATC",
+      "015": "015 - Jeddah- Almoosa Almahmal - MAATC",
+      "019": "019 - Geel Alnaka - MAATC",
+      "028": "028 - North of Buridah Almoosa - MAATC",
+      "031": "031 - Al Mousa Tabuk - MAATC",
+      "032": "032 - ONLINE POS - MAATC",
+      "034": "034 - Lacaly Jeddah - MAATC",
+      "035": "035 - Lacaly Hail - MAATC",
+      "036": "036 - Lacaly Dareen Mall - MAATC",
+      "037": "037 - Lacaly AlMahmal - MAATC"
+    };
 
-        const WAREHOUSE_MAP = {
-            "001": "001 - Unaizah - Almoosa - MAATC",
-            "002": "002 - Unaizah - Almoosa - MAATC",
-            "004": "004 - Alras - Almoosa - MAATC",
-            "005": "005 - Jeddah- Colins - MAATC",
-            "006": "006 - Alhfof - Almoosa - MAATC",
-            "007": "007 - Buridah - Almoosa - MAATC",
-            "011": "011 - Hail - Almoosa - MAATC",
-            "015": "015 - Jeddah- Almoosa Almahmal - MAATC",
-            "019": "019 - Geel Alnaka - MAATC",
-            "028": "028 - North of Buridah Almoosa - MAATC",
-            "031": "031 - Al Mousa Tabuk - MAATC",
-            "032": "032 - ONLINE POS - MAATC",
-            "034": "034 - Lacaly Jeddah - MAATC",
-            "035": "035 - Lacaly Hail - MAATC",
-            "036": "036 - Lacaly Dareen Mall - MAATC",
-            "037": "037 - Lacaly AlMahmal - MAATC"
-        };
+    const I18N = {
+      ar: {
+        page_title: "التحويلات الواردة المعلقة - الموسى ERP",
+        brand_name: "Almoosa Retail Hub",
+        brand_sub: "تشغيل الفروع والمبيعات",
+        menu_caption: "القائمة الرئيسية",
+        sales_reports_heading: "تقارير المبيعات",
+        support_caption: "الحساب والنظام",
+        nav_dashboard: "الشاشة الرئيسية",
+        nav_stock_check: "فحص المخزون",
+        nav_branch_stock: "مخزون الفرع",
+        nav_transfers: "التحويلات",
+        nav_requests: "الطلبات",
+        nav_daily_branch_sales: "مبيعات الفرع اليومية",
+        nav_sales_by_group: "المبيعات حسب المجموعة",
+        nav_sales_by_supplier: "المبيعات حسب المورد",
+        nav_logout: "تسجيل الخروج",
+        active_branch_prefix: "الفرع النشط:",
+        status_incoming_live: "التحويلات الواردة (منذ 2026-02-13)",
+        hero_hint: "اضغط على رقم المستند لعرض تفاصيل الأصناف والمقاسات والألوان والكميات",
+        label_source_store: "الفرع الراسل (Source Store):",
+        btn_refresh_data: "تحديث البيانات",
+        kpi_pending_docs: "عدد التحويلات المعلقة",
+        kpi_total_qty: "إجمالي الكميات الواردة",
+        kpi_source_branches: "عدد الفروع المرسلة",
+        sort_options_btn: "خيارات الترتيب",
+        sort_by_label: "ترتيب حسب:",
+        sort_dir_label: "اتجاه الترتيب:",
+        status_syncing: "جاري مزامنة بيانات التحويلات الواردة...",
+        login_switch_branch: "تسجيل الدخول / تغيير الفرع",
+        modal_subtitle: "تفاصيل أصناف التحويل",
+        modal_source_store: "الفرع الراسل (Source Store)",
+        modal_posting_date: "تاريخ الإنشاء (Posting Date)",
+        modal_total_qty: "إجمالي الكمية (Total Qty)",
+        modal_items_breakdown: "قائمة الأصناف المشمولة في التحويل",
+        btn_close: "إغلاق النافذة",
+        title_refresh: "تحديث البيانات",
+        title_darkmode: "الوضع الليلي",
+        title_fullscreen: "ملء الشاشة",
+        doc_no_label: "رقم المستند",
+        incoming_tag: "وارد (INCOMING)",
+        from_store_label: "الفرع الراسل:",
+        creation_date_label: "تاريخ الإنشاء",
+        qty_label: "الكمية"
+      },
+      en: {
+        page_title: "Pending Incoming Transfers - Almoosa ERP",
+        brand_name: "Almoosa Retail Hub",
+        brand_sub: "Branch & Sales Operations",
+        menu_caption: "Main Menu",
+        sales_reports_heading: "Sales Reports",
+        support_caption: "Account & System",
+        nav_dashboard: "Main Screen",
+        nav_stock_check: "Stock Check",
+        nav_branch_stock: "Branch Stock",
+        nav_transfers: "Pending Transfers",
+        nav_requests: "Material Requests",
+        nav_daily_branch_sales: "Branch Daily Sales",
+        nav_sales_by_group: "Sales by Group",
+        nav_sales_by_supplier: "Sales by Supplier",
+        nav_logout: "Logout",
+        active_branch_prefix: "Active Branch:",
+        status_incoming_live: "Incoming Transfers (Since 2026-02-13)",
+        hero_hint: "Click on any Document No to inspect full item specifications",
+        label_source_store: "Source Store:",
+        btn_refresh_data: "Refresh Data",
+        kpi_pending_docs: "Pending Transfers",
+        kpi_total_qty: "Total Incoming Qty",
+        kpi_source_branches: "Source Branches",
+        sort_options_btn: "Sort Options",
+        sort_by_label: "Sort By:",
+        sort_dir_label: "Direction:",
+        status_syncing: "Synchronizing enterprise data...",
+        login_switch_branch: "Login / Switch Branch",
+        modal_subtitle: "Transfer Details Inspection",
+        modal_source_store: "Source Store",
+        modal_posting_date: "Posting Date",
+        modal_total_qty: "Total Items Qty",
+        modal_items_breakdown: "Included Items Breakdown",
+        btn_close: "Close Window",
+        title_refresh: "Refresh Data",
+        title_darkmode: "Dark Mode",
+        title_fullscreen: "Toggle Fullscreen",
+        doc_no_label: "Document No",
+        incoming_tag: "INCOMING",
+        from_store_label: "Source Store:",
+        creation_date_label: "Creation Date",
+        qty_label: "Quantity"
+      },
+      hi: {
+        page_title: "लंबित आवक स्थानांतरण - अलमूसा ERP",
+        brand_name: "अलमूसा रिटेल हब",
+        brand_sub: "शाखा संचालन और बिक्री",
+        menu_caption: "मुख्य मेनू",
+        sales_reports_heading: "बिक्री रिपोर्ट",
+        support_caption: "खाता और सिस्टम",
+        nav_dashboard: "मुख्य स्क्रीन",
+        nav_stock_check: "स्टॉक जांच",
+        nav_branch_stock: "शाखा स्टॉक",
+        nav_transfers: "स्थानांतरण",
+        nav_requests: "अनुरोध",
+        nav_daily_branch_sales: "शाखा की दैनिक बिक्री",
+        nav_sales_by_group: "ग्रुप के अनुसार बिक्री",
+        nav_sales_by_supplier: "आपूर्तिकर्ता के अनुसार बिक्री",
+        nav_logout: "लॉग आउट",
+        active_branch_prefix: "सक्रिय शाखा:",
+        status_incoming_live: "आवक स्थानांतरण (2026-02-13 से)",
+        hero_hint: "आइटम विवरण देखने के लिए दस्तावेज़ संख्या पर क्लिक करें",
+        label_source_store: "स्रोत शाखा (Source Store):",
+        btn_refresh_data: "डेटा रीफ्रेश करें",
+        kpi_pending_docs: "लंबित स्थानांतरण",
+        kpi_total_qty: "कुल आवक मात्रा",
+        kpi_source_branches: "स्रोत शाखाएं",
+        sort_options_btn: "क्रम विकल्प",
+        sort_by_label: "क्रम प्रकार:",
+        sort_dir_label: "दिशा:",
+        status_syncing: "डेटा सिंक्रनाइज़ हो रहा है...",
+        login_switch_branch: "लॉगिन / शाखा बदलें",
+        modal_subtitle: "स्थानांतरण आइटम विवरण",
+        modal_source_store: "स्रोत शाखा",
+        modal_posting_date: "दिनांक",
+        modal_total_qty: "कुल मात्रा",
+        modal_items_breakdown: "शामिल आइटम सूची",
+        btn_close: "बंद करें",
+        title_refresh: "डेटा रीफ्रेश करें",
+        title_darkmode: "डार्क मोड",
+        title_fullscreen: "फुल स्क्रीन",
+        doc_no_label: "दस्तावेज़ संख्या",
+        incoming_tag: "आवक (INCOMING)",
+        from_store_label: "स्रोत शाखा:",
+        creation_date_label: "दिनांक",
+        qty_label: "मात्रा"
+      },
+      ur: {
+        page_title: "زیر التواء آمدہ منتقلی - الموسیٰ ERP",
+        brand_name: "الموسیٰ ریٹیل ہب",
+        brand_sub: "برانچ آپریشنز اور سیلز",
+        menu_caption: "مین مینو",
+        sales_reports_heading: "سیلز رپورٹس",
+        support_caption: "اکاؤنٹ اور سسٹم",
+        nav_dashboard: "مین اسکرین",
+        nav_stock_check: "اسٹاک چیک",
+        nav_branch_stock: "برانچ اسٹاک",
+        nav_transfers: "منتقلی",
+        nav_requests: "درخواستیں",
+        nav_daily_branch_sales: "برانچ کی یومیہ سیلز",
+        nav_sales_by_group: "گروپ کے مطابق سیلز",
+        nav_sales_by_supplier: "سپلائر کے مطابق سیلز",
+        nav_logout: "لاگ آؤٹ",
+        active_branch_prefix: "فعال برانچ:",
+        status_incoming_live: "آمدہ منتقلی (2026-02-13 سے)",
+        hero_hint: "اشیاء کی تفصیلات دیکھنے کے لیے دستاویز نمبر پر کلک کریں",
+        label_source_store: "بھیجنے والی برانچ (Source Store):",
+        btn_refresh_data: "ڈیٹا تازہ کریں",
+        kpi_pending_docs: "زیر التواء منتقلی",
+        kpi_total_qty: "کل آمدہ مقدار",
+        kpi_source_branches: "بھیجنے والی برانچیں",
+        sort_options_btn: "ترتیب کے اختیارات",
+        sort_by_label: "ترتیب حسب:",
+        sort_dir_label: "سمت:",
+        status_syncing: "ڈیٹا ہم آہنگ ہو رہا ہے...",
+        login_switch_branch: "لاگ ان / برانچ تبدیل کریں",
+        modal_subtitle: "منتقلی کی تفصیلات",
+        modal_source_store: "بھیجنے والی برانچ",
+        modal_posting_date: "تاریخ",
+        modal_total_qty: "کل مقدار",
+        modal_items_breakdown: "شامل اشیاء کی فہرست",
+        btn_close: "بند کریں",
+        title_refresh: "ڈیٹا تازہ کریں",
+        title_darkmode: "ڈارک موڈ",
+        title_fullscreen: "فل سکرین",
+        doc_no_label: "دستاویز نمبر",
+        incoming_tag: "آمدہ (INCOMING)",
+        from_store_label: "بھیجنے والی برانچ:",
+        creation_date_label: "تاریخ",
+        qty_label: "مقدار"
+      }
+    };
 
-        let globalIncomingData = [];
-        let activeWarehouseName = "";
+    const DESKTOP_BREAKPOINT = 1024;
+    const SIDEBAR_STORAGE_KEY = 'almoosa_sidebar_desktop_open';
+    const ACCORDION_STATE_KEY = 'almoosa_nav_accordions_state_v1';
 
-        function extractBranchCode(rawText) {
-            if (!rawText) return null;
-            const clean = String(rawText).trim().toLowerCase();
+    function isDesktopViewport() {
+      return window.innerWidth >= DESKTOP_BREAKPOINT;
+    }
 
-            // 1. إذا كان يبدأ بكود فرع متبوعاً بحرف أو رقم أو رمز (مثلاً 035a@... أو 035-...)
-            const prefixMatch = clean.match(/^(\d{3})(?=[a-z0-9@._\-\s]|$)/);
-            if (prefixMatch && WAREHOUSE_MAP[prefixMatch[1]]) {
-                return prefixMatch[1];
-            }
+    function loadSavedSidebarOpen() {
+      const saved = localStorage.getItem(SIDEBAR_STORAGE_KEY);
+      if (saved === 'true') return true;
+      if (saved === 'false') return false;
+      return isDesktopViewport();
+    }
 
-            // 2. البحث عن كود فرع كرمز مستقل داخل النص (مثل branch_035 أو - 035 -)
-            for (const code in WAREHOUSE_MAP) {
-                const tokenRegex = new RegExp(`(?:^|[^0-9])${code}(?:[^0-9]|$)`);
-                if (tokenRegex.test(clean)) {
-                    return code;
-                }
-            }
+    function saveSidebarOpen(isOpen) {
+      localStorage.setItem(SIDEBAR_STORAGE_KEY, String(Boolean(isOpen)));
+    }
 
-            return null;
+    let isDesktopSidebarOpen = loadSavedSidebarOpen();
+    let isMobileSidebarOpen = false;
+
+    function applySidebarState() {
+      const layout = document.getElementById('appLayout');
+      const sidebar = document.getElementById('sidebarMenu');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (!layout || !sidebar || !backdrop) return;
+
+      if (isDesktopViewport()) {
+        sidebar.classList.remove('mobile-open');
+        backdrop.classList.remove('active');
+        layout.classList.toggle('sidebar-collapsed', !isDesktopSidebarOpen);
+      } else {
+        layout.classList.remove('sidebar-collapsed');
+        sidebar.classList.toggle('mobile-open', isMobileSidebarOpen);
+        backdrop.classList.toggle('active', isMobileSidebarOpen);
+      }
+    }
+
+    function toggleSidebar() {
+      if (isDesktopViewport()) {
+        isDesktopSidebarOpen = !isDesktopSidebarOpen;
+        saveSidebarOpen(isDesktopSidebarOpen);
+      } else {
+        isMobileSidebarOpen = !isMobileSidebarOpen;
+      }
+      applySidebarState();
+    }
+
+    function closeSidebar() {
+      if (!isDesktopViewport()) {
+        isMobileSidebarOpen = false;
+        applySidebarState();
+      }
+    }
+
+    function saveAccordionStates() {
+      try {
+        const items = Array.from(document.querySelectorAll('.sidebar .nav-item'));
+        const states = items
+          .map((item, idx) => ({
+            idx,
+            hasSubmenu: Boolean(item.querySelector('.nav-accordion-btn')),
+            open: item.classList.contains('open')
+          }))
+          .filter(x => x.hasSubmenu);
+        localStorage.setItem(ACCORDION_STATE_KEY, JSON.stringify(states));
+      } catch (_) {}
+    }
+
+    function applySavedAccordionStates() {
+      try {
+        const raw = localStorage.getItem(ACCORDION_STATE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!Array.isArray(saved) || !saved.length) return;
+        const items = Array.from(document.querySelectorAll('.sidebar .nav-item'));
+        saved.forEach(entry => {
+          const el = items[entry.idx];
+          if (el && el.querySelector('.nav-accordion-btn')) {
+            el.classList.toggle('open', Boolean(entry.open));
+          }
+        });
+      } catch (_) {}
+    }
+
+    function bindSidebarAccordions() {
+      applySavedAccordionStates();
+      document.querySelectorAll('.sidebar .nav-accordion-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const parentItem = btn.closest('.nav-item');
+          if (parentItem) {
+            parentItem.classList.toggle('open');
+            saveAccordionStates();
+          }
+        });
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      if (isDesktopViewport()) {
+        isDesktopSidebarOpen = loadSavedSidebarOpen();
+      } else {
+        isMobileSidebarOpen = false;
+      }
+      applySidebarState();
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === SIDEBAR_STORAGE_KEY) {
+        isDesktopSidebarOpen = loadSavedSidebarOpen();
+        applySidebarState();
+      } else if (e.key === ACCORDION_STATE_KEY) {
+        applySavedAccordionStates();
+      }
+    });
+
+    let currentLang = localStorage.getItem('app_lang') || 'ar';
+    let globalIncomingData = [];
+    let activeWarehouseName = "";
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key;
+    }
+
+    function handleLogout() {
+      localStorage.removeItem('erp_user_email');
+      localStorage.removeItem('erp_user_fullname');
+      localStorage.removeItem('erp_user_branch');
+      window.location.href = './index.html';
+    }
+
+    function changeLanguage(lang) {
+      currentLang = I18N[lang] ? lang : 'ar';
+      localStorage.setItem('app_lang', currentLang);
+
+      const htmlRoot = document.getElementById('htmlRoot');
+      htmlRoot.lang = currentLang;
+      htmlRoot.dir = (currentLang === 'ar' || currentLang === 'ur') ? 'rtl' : 'ltr';
+
+      const langSelect = document.getElementById('langSelect');
+      if (langSelect && langSelect.value !== currentLang) {
+        langSelect.value = currentLang;
+      }
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[currentLang] && I18N[currentLang][key]) {
+          el.textContent = I18N[currentLang][key];
         }
+      });
 
-        function resolveWarehouseFromSession() {
-            const email = (localStorage.getItem('erp_user_email') || "").trim();
-            const savedBranch = (localStorage.getItem('erp_user_branch') || "").trim();
-
-            // إذا كان savedBranch يطابق اسماً كاملاً في WAREHOUSE_MAP
-            const exactWarehouse = Object.values(WAREHOUSE_MAP).find(w => w.toLowerCase() === savedBranch.toLowerCase());
-            if (exactWarehouse) {
-                return { warehouse: exactWarehouse, email, matched: true };
-            }
-
-            // استخراج الكود من الإيميل أولاً ثم من savedBranch
-            const code = extractBranchCode(email) || extractBranchCode(savedBranch);
-            if (code && WAREHOUSE_MAP[code]) {
-                return { warehouse: WAREHOUSE_MAP[code], email, matched: true };
-            }
-
-            // عدم إجبار الفرع 019 في حال عدم وجود تسجيل دخول أو عدم تطابق الكود
-            return {
-                warehouse: savedBranch || "019 - Geel Alnaka - MAATC",
-                email,
-                matched: Boolean(email || savedBranch)
-            };
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.getAttribute('data-i18n-title');
+        if (I18N[currentLang] && I18N[currentLang][key]) {
+          el.title = I18N[currentLang][key];
         }
+      });
 
-        // إجبار الروابط الداخلية على الفتح داخل نفس نافذة التطبيق (PWA Standalone)
-        document.addEventListener('click', function (e) {
-            const anchor = e.target.closest('a');
-            if (!anchor) return;
-            const href = anchor.getAttribute('href');
-            if (!href || href.startsWith('#') || href.startsWith('http') || anchor.getAttribute('target') === '_blank') {
-                return;
-            }
-            if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
-                e.preventDefault();
-                window.location.href = href;
-            }
+      if (globalIncomingData.length) {
+        renderData();
+      }
+    }
+
+    function extractBranchCode(rawText) {
+      if (!rawText) return null;
+      const clean = String(rawText).trim().toLowerCase();
+
+      const prefixMatch = clean.match(/^(\d{3})(?=[a-z0-9@._\-\s]|$)/);
+      if (prefixMatch && WAREHOUSE_MAP[prefixMatch[1]]) {
+        return prefixMatch[1];
+      }
+
+      for (const code in WAREHOUSE_MAP) {
+        const tokenRegex = new RegExp(`(?:^|[^0-9])${code}(?:[^0-9]|$)`);
+        if (tokenRegex.test(clean)) {
+          return code;
+        }
+      }
+
+      return null;
+    }
+
+    function resolveWarehouseFromSession() {
+      const email = (localStorage.getItem('erp_user_email') || "").trim();
+      const savedBranch = (localStorage.getItem('erp_user_branch') || "").trim();
+
+      const exactWarehouse = Object.values(WAREHOUSE_MAP).find(w => w.toLowerCase() === savedBranch.toLowerCase());
+      if (exactWarehouse) {
+        return { warehouse: exactWarehouse, email, matched: true };
+      }
+
+      const code = extractBranchCode(email) || extractBranchCode(savedBranch);
+      if (code && WAREHOUSE_MAP[code]) {
+        return { warehouse: WAREHOUSE_MAP[code], email, matched: true };
+      }
+
+      return {
+        warehouse: savedBranch || "019 - Geel Alnaka - MAATC",
+        email,
+        matched: Boolean(email || savedBranch)
+      };
+    }
+
+    document.addEventListener('click', function (e) {
+      const anchor = e.target.closest('a');
+      if (!anchor) return;
+      const href = anchor.getAttribute('href');
+      if (!href || href.startsWith('#') || href.startsWith('http') || anchor.getAttribute('target') === '_blank') {
+        return;
+      }
+      if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
+        e.preventDefault();
+        window.location.href = href;
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW error:', err));
+      }
+
+      isDesktopSidebarOpen = loadSavedSidebarOpen();
+      isMobileSidebarOpen = false;
+      applySidebarState();
+      bindSidebarAccordions();
+
+      const savedLang = localStorage.getItem('app_lang') || 'ar';
+      changeLanguage(savedLang);
+
+      const savedTheme = localStorage.getItem('app_theme') || 'light';
+      document.body.setAttribute('data-theme', savedTheme);
+
+      document.getElementById('darkModeToggleBtn').addEventListener('click', () => {
+        const curr = document.body.getAttribute('data-theme');
+        const next = curr === 'dark' ? 'light' : 'dark';
+        document.body.setAttribute('data-theme', next);
+        localStorage.setItem('app_theme', next);
+      });
+
+      document.getElementById('fullscreenBtn').addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      initFetch();
+    });
+
+    function initFetch() {
+      const sessionInfo = resolveWarehouseFromSession();
+      activeWarehouseName = sessionInfo.warehouse;
+
+      const banner = document.getElementById('session-debug-banner');
+      const bannerText = document.getElementById('session-banner-text');
+      const heroBranchEl = document.getElementById('heroBranchName');
+      if (heroBranchEl) heroBranchEl.innerText = activeWarehouseName;
+
+      if (!sessionInfo.email) {
+        document.getElementById('header-branch-info').innerText = `${activeWarehouseName} (Default)`;
+        banner.classList.add('visible');
+        bannerText.innerText = `No logged-in user found in session. Showing default branch (${activeWarehouseName}). Please log in with your branch account (e.g. 035...).`;
+      } else {
+        document.getElementById('header-branch-info').innerText = `${activeWarehouseName} (${sessionInfo.email})`;
+        banner.classList.remove('visible');
+      }
+
+      fetchTransfersData(activeWarehouseName);
+    }
+
+    function toggleSortMenu(event) {
+      event.stopPropagation();
+      const dropdown = document.getElementById('sort-dropdown');
+      dropdown.classList.toggle('open');
+    }
+
+    function closeDropdownOutside(event) {
+      const dropdown = document.getElementById('sort-dropdown');
+      if (dropdown && !dropdown.contains(event.target) && !event.target.closest('.sort-trigger-btn')) {
+        dropdown.classList.remove('open');
+      }
+    }
+
+    function triggerRefresh(btn) {
+      const icon = document.getElementById('refresh-icon');
+      if (icon) icon.classList.add('fa-spin');
+      initFetch();
+      setTimeout(() => {
+        if (icon) icon.classList.remove('fa-spin');
+      }, 800);
+    }
+
+    async function fetchTransfersData(warehouseName) {
+      document.getElementById('cards-container').innerHTML = `
+        <div class="status-msg">
+          <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 22px; color: #1d74ff; margin-bottom: 8px; display: block;"></i>
+          <span>Loading incoming transfers for <b>${warehouseName}</b>...</span>
+        </div>`;
+
+      try {
+        const res = await fetch(`${SERVER_URL}/api/method/get_pending_transfers_for_branch`, {
+          method: "POST",
+          headers: authHeaders,
+          body: JSON.stringify({ warehouse_name: warehouseName })
         });
 
-        window.addEventListener('DOMContentLoaded', () => {
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW error:', err));
-            }
-            initFetch();
+        const data = await res.json();
+        if (data.message && data.message.error) {
+          throw new Error(data.message.error);
+        }
+
+        globalIncomingData = (data.message && data.message.incoming) ? data.message.incoming : [];
+        populateStoreDropdown();
+        renderData();
+
+      } catch (e) {
+        console.error("Fetch Error:", e);
+        document.getElementById('cards-container').innerHTML = `
+          <div class="status-msg" style="border-color: rgba(239, 68, 68, 0.45); color: #ef4444;">
+            <i class="fa-solid fa-triangle-exclamation" style="font-size: 20px; margin-bottom: 6px; display: block;"></i>
+            <div>Failed to connect with ERP server</div>
+            <div style="font-size: 11px; font-family: monospace; margin-top: 4px;">${e.message}</div>
+          </div>`;
+      }
+    }
+
+    function populateStoreDropdown() {
+      const select = document.getElementById('store-filter');
+      const prevValue = select.value;
+      const stores = [...new Set(globalIncomingData.map(item => item.from_warehouse).filter(Boolean))];
+
+      const kpiBranches = document.getElementById('kpiSourceBranchesCount');
+      if (kpiBranches) kpiBranches.innerText = stores.length.toLocaleString();
+
+      let html = '<option value="all">All Source Stores (جميع الفروع)</option>';
+      stores.forEach(store => {
+        html += `<option value="${store}">${store}</option>`;
+      });
+      select.innerHTML = html;
+      if (stores.includes(prevValue)) {
+        select.value = prevValue;
+      }
+    }
+
+    function renderData() {
+      const container = document.getElementById('cards-container');
+      const totalQtyBadge = document.getElementById('total-qty-badge');
+      const kpiTransfersCount = document.getElementById('kpiTransfersCount');
+      const countText = document.getElementById('results-count-text');
+      const selectedStore = document.getElementById('store-filter').value;
+      const sortBy = document.getElementById('sort-by').value;
+      const sortOrder = document.getElementById('sort-order').value;
+
+      let filtered = globalIncomingData;
+      if (selectedStore !== 'all') {
+        filtered = globalIncomingData.filter(item => item.from_warehouse === selectedStore);
+      }
+
+      filtered.sort((a, b) => {
+        let valA, valB;
+
+        if (sortBy === 'qty') {
+          valA = parseFloat(a.total_qty || 0);
+          valB = parseFloat(b.total_qty || 0);
+        } else if (sortBy === 'date') {
+          valA = new Date(a.posting_date || '1970-01-01');
+          valB = new Date(b.posting_date || '1970-01-01');
+        } else if (sortBy === 'store') {
+          valA = (a.from_warehouse || '').toLowerCase();
+          valB = (b.from_warehouse || '').toLowerCase();
+        }
+
+        if (valA < valB) return sortOrder === 'asc' ? -1 : 1;
+        if (valA > valB) return sortOrder === 'asc' ? 1 : -1;
+        return 0;
+      });
+
+      let totalQty = filtered.reduce((sum, item) => sum + parseFloat(item.total_qty || 0), 0);
+      totalQtyBadge.innerText = totalQty.toLocaleString();
+      if (kpiTransfersCount) kpiTransfersCount.innerText = filtered.length.toLocaleString();
+      countText.innerText = `Showing ${filtered.length} pending transfers for ${activeWarehouseName}`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="status-msg">
+            <i class="fa-solid fa-box-open" style="font-size: 24px; color: #1d74ff; margin-bottom: 8px; display: block;"></i>
+            <div>No pending incoming transfers found for ${activeWarehouseName}</div>
+            <div style="font-size: 11px; margin-top: 4px; opacity: 0.8;">All transfers from 2026-02-13 onwards have been successfully received.</div>
+          </div>`;
+        return;
+      }
+
+      let html = '';
+      filtered.forEach((item) => {
+        const originalIndex = globalIncomingData.indexOf(item);
+        html += `
+          <div class="transfer-card">
+            <div class="transfer-card-top">
+              <div>
+                <span class="doc-label-caption">${t('doc_no_label')}</span>
+                <button type="button" onclick="openModalByIndex(${originalIndex})" class="doc-link-btn">
+                  <span>${item.name}</span>
+                  <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px;"></i>
+                </button>
+              </div>
+              <span class="incoming-badge">
+                <i class="fa-solid fa-arrow-down" style="font-size: 9px;"></i> ${t('incoming_tag')}
+              </span>
+            </div>
+
+            <div class="store-box-wrap">
+              <span class="store-box-label">${t('from_store_label')}</span>
+              <div class="store-pill-box">
+                <i class="fa-solid fa-shop" style="color: #1d74ff; font-size: 12px; flex-shrink: 0;"></i>
+                <span>${item.from_warehouse || '-'}</span>
+              </div>
+            </div>
+
+            <div class="transfer-metrics-row">
+              <div class="metric-mini-box box-date">
+                <label>${t('creation_date_label')}</label>
+                <b><i class="fa-regular fa-calendar" style="color: var(--text-muted); margin-inline-end: 4px;"></i>${item.posting_date || '-'}</b>
+              </div>
+              <div class="metric-mini-box box-qty">
+                <label>${t('qty_label')}</label>
+                <b>${parseFloat(item.total_qty || 0).toLocaleString()}</b>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    async function openModalByIndex(index) {
+      const item = globalIncomingData[index];
+      if (!item) return;
+
+      document.getElementById('modal-doc-title').innerText = item.name;
+      document.getElementById('modal-source').innerText = item.from_warehouse || '-';
+      document.getElementById('modal-date').innerText = item.posting_date || '-';
+      document.getElementById('modal-total-qty').innerText = parseFloat(item.total_qty || 0).toLocaleString();
+
+      const tbody = document.getElementById('modal-items-tbody');
+      tbody.innerHTML = `<tr><td colspan="9" style="padding:28px; text-align:center; color:#1d74ff;"><i class="fa-solid fa-spinner fa-spin" style="font-size:18px; margin-bottom:6px; display:block;"></i>Loading items details...</td></tr>`;
+
+      document.getElementById('transfer-modal').classList.add('open');
+
+      try {
+        const targetUrl = `${SERVER_URL}/api/method/get_pending_transfers_for_branch?doc_name=${encodeURIComponent(item.name)}`;
+
+        const res = await fetch(targetUrl, {
+          method: "POST",
+          headers: authHeaders,
+          body: JSON.stringify({
+            warehouse_name: activeWarehouseName,
+            doc_name: item.name
+          })
         });
 
-        function initFetch() {
-            const sessionInfo = resolveWarehouseFromSession();
-            activeWarehouseName = sessionInfo.warehouse;
+        const data = await res.json();
+        const items = (data.message && data.message.items) ? data.message.items : [];
 
-            const banner = document.getElementById('session-debug-banner');
-            const bannerText = document.getElementById('session-banner-text');
-
-            if (!sessionInfo.email) {
-                document.getElementById('header-branch-info').innerText = `${activeWarehouseName} (Default)`;
-                banner.classList.remove('hidden');
-                bannerText.innerText = `No logged-in user found in session. Showing default branch (${activeWarehouseName}). Please log in with your branch account (e.g. 035...).`;
-            } else {
-                document.getElementById('header-branch-info').innerText = `${activeWarehouseName} (${sessionInfo.email})`;
-                banner.classList.add('hidden');
-            }
-
-            fetchTransfersData(activeWarehouseName);
+        let rowsHtml = '';
+        if (items.length > 0) {
+          items.forEach(it => {
+            rowsHtml += `
+              <tr>
+                <td style="font-family:monospace; font-weight:900; color:var(--blue-primary);">${it.item_code || '-'}</td>
+                <td style="font-family:monospace;">${it.model_number || '-'}</td>
+                <td>
+                  <span style="padding:3px 9px; background:rgba(29,116,255,0.12); color:#0644c7; border-radius:8px; font-size:11px; font-weight:800;">${it.gender || '-'}</span>
+                </td>
+                <td>${it.sub_group || '-'}</td>
+                <td style="font-weight:800;">${it.brand || '-'}</td>
+                <td style="font-weight:800;">${it.item_size || '-'}</td>
+                <td>
+                  <span style="padding:3px 9px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:8px; font-size:11px; font-weight:800;">${it.item_color || '-'}</span>
+                </td>
+                <td style="font-family:monospace; font-weight:900; color:#047857;">${parseFloat(it.price || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                <td style="font-weight:900; color:var(--blue-primary); font-size:13px;">${parseFloat(it.qty || 0).toLocaleString()}</td>
+              </tr>
+            `;
+          });
+        } else {
+          rowsHtml = `<tr><td colspan="9" style="padding:24px; text-align:center; color:var(--text-muted);">No items found for this document.</td></tr>`;
         }
 
-        function toggleSortMenu(event) {
-            event.stopPropagation();
-            const dropdown = document.getElementById('sort-dropdown');
-            dropdown.classList.toggle('hidden');
-        }
+        tbody.innerHTML = rowsHtml;
 
-        function closeDropdownOutside(event) {
-            const dropdown = document.getElementById('sort-dropdown');
-            if (!dropdown.contains(event.target) && !event.target.closest('button[onclick="toggleSortMenu(event)"]')) {
-                dropdown.classList.add('hidden');
-            }
-        }
+      } catch (e) {
+        console.error("Modal Error:", e);
+        tbody.innerHTML = `<tr><td colspan="9" style="padding:24px; text-align:center; color:#ef4444;">Failed to load items details.</td></tr>`;
+      }
+    }
 
-        function triggerRefresh(btn) {
-            const icon = document.getElementById('refresh-icon');
-            icon.classList.add('fa-spin');
-            initFetch();
-            setTimeout(() => {
-                icon.classList.remove('fa-spin');
-            }, 800);
-        }
+    function closeModal() {
+      document.getElementById('transfer-modal').classList.remove('open');
+    }
 
-        async function fetchTransfersData(warehouseName) {
-            document.getElementById('cards-container').innerHTML = `
-                <div class="col-span-full py-20 text-center text-indigo-600 text-xs font-semibold space-y-3">
-                    <i class="fa-solid fa-circle-notch fa-spin text-3xl text-indigo-500"></i>
-                    <p class="text-slate-500">Loading incoming transfers for <span class="font-bold text-slate-700">${warehouseName}</span>...</p>
-                </div>`;
-
-            try {
-                const res = await fetch(`${SERVER_URL}/api/method/get_pending_transfers_for_branch`, {
-                    method: "POST", 
-                    headers: authHeaders,
-                    body: JSON.stringify({ warehouse_name: warehouseName })
-                });
-
-                const data = await res.json();
-                if (data.message && data.message.error) {
-                    throw new Error(data.message.error);
-                }
-
-                globalIncomingData = (data.message && data.message.incoming) ? data.message.incoming : [];
-                populateStoreDropdown();
-                renderData();
-
-            } catch(e) {
-                console.error("Fetch Error:", e);
-                document.getElementById('cards-container').innerHTML = `
-                    <div class="col-span-full p-6 bg-red-50 border border-red-200 rounded-3xl text-center space-y-2">
-                        <i class="fa-solid fa-triangle-exclamation text-red-500 text-lg"></i>
-                        <p class="text-red-700 text-xs font-bold">Failed to connect with ERP server</p>
-                        <p class="text-red-500 text-[11px] font-mono">${e.message}</p>
-                    </div>`;
-            }
-        }
-
-        function populateStoreDropdown() {
-            const select = document.getElementById('store-filter');
-            const prevValue = select.value;
-            const stores = [...new Set(globalIncomingData.map(item => item.from_warehouse).filter(Boolean))];
-
-            let html = '<option value="all">All Source Stores (جميع الفروع)</option>';
-            stores.forEach(store => {
-                html += `<option value="${store}">${store}</option>`;
-            });
-            select.innerHTML = html;
-            if (stores.includes(prevValue)) {
-                select.value = prevValue;
-            }
-        }
-
-        function renderData() {
-            const container = document.getElementById('cards-container');
-            const totalQtyBadge = document.getElementById('total-qty-badge');
-            const countText = document.getElementById('results-count-text');
-            const selectedStore = document.getElementById('store-filter').value;
-            const sortBy = document.getElementById('sort-by').value;
-            const sortOrder = document.getElementById('sort-order').value;
-
-            let filtered = globalIncomingData;
-            if (selectedStore !== 'all') {
-                filtered = globalIncomingData.filter(item => item.from_warehouse === selectedStore);
-            }
-
-            filtered.sort((a, b) => {
-                let valA, valB;
-
-                if (sortBy === 'qty') {
-                    valA = parseFloat(a.total_qty || 0);
-                    valB = parseFloat(b.total_qty || 0);
-                } else if (sortBy === 'date') {
-                    valA = new Date(a.posting_date || '1970-01-01');
-                    valB = new Date(b.posting_date || '1970-01-01');
-                } else if (sortBy === 'store') {
-                    valA = (a.from_warehouse || '').toLowerCase();
-                    valB = (b.from_warehouse || '').toLowerCase();
-                }
-
-                if (valA < valB) return sortOrder === 'asc' ? -1 : 1;
-                if (valA > valB) return sortOrder === 'asc' ? 1 : -1;
-                return 0;
-            });
-
-            let totalQty = filtered.reduce((sum, item) => sum + parseFloat(item.total_qty || 0), 0);
-            totalQtyBadge.innerText = totalQty.toLocaleString();
-            countText.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-500 text-[10px]"></i> Showing ${filtered.length} pending transfers for ${activeWarehouseName}`;
-
-            if (filtered.length === 0) {
-                container.innerHTML = `
-                    <div class="col-span-full p-12 bg-white border border-slate-200/80 rounded-3xl text-center space-y-3 shadow-sm">
-                        <div class="w-12 h-12 bg-slate-50 text-slate-400 rounded-2xl flex items-center justify-center mx-auto border border-slate-200">
-                            <i class="fa-solid fa-box-open text-lg"></i>
-                        </div>
-                        <div class="space-y-1">
-                            <p class="text-slate-800 text-xs font-bold">No pending incoming transfers found for ${activeWarehouseName}</p>
-                            <p class="text-slate-400 text-[11px]">All transfers from 2026-02-13 onwards have been successfully received.</p>
-                        </div>
-                    </div>`;
-                return;
-            }
-
-            let html = '';
-            filtered.forEach((item) => {
-                const originalIndex = globalIncomingData.indexOf(item);
-                html += `
-                    <div class="erp-card bg-white border border-slate-200/80 rounded-3xl p-6 space-y-4">
-                        <div class="flex justify-between items-start border-b border-slate-100 pb-4">
-                            <div>
-                                <span class="text-[10px] font-mono text-slate-400 uppercase font-semibold tracking-wider block mb-1">Document No</span>
-                                <button onclick="openModalByIndex(${originalIndex})" class="text-xs font-extrabold font-mono text-indigo-600 hover:text-indigo-800 hover:underline text-left flex items-center gap-1.5 transition">
-                                    <span>${item.name}</span> <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
-                                </button>
-                            </div>
-                            <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold px-3 py-1.5 rounded-full border bg-indigo-50/80 text-indigo-700 border-indigo-200/60 shadow-2xs">
-                                <i class="fa-solid fa-arrow-down text-[9px]"></i> INCOMING
-                            </span>
-                        </div>
-
-                        <div class="space-y-4 text-xs">
-                            <div>
-                                <span class="text-slate-400 text-[11px] font-semibold block mb-1.5">Source Store <span class="font-normal text-slate-400">(الفرع الراسل)</span>:</span>
-                                <div class="font-bold text-slate-800 bg-slate-50/80 px-3.5 py-2.5 rounded-2xl border border-slate-200/60 flex items-center gap-2.5 truncate">
-                                    <i class="fa-solid fa-shop text-indigo-500 text-xs"></i>
-                                    <span class="truncate">${item.from_warehouse || '-'}</span>
-                                </div>
-                            </div>
-
-                            <div class="flex justify-between items-center pt-3.5 border-t border-slate-100">
-                                <div>
-                                    <span class="text-slate-400 text-[10px] uppercase font-semibold block">Creation Date</span>
-                                    <span class="font-bold text-slate-700 flex items-center gap-1.5 mt-0.5">
-                                        <i class="fa-regular fa-calendar text-slate-400"></i> ${item.posting_date || '-'}
-                                    </span>
-                                </div>
-                                <div class="text-left bg-indigo-50/50 px-4 py-2.5 rounded-2xl border border-indigo-100/50">
-                                    <span class="text-indigo-400 text-[10px] font-bold block uppercase tracking-wider">Quantity</span>
-                                    <span class="font-extrabold text-indigo-700 text-sm">${parseFloat(item.total_qty || 0).toLocaleString()}</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
-
-            container.innerHTML = html;
-        }
-
-        async function openModalByIndex(index) {
-            const item = globalIncomingData[index];
-            if (!item) return;
-
-            document.getElementById('modal-doc-title').innerText = item.name;
-            document.getElementById('modal-source').innerText = item.from_warehouse || '-';
-            document.getElementById('modal-date').innerText = item.posting_date || '-';
-            document.getElementById('modal-total-qty').innerText = parseFloat(item.total_qty || 0).toLocaleString();
-
-            const tbody = document.getElementById('modal-items-tbody');
-            tbody.innerHTML = `<tr><td colspan="9" class="p-10 text-center text-indigo-600 text-xs"><i class="fa-solid fa-spinner fa-spin text-lg mb-2"></i><br>Loading items details...</td></tr>`;
-            
-            document.getElementById('transfer-modal').classList.remove('hidden');
-
-            try {
-                const targetUrl = `${SERVER_URL}/api/method/get_pending_transfers_for_branch?doc_name=${encodeURIComponent(item.name)}`;
-
-                const res = await fetch(targetUrl, {
-                    method: "POST", 
-                    headers: authHeaders,
-                    body: JSON.stringify({ 
-                        warehouse_name: activeWarehouseName, 
-                        doc_name: item.name 
-                    })
-                });
-
-                const data = await res.json();
-                const items = (data.message && data.message.items) ? data.message.items : [];
-
-                let rowsHtml = '';
-                if (items.length > 0) {
-                    items.forEach(it => {
-                        rowsHtml += `
-                            <tr class="hover:bg-slate-50/80 transition">
-                                <td class="p-3.5 font-mono font-bold text-indigo-600">${it.item_code || '-'}</td>
-                                <td class="p-3.5 font-mono text-slate-700">${it.model_number || '-'}</td>
-                                <td class="p-3.5 font-semibold text-slate-800">
-                                    <span class="px-2.5 py-1 bg-sky-50 text-sky-700 rounded-lg border border-sky-100 text-[11px]">${it.gender || '-'}</span>
-                                </td>
-                                <td class="p-3.5 text-slate-600">${it.sub_group || '-'}</td>
-                                <td class="p-3.5 font-semibold text-slate-800">${it.brand || '-'}</td>
-                                <td class="p-3.5 text-center font-bold text-slate-700">${it.item_size || '-'}</td>
-                                <td class="p-3.5 text-center">
-                                    <span class="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg border text-[10px] font-semibold">${it.item_color || '-'}</span>
-                                </td>
-                                <td class="p-3.5 text-right font-mono font-bold text-emerald-700">${parseFloat(it.price || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
-                                <td class="p-3.5 text-center font-extrabold text-indigo-700 text-sm">${parseFloat(it.qty || 0).toLocaleString()}</td>
-                            </tr>
-                        `;
-                    });
-                } else {
-                    rowsHtml = `<tr><td colspan="9" class="p-8 text-center text-slate-400 text-xs">No items found for this document.</td></tr>`;
-                }
-
-                tbody.innerHTML = rowsHtml;
-
-            } catch (e) {
-                console.error("Modal Error:", e);
-                tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-red-500 text-xs">Failed to load items details.</td></tr>`;
-            }
-        }
-
-        function closeModal() {
-            document.getElementById('transfer-modal').classList.add('hidden');
-        }
-
-        window.onclick = function(event) {
-            const modal = document.getElementById('transfer-modal');
-            if (event.target === modal) {
-                closeModal();
-            }
-        }
-    </script>
+    window.addEventListener('click', (event) => {
+      const modal = document.getElementById('transfer-modal');
+      if (event.target === modal) {
+        closeModal();
+      }
+    });
+  </script>
 </body>
 </html>

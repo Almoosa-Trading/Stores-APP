@@ -1,769 +1,3271 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" id="html-root">
+<html lang="ar" dir="rtl" id="htmlRoot">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Almoosa Trading - Sales Analytics</title>
+  <script>
+    if (location.protocol === "http:" || location.protocol === "https:") {
+      var l = document.createElement("link");
+      l.rel = "manifest";
+      l.href = "./manifest.json";
+      document.head.appendChild(l);
+    }
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title data-i18n="page_title">تحليلات المبيعات - الموسى ERP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --navy-sidebar: #05183b;
+      --navy-sidebar-end: #0b2b69;
+      --navy-topbar: #041536;
+      --navy-topbar-end: #09275e;
+      --blue-primary: #1d74ff;
+      --blue-accent: #0644c7;
+      --bg-body: #eef4fb;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #091526;
+      --text-muted: #64748b;
+      --border: #d5e2f2;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(9, 21, 38, 0.06);
+      --sidebar-w: 256px;
+    }
 
-    <!-- PWA & Mobile App Settings -->
-    <link rel="manifest" href="./manifest.json">
-    <meta name="theme-color" content="#0f172a">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    [data-theme="dark"] {
+      --bg-body: #071124;
+      --bg-card: #10203d;
+      --bg-subtle: #16294d;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #233b69;
+      --shadow: 0 8px 24px rgba(2, 8, 23, 0.45);
+    }
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style> body { font-family: 'Inter', 'Cairo', sans-serif; } </style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Cairo', 'Inter', 'Noto Sans Devanagari', 'Noto Nastaliq Urdu', sans-serif;
+      background: var(--bg-body);
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    html[lang="ur"] body {
+      font-family: 'Noto Nastaliq Urdu', 'Cairo', sans-serif;
+    }
+
+    html[lang="hi"] body {
+      font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+    }
+
+    .app-layout {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      inset-inline-start: 0;
+      width: var(--sidebar-w);
+      background: linear-gradient(180deg, var(--navy-sidebar) 0%, var(--navy-sidebar-end) 100%);
+      color: #dbeafe;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      border-inline-end: 1px solid rgba(255, 255, 255, 0.1);
+      transition: transform 0.25s ease, width 0.25s ease;
+      box-shadow: 4px 0 20px rgba(4, 21, 54, 0.25);
+    }
+
+    .sidebar-brand-header {
+      height: 60px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      background: rgba(4, 21, 54, 0.65);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+
+    .brand-logo-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1d74ff 0%, #0644c7 100%);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(29, 116, 255, 0.4);
+    }
+
+    .brand-text-group .brand-name {
+      font-size: 14px;
+      font-weight: 900;
+      color: #ffffff;
+      display: block;
+      line-height: 1.2;
+    }
+
+    .brand-text-group .brand-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #93c5fd;
+      display: block;
+      margin-top: 1px;
+    }
+
+    .sidebar-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px;
+    }
+
+    .sidebar-scroll-area::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .sidebar-scroll-area::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+    }
+
+    .nav-section-caption {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #93c5fd;
+      padding: 12px 12px 6px;
+      letter-spacing: 0.3px;
+    }
+
+    .nav-item {
+      margin-bottom: 4px;
+    }
+
+    .nav-link-btn,
+    .nav-accordion-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-left i {
+      width: 18px;
+      text-align: center;
+      font-size: 13.5px;
+      color: #93c5fd;
+    }
+
+    .nav-link-btn:hover,
+    .nav-accordion-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .nav-link-btn.active {
+      background: #1d74ff;
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(29, 116, 255, 0.38);
+    }
+
+    .nav-link-btn.active .nav-left i {
+      color: #ffffff;
+    }
+
+    .chevron-icon {
+      font-size: 10px;
+      color: #93c5fd;
+      transition: transform 0.2s ease;
+    }
+
+    .nav-item.open > .nav-accordion-btn .chevron-icon {
+      transform: rotate(-90deg);
+    }
+
+    html[dir="ltr"] .nav-item.open > .nav-accordion-btn .chevron-icon {
+      transform: rotate(90deg);
+    }
+
+    .submenu {
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 4px;
+      margin-bottom: 8px;
+      padding-inline-start: 12px;
+      border-inline-start: 1.5px solid rgba(147, 197, 253, 0.25);
+      margin-inline-start: 16px;
+    }
+
+    .nav-item.open > .submenu {
+      display: flex;
+    }
+
+    .submenu a {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7.5px 10px;
+      border-radius: 9px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .submenu a:hover {
+      background: rgba(29, 116, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .submenu a.active {
+      background: rgba(29, 116, 255, 0.28);
+      color: #ffffff;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+    }
+
+    .submenu a i {
+      font-size: 6px;
+      color: #60a5fa;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 15, 38, 0.6);
+      z-index: 115;
+      backdrop-filter: blur(2px);
+    }
+
+    .sidebar-backdrop.active {
+      display: block;
+    }
+
+    /* Topbar */
+    .app-topbar {
+      position: fixed;
+      top: 0;
+      inset-inline-start: var(--sidebar-w);
+      inset-inline-end: 0;
+      height: 60px;
+      background: linear-gradient(90deg, var(--navy-topbar) 0%, var(--navy-topbar-end) 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-inline: 18px;
+      z-index: 100;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 4px 16px rgba(4, 21, 54, 0.18);
+      transition: inset-inline-start 0.25s ease;
+    }
+
+    .topbar-left-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .topbar-title-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar-main-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-branch-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #93c5fd;
+      margin-top: 1px;
+    }
+
+    .topbar-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .topbar-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 13.5px;
+    }
+
+    .topbar-btn:hover {
+      background: #1d74ff;
+      border-color: #60a5fa;
+    }
+
+    .lang-select-top {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      height: 36px;
+      padding-inline: 10px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .lang-select-top option {
+      background: #05183b;
+      color: #ffffff;
+    }
+
+    /* Main Content */
+    .app-main-content {
+      flex: 1;
+      margin-inline-start: var(--sidebar-w);
+      margin-top: 60px;
+      padding: 20px;
+      min-width: 0;
+      transition: margin-inline-start 0.25s ease;
+    }
+
+    @media (min-width: 1024px) {
+      .app-layout.sidebar-collapsed .sidebar {
+        transform: translateX(100%);
+      }
+      html[dir="ltr"] .app-layout.sidebar-collapsed .sidebar {
+        transform: translateX(-100%);
+      }
+      .app-layout.sidebar-collapsed .app-topbar,
+      .app-layout.sidebar-collapsed .app-main-content {
+        inset-inline-start: 0;
+        margin-inline-start: 0;
+      }
+      .sidebar-backdrop {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 1023.98px) {
+      .sidebar {
+        transform: translateX(100%);
+      }
+      html[dir="ltr"] .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.mobile-open {
+        transform: translateX(0) !important;
+      }
+      .app-topbar {
+        inset-inline-start: 0 !important;
+        padding-inline: 12px;
+      }
+      .app-main-content {
+        margin-inline-start: 0 !important;
+        padding: 14px;
+      }
+    }
+
+    .main-container {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .view-hidden {
+      display: none !important;
+    }
+
+    /* Hero Card */
+    .hero-card {
+      background: linear-gradient(135deg, #061b44 0%, #092c6e 55%, #1d74ff 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 22px;
+      box-shadow: 0 16px 34px -8px rgba(6, 68, 199, 0.35);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      position: relative;
+    }
+
+    .hero-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .hero-branch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .hero-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #d1fae5;
+    }
+
+    .hero-embedded-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      margin-bottom: 16px;
+    }
+
+    .period-chips {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .period-chips {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      padding: 9px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      color: #eff6ff;
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+
+    .chip:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
+    .chip.active {
+      background: #ffffff;
+      color: #0644c7;
+      border-color: #ffffff;
+      box-shadow: 0 6px 16px rgba(4, 21, 54, 0.28);
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      width: 100%;
+    }
+
+    @media (min-width: 768px) {
+      .controls-row {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+      width: 100%;
+    }
+
+    .control-label {
+      font-size: 11.5px;
+      color: #dbeafe;
+      font-weight: 800;
+    }
+
+    .date-toggle-btn,
+    .multi-select-btn {
+      background: rgba(4, 21, 54, 0.65);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      padding: 8px 12px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 800;
+      outline: none;
+      cursor: pointer;
+      height: 40px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .date-toggle-btn:hover,
+    .multi-select-btn:hover {
+      border-color: #93c5fd;
+      background: rgba(4, 21, 54, 0.85);
+    }
+
+    .multi-select-dropdown {
+      position: relative;
+      width: 100%;
+    }
+
+    .multi-select-content {
+      display: none;
+      position: absolute;
+      top: calc(100% + 5px);
+      inset-inline-start: 0;
+      width: 100%;
+      background: #092356;
+      border: 1.5px solid rgba(147, 197, 253, 0.35);
+      border-radius: 12px;
+      box-shadow: 0 18px 30px rgba(3, 12, 34, 0.45);
+      max-height: 240px;
+      overflow-y: auto;
+      z-index: 105;
+      padding: 8px;
+      color: #ffffff;
+    }
+
+    .multi-select-content.open {
+      display: block;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 8px;
+      color: #f1f5f9;
+      transition: background 0.15s ease;
+    }
+
+    .checkbox-item:hover {
+      background: rgba(29, 116, 255, 0.28);
+      color: #ffffff;
+    }
+
+    .calendar-container {
+      border: 1.5px solid rgba(147, 197, 253, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      background: #092356;
+      display: none;
+      position: absolute;
+      top: calc(100% + 5px);
+      inset-inline-start: 0;
+      z-index: 1000;
+      width: 310px;
+      max-width: calc(100vw - 32px);
+      box-shadow: 0 18px 34px rgba(3, 12, 34, 0.5);
+      color: #ffffff;
+    }
+
+    .calendar-container.open {
+      display: block;
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .calendar-header button {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 5px 11px;
+      cursor: pointer;
+      font-size: 12px;
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      text-align: center;
+    }
+
+    .calendar-day-name {
+      font-size: 10.5px;
+      color: #93c5fd;
+      font-weight: 800;
+      padding-bottom: 5px;
+    }
+
+    .calendar-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: rgba(4, 21, 54, 0.55);
+      color: #ffffff;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .calendar-day:hover {
+      border-color: #60a5fa;
+    }
+
+    .calendar-day.selected {
+      background: #1d74ff;
+      color: #ffffff;
+      border-color: #93c5fd;
+    }
+
+    .calendar-day.in-range {
+      background: rgba(29, 116, 255, 0.32);
+      color: #dbeafe;
+    }
+
+    .hero-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .hero-summary-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .hero-stat-box {
+      background: rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(8px);
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .hero-stat-box label {
+      font-size: 11px;
+      color: #dbeafe;
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .hero-stat-box span {
+      font-size: 15px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    /* Professional Hourly Sales Button inside Blue Hero Box below Total Sales */
+    .hero-hourly-cta-wrap {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hero-hourly-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+      color: #0644c7;
+      border: 1.5px solid #ffffff;
+      padding: 9px 18px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 900;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(3, 12, 34, 0.28);
+      transition: all 0.18s ease;
+    }
+
+    .hero-hourly-cta-btn:hover {
+      background: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(3, 12, 34, 0.36);
+    }
+
+    .hero-hourly-cta-btn i.cta-badge-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #1d74ff 0%, #0644c7 100%);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 11.5px;
+    }
+
+    /* Report Section */
+    .report-section {
+      background: var(--bg-card);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 26px;
+      border: 1.5px solid var(--border);
+    }
+
+    .section-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-actions-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sort-control-wrap {
+      position: relative;
+    }
+
+    .sort-trigger-btn {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+      height: 36px;
+    }
+
+    .sort-trigger-btn:hover,
+    .sort-trigger-btn.open {
+      border-color: var(--blue-primary);
+      background: rgba(29, 116, 255, 0.08);
+      color: var(--blue-accent);
+    }
+
+    [data-theme="dark"] .sort-trigger-btn:hover,
+    [data-theme="dark"] .sort-trigger-btn.open {
+      color: #93c5fd;
+    }
+
+    .sort-popover-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      inset-inline-end: 0;
+      width: 248px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 18px 34px rgba(9, 21, 38, 0.18);
+      padding: 10px;
+      z-index: 130;
+    }
+
+    [data-theme="dark"] .sort-popover-menu {
+      box-shadow: 0 18px 34px rgba(2, 8, 23, 0.65);
+    }
+
+    .sort-popover-menu.open {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sort-step-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .sort-metric-grid,
+    .sort-dir-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .sort-option-btn {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 8px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .sort-option-btn:hover {
+      border-color: var(--blue-primary);
+      color: var(--blue-primary);
+    }
+
+    .sort-option-btn.active {
+      background: var(--blue-accent);
+      color: #ffffff;
+      border-color: var(--blue-accent);
+      box-shadow: 0 3px 10px rgba(6, 68, 199, 0.25);
+    }
+
+    .sort-divider {
+      height: 1px;
+      background: var(--border);
+      width: 100%;
+    }
+
+    .view-toggle-group {
+      display: flex;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .view-mode-btn {
+      background: transparent;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .view-mode-btn.active {
+      background: var(--blue-accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(6, 68, 199, 0.25);
+    }
+
+    /* Table View */
+    .table-view-card {
+      background: var(--bg-card);
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .group-grid-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: center;
+    }
+
+    .group-grid-table th,
+    .group-grid-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 12px 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+
+    .group-grid-table th {
+      background: #05183b;
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .group-grid-table th:first-child,
+    .group-grid-table td:first-child {
+      text-align: start;
+      position: sticky;
+      inset-inline-start: 0;
+      background: var(--bg-card);
+      z-index: 2;
+    }
+
+    .group-grid-table thead th:first-child {
+      z-index: 3;
+      background: #05183b;
+    }
+
+    .expandable-row {
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .expandable-row:hover td {
+      background: rgba(29, 116, 255, 0.06) !important;
+    }
+
+    .sub-row td {
+      background: rgba(29, 116, 255, 0.04) !important;
+      font-size: 12px !important;
+    }
+
+    .leaf-row td {
+      background: var(--bg-subtle) !important;
+      font-size: 11.5px !important;
+      color: var(--text-muted) !important;
+    }
+
+    .tbl-pill-sales {
+      color: #0644c7;
+      font-weight: 900;
+    }
+
+    [data-theme="dark"] .tbl-pill-sales {
+      color: #60a5fa;
+    }
+
+    .tbl-pill-qty {
+      background: rgba(16, 185, 129, 0.14);
+      color: #047857;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-weight: 900;
+    }
+
+    [data-theme="dark"] .tbl-pill-qty {
+      color: #34d399;
+    }
+
+    .row-caret {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      margin-inline-end: 6px;
+      color: #1d74ff;
+      font-size: 11px;
+    }
+
+    /* Tree Cards Layout */
+    .tree-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 15px;
+    }
+
+    @media (min-width: 992px) {
+      .tree-container:not(.view-hidden) {
+        grid-template-columns: repeat(3, 1fr) !important;
+        align-items: start;
+      }
+    }
+
+    .tree-group-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .tree-group-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .tree-group-card.open {
+      border-color: #1d74ff;
+    }
+
+    .tree-group-header {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tree-group-card.open .tree-group-header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(29, 116, 255, 0.03);
+    }
+
+    .tree-group-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tree-group-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tree-group-title i {
+      color: #1d74ff;
+    }
+
+    .rank-pill-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(29, 116, 255, 0.1);
+      color: #0644c7;
+      border: 1px solid rgba(29, 116, 255, 0.22);
+    }
+
+    [data-theme="dark"] .rank-pill-badge {
+      color: #93c5fd;
+      background: rgba(29, 116, 255, 0.16);
+    }
+
+    .rank-pill-badge.top-1 {
+      background: rgba(245, 158, 11, 0.16);
+      color: #b45309;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    [data-theme="dark"] .rank-pill-badge.top-1 {
+      color: #fcd34d;
+    }
+
+    .group-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .metric-badge-card {
+      padding: 8px 10px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      border: 1px solid transparent;
+    }
+
+    .metric-badge-card.box-sales {
+      background: rgba(29, 116, 255, 0.1);
+      border-color: rgba(29, 116, 255, 0.25);
+      color: #0644c7;
+    }
+
+    .metric-badge-card.box-qty {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.25);
+      color: #047857;
+    }
+
+    [data-theme="dark"] .metric-badge-card.box-sales {
+      color: #93c5fd;
+    }
+
+    [data-theme="dark"] .metric-badge-card.box-qty {
+      color: #6ee7b7;
+    }
+
+    .metric-badge-card label {
+      font-size: 10.5px;
+      font-weight: 800;
+      opacity: 0.9;
+    }
+
+    .metric-badge-card b {
+      font-size: 12.5px;
+      font-weight: 900;
+    }
+
+    .tree-group-body {
+      display: none;
+      padding: 12px;
+      background: var(--bg-subtle);
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .tree-group-card.open .tree-group-body {
+      display: flex;
+    }
+
+    .gender-accordion {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .gender-accordion.open {
+      border-color: rgba(29, 116, 255, 0.55);
+    }
+
+    .gender-header {
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      user-select: none;
+    }
+
+    .gender-header:hover {
+      background: rgba(29, 116, 255, 0.04);
+    }
+
+    .gender-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gender-summary-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .gender-pill-amt {
+      background: rgba(29, 116, 255, 0.12);
+      color: #0644c7;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .gender-pill-qty {
+      background: rgba(16, 185, 129, 0.12);
+      color: #047857;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    [data-theme="dark"] .gender-pill-amt {
+      color: #93c5fd;
+    }
+
+    [data-theme="dark"] .gender-pill-qty {
+      color: #6ee7b7;
+    }
+
+    .gender-body {
+      display: none;
+      padding: 10px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .gender-accordion.open .gender-body {
+      display: flex;
+    }
+
+    .supplier-node {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .supplier-name {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-main);
+    }
+
+    .supplier-node-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .supplier-metric-cell {
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .supplier-metric-cell.g-sales {
+      background: rgba(29, 116, 255, 0.08);
+      color: #0644c7;
+    }
+
+    .supplier-metric-cell.g-qty {
+      background: rgba(16, 185, 129, 0.08);
+      color: #047857;
+    }
+
+    [data-theme="dark"] .supplier-metric-cell.g-sales {
+      color: #93c5fd;
+    }
+
+    [data-theme="dark"] .supplier-metric-cell.g-qty {
+      color: #6ee7b7;
+    }
+
+    .status-msg {
+      text-align: center;
+      padding: 32px;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 800;
+      grid-column: 1 / -1;
+    }
+  </style>
 </head>
-<body class="bg-slate-100 min-h-screen flex flex-col justify-between text-slate-800">
-
-    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
-            <a href="./index.html" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">
-                <i class="fa-solid fa-arrow-right"></i> Back to Main
-            </a>
-            <span class="font-extrabold text-base tracking-wide">📊 Sales Analytics</span>
+<body data-theme="light">
+  <div class="app-layout" id="appLayout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebarMenu">
+      <div class="sidebar-brand-header">
+        <div class="brand-logo-icon"><i class="fa-solid fa-layer-group"></i></div>
+        <div class="brand-text-group">
+          <span class="brand-name" data-i18n="brand_name">Almoosa Retail Hub</span>
+          <span class="brand-sub" data-i18n="brand_sub">تشغيل الفروع والمبيعات</span>
         </div>
+      </div>
+
+      <div class="sidebar-scroll-area">
+        <div class="nav-section-caption" data-i18n="menu_caption">القائمة الرئيسية</div>
+
+        <div class="nav-item">
+          <a href="./index.html" class="nav-link-btn">
+            <span class="nav-left">
+              <i class="fa-solid fa-house"></i>
+              <span data-i18n="nav_dashboard">الشاشة الرئيسية</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="nav-item">
+          <a href="./stock-check.html" class="nav-link-btn">
+            <span class="nav-left">
+              <i class="fa-solid fa-barcode"></i>
+              <span data-i18n="nav_stock_check">فحص المخزون</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="nav-item">
+          <a href="./branch-stock-check.html" class="nav-link-btn">
+            <span class="nav-left">
+              <i class="fa-solid fa-boxes-stacked"></i>
+              <span data-i18n="nav_branch_stock">مخزون الفرع</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="nav-item">
+          <a href="./pending-transfers.html" class="nav-link-btn">
+            <span class="nav-left">
+              <i class="fa-solid fa-boxes-packing"></i>
+              <span data-i18n="nav_transfers">التحويلات</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="nav-item">
+          <a href="./material-requests.html" class="nav-link-btn">
+            <span class="nav-left">
+              <i class="fa-solid fa-clipboard-check"></i>
+              <span data-i18n="nav_requests">الطلبات</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="nav-section-caption" data-i18n="sales_reports_heading">تقارير المبيعات</div>
+
+        <div class="nav-item open">
+          <button type="button" class="nav-accordion-btn">
+            <span class="nav-left">
+              <i class="fa-solid fa-chart-column"></i>
+              <span data-i18n="sales_reports_heading">تقارير المبيعات</span>
+            </span>
+            <i class="fa-solid fa-chevron-left chevron-icon"></i>
+          </button>
+          <div class="submenu">
+            <a href="./sales-analytics.html" class="active">
+              <i class="fa-solid fa-circle"></i>
+              <span data-i18n="nav_daily_branch_sales">تحليلات المبيعات</span>
+            </a>
+          
+            <a href="./sales-by-group.html">
+              <i class="fa-solid fa-circle"></i>
+              <span data-i18n="nav_sales_by_group">المبيعات حسب المجموعة</span>
+            </a>
+            <a href="./sales-by-supplier.html">
+              <i class="fa-solid fa-circle"></i>
+              <span data-i18n="nav_sales_by_supplier">المبيعات حسب المورد</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="nav-section-caption" data-i18n="support_caption">الحساب والنظام</div>
+        <div class="nav-item">
+          <button type="button" class="nav-link-btn" onclick="handleLogout()">
+            <span class="nav-left">
+              <i class="fa-solid fa-right-from-bracket" style="color:#f87171;"></i>
+              <span data-i18n="nav_logout">تسجيل الخروج</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+
+    <!-- Topbar -->
+    <header class="app-topbar">
+      <div class="topbar-left-group">
+        <button type="button" class="topbar-btn" id="sidebarToggleBtn" onclick="toggleSidebar()" data-i18n-title="title_sidebar" title="القائمة الجانبية" aria-label="Toggle Sidebar">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="topbar-title-group">
+          <div class="topbar-main-title" data-i18n="nav_daily_branch_sales">تحليلات المبيعات</div>
+          <div class="topbar-branch-badge">
+            <i class="fa-solid fa-shop"></i>
+            <span id="topbarBranchLabel">-</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right-actions">
+        <button type="button" class="topbar-btn" id="refreshBtn" data-i18n-title="title_refresh" title="تحديث البيانات" onclick="fetchSalesData()">
+          <i class="fa-solid fa-rotate"></i>
+        </button>
+        <select id="langSelect" class="lang-select-top" onchange="changeLanguage(this.value)" aria-label="Language Selector">
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+          <option value="ur">اردو</option>
+        </select>
+        <button type="button" class="topbar-btn" id="darkModeToggleBtn" data-i18n-title="title_darkmode" title="الوضع الليلي">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        <button type="button" class="topbar-btn" id="fullscreenBtn" data-i18n-title="title_fullscreen" title="ملء الشاشة">
+          <i class="fa-solid fa-expand"></i>
+        </button>
+      </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-3 sm:px-4 py-6 flex-grow w-full space-y-6">
-        <div class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 pb-4">
-                <div>
-                    <h2 class="text-lg font-bold text-slate-800">📊 Branch Sales Analytics (Item-Level Attribution)</h2>
-                    <p id="sales-branch-name-subtitle" class="text-xs text-indigo-600 font-semibold mt-0.5">Assigned Branch: -</p>
-                </div>
+    <!-- Main Content -->
+    <main class="app-main-content">
+      <div class="main-container">
 
-                <div class="flex flex-wrap items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
-                    <select id="sales-preset-select" onchange="setSalesDateRange(this.value)" class="bg-white border border-slate-300 px-2 py-1 rounded-lg text-xs font-bold">
-                        <option value="month">This Month</option>
-                        <option value="today">Today</option>
-                        <option value="yesterday" selected>Yesterday</option>
-                        <option value="week">This Week</option>
-                        <option value="year">This Year</option>
-                    </select>
-                    <input type="date" id="sales-from-date" class="bg-white border border-slate-300 px-2 py-1 rounded-lg text-xs">
-                    <input type="date" id="sales-to-date" class="bg-white border border-slate-300 px-2 py-1 rounded-lg text-xs">
-                    <button onclick="fetchSalesData()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">
-                        <i class="fa-solid fa-filter"></i> Apply
-                    </button>
-                </div>
+        <!-- Hero Card -->
+        <div class="hero-card">
+          <div class="hero-top-bar">
+            <div class="hero-branch-pill">
+              <i class="fa-solid fa-store"></i>
+              <span data-i18n="active_branch_prefix">الفرع النشط:</span>
+              <span id="heroBranchName">-</span>
+            </div>
+            <div class="hero-status-pill" id="syncStatusPill">
+              <i class="fa-solid fa-circle-check"></i>
+              <span id="syncStatusText" data-i18n="status_ready">تحليلات مبيعات الفرع</span>
+            </div>
+          </div>
+
+          <div class="hero-embedded-controls">
+            <div class="period-chips">
+              <div class="chip active" data-preset="today" onclick="setPreset('today', this)" data-i18n="chip_today">اليوم</div>
+              <div class="chip" data-preset="yesterday" onclick="setPreset('yesterday', this)" data-i18n="chip_yesterday">أمس</div>
+              <div class="chip" data-preset="week" onclick="setPreset('week', this)" data-i18n="chip_week">هذا الأسبوع</div>
+              <div class="chip" data-preset="month" onclick="setPreset('month', this)" data-i18n="chip_month">هذا الشهر</div>
+              <div class="chip" data-preset="custom" onclick="openCustomDatePicker(event, this)" data-i18n="chip_custom">📅 مخصص</div>
             </div>
 
-            <!-- كروت الإحصائيات العامة (شاملة الضريبة Incl. VAT) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="p-5 bg-gradient-to-br from-emerald-500 to-teal-700 text-white rounded-2xl shadow-md">
-                    <p class="text-xs text-emerald-100 font-bold mb-1">Total Grand Total (Incl. VAT)</p>
-                    <p id="sales-total-val" class="text-2xl font-black">Calculating...</p>
+            <div class="controls-row">
+              <div class="control-group">
+                <span class="control-label" data-i18n="label_time_range">النطاق الزمني:</span>
+                <div class="date-toggle-btn" onclick="toggleCalendar(event)">
+                  <span id="dateButtonText" data-i18n="btn_choose_range">اختر النطاق...</span>
+                  <span>▼</span>
                 </div>
-                <div class="p-5 bg-slate-800 text-white rounded-2xl shadow-md flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-slate-400 font-bold mb-1">Completed Invoices Count</p>
-                        <p id="sales-count-val" class="text-2xl font-black text-amber-400">-</p>
-                    </div>
-                    <div class="w-12 h-12 bg-slate-700 rounded-xl flex items-center justify-center text-2xl text-amber-400">
-                        <i class="fa-solid fa-file-invoice-dollar"></i>
-                    </div>
+                <div class="calendar-container" id="calendarContainer" onclick="event.stopPropagation()">
+                  <div class="calendar-header">
+                    <button type="button" onclick="changeMonth(-1)">&#9664;</button>
+                    <span id="calendarTitle">-</span>
+                    <button type="button" onclick="changeMonth(1)">&#9654;</button>
+                  </div>
+                  <div class="calendar-grid" id="calendarDaysGrid"></div>
                 </div>
-            </div>
+              </div>
 
-            <!-- قسم ترتيب البائعين (شبكة مربعات) -->
-            <div class="space-y-4 pt-2">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-                        <i class="fa-solid fa-trophy text-amber-500"></i> Salesmen Ranking & Performance (By Item)
-                    </h3>
+              <div class="control-group">
+                <span class="control-label" data-i18n="label_salesman_filter">البائع (Salesman):</span>
+                <div class="multi-select-dropdown">
+                  <div class="multi-select-btn" onclick="toggleDropdown('salesmanContent')">
+                    <span id="salesmanBtnText" data-i18n="text_all_selected">الكل مختار</span>
+                    <span>▼</span>
+                  </div>
+                  <div class="multi-select-content" id="salesmanContent"></div>
                 </div>
-
-                <!-- الصندوق الذي سيمتلئ بمربعات البائعين -->
-                <div id="salesmen-results">
-                    <p class="text-slate-400 text-xs">Loading salesman performance...</p>
-                </div>
+              </div>
             </div>
+          </div>
+
+          <div class="hero-summary-grid">
+            <div class="hero-stat-box">
+              <label data-i18n="kpi_total_sales">إجمالي المبيعات (شامل الضريبة)</label>
+              <span id="sales-total-val">0.00 SAR</span>
+            </div>
+            <div class="hero-stat-box">
+              <label data-i18n="kpi_invoices_count">عدد الفواتير المكتملة</label>
+              <span id="sales-count-val">0</span>
+            </div>
+            <div class="hero-stat-box">
+              <label data-i18n="kpi_salesmen_count">عدد البائعين</label>
+              <span id="kpiSalesmenCount">0</span>
+            </div>
+          </div>
+
+          <div class="hero-hourly-cta-wrap">
+            <a href="./hourly-sales.html" id="heroHourlySalesBtn" class="hero-hourly-cta-btn" onclick="openHourlySalesPage(event)">
+              <i class="fa-solid fa-clock cta-badge-icon"></i>
+              <span data-i18n="btn_hourly_sales">المبيعات بالساعة</span>
+              <i class="fa-solid fa-arrow-left" style="font-size:11px;"></i>
+            </a>
+          </div>
         </div>
+
+        <!-- Salesmen Analytics Section -->
+        <div class="report-section">
+          <div class="section-header-row">
+            <div class="section-title">
+              <i class="fa-solid fa-trophy" style="color: #1d74ff;"></i>
+              <span data-i18n="section_salesmen_ranking">ترتيب وأداء البائعين حسب الصنف</span>
+            </div>
+
+            <div class="section-actions-group">
+              <div class="sort-control-wrap" id="sortControlWrap" onclick="event.stopPropagation()">
+                <button type="button" class="sort-trigger-btn" id="sortTriggerBtn" onclick="toggleSortMenu()">
+                  <i class="fa-solid fa-arrow-up-wide-short" style="color: var(--blue-primary);"></i>
+                  <span id="sortTriggerText">ترتيب بالقيمة: تنازلي</span>
+                  <i class="fa-solid fa-chevron-down" style="font-size: 10px; opacity: 0.8;"></i>
+                </button>
+                <div class="sort-popover-menu" id="sortPopoverMenu">
+                  <div>
+                    <span class="sort-step-title" data-i18n="sort_by_label">نوع الترتيب:</span>
+                    <div class="sort-metric-grid">
+                      <button type="button" class="sort-option-btn active" data-metric="sales" onclick="selectSortMetric('sales')">
+                        <i class="fa-solid fa-coins"></i>
+                        <span data-i18n="sort_metric_sales">بالقيمة</span>
+                      </button>
+                      <button type="button" class="sort-option-btn" data-metric="qty" onclick="selectSortMetric('qty')">
+                        <i class="fa-solid fa-cubes"></i>
+                        <span data-i18n="sort_metric_qty">بالكمية</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="sort-divider"></div>
+                  <div>
+                    <span class="sort-step-title" data-i18n="sort_dir_label">اتجاه الترتيب:</span>
+                    <div class="sort-dir-grid">
+                      <button type="button" class="sort-option-btn" data-dir="asc" onclick="selectSortDirection('asc')">
+                        <i class="fa-solid fa-arrow-up-short-wide"></i>
+                        <span data-i18n="sort_asc">تصاعدي</span>
+                      </button>
+                      <button type="button" class="sort-option-btn active" data-dir="desc" onclick="selectSortDirection('desc')">
+                        <i class="fa-solid fa-arrow-down-short-wide"></i>
+                        <span data-i18n="sort_desc">تنازلي</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="view-toggle-group" role="group" aria-label="View Mode">
+                <button type="button" class="view-mode-btn active" id="btnViewCards" onclick="setViewMode('cards')">
+                  <i class="fa-solid fa-border-all"></i>
+                  <span id="txtViewCards">مربعات</span>
+                </button>
+                <button type="button" class="view-mode-btn" id="btnViewTable" onclick="setViewMode('table')">
+                  <i class="fa-solid fa-table"></i>
+                  <span id="txtViewTable">صفوف وأعمدة</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tree-container" id="salesmen-results">
+            <div class="status-msg" data-i18n="status_loading">جاري تحضير بيانات مبيعات الفرع...</div>
+          </div>
+
+          <div class="table-view-card view-hidden" id="salesmenTableContainer">
+            <table class="group-grid-table">
+              <thead id="salesmenTableHead"></thead>
+              <tbody id="salesmenTableBody"></tbody>
+              <tfoot id="salesmenTableFoot"></tfoot>
+            </table>
+          </div>
+        </div>
+
+      </div>
     </main>
+  </div>
 
-    <footer class="bg-white border-t border-slate-200 py-3 text-center text-xs text-slate-400">
-        Almoosa Trading Integration &copy; 2026
-    </footer>
+  <script>
+    const CONFIG = {
+      serverUrl: "https://87-237-225-155.nip.io",
+      apiKey: "6f039a5a6130b79",
+      apiSecret: "9e6d920a8fda252"
+    };
 
-    <script>
-        const SERVER_URL = "https://87-237-225-155.nip.io";
-        const API_KEY = "6f039a5a6130b79";
-        const API_SECRET = "9e6d920a8fda252";
-        const authHeaders = {
-            "Authorization": `token ${API_KEY}:${API_SECRET}`,
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-        };
+    const SERVER_URL = CONFIG.serverUrl;
+    const API_KEY = CONFIG.apiKey;
+    const API_SECRET = CONFIG.apiSecret;
+    const authHeaders = {
+      "Authorization": `token ${API_KEY}:${API_SECRET}`,
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    };
 
-        const BRANCH_MAP = {
-            "001": { code: "001", name: "Unaizah - Almoosa" },
-            "002": { code: "002", name: "Unaizah - Almoosa Men" },
-            "004": { code: "004", name: "Alras - Almoosa" },
-            "005": { code: "005", name: "Jeddah - Colins" },
-            "006": { code: "006", name: "Alhfof - Almoosa" },
-            "007": { code: "007", name: "Buridah - Almoosa" },
-            "011": { code: "011", name: "Hail - Almoosa" },
-            "015": { code: "015", name: "Jeddah - Almoosa Almahmal" },
-            "019": { code: "019", name: "Geel Alnaka" },
-            "028": { code: "028", name: "North of Buridah Almoosa" },
-            "031": { code: "031", name: "Al Mousa Tabuk" },
-            "032": { code: "032", name: "ONLINE POS" },
-            "034": { code: "034", name: "Lacaly Jeddah" },
-            "035": { code: "035", name: "Lacaly Hail" },
-            "036": { code: "036", name: "Lacaly Dareen Mall" },
-            "037": { code: "037", name: "Lacaly AlMahmal" }
-        };
+    const BRANCH_MAP = {
+      "001": { code: "001", name: "001 - Unaizah - Almoosa" },
+      "002": { code: "002", name: "002 - Unaizah - Almoosa Men" },
+      "004": { code: "004", name: "004 - Alras - Almoosa" },
+      "005": { code: "005", name: "005 - Jeddah - Colins" },
+      "006": { code: "006", name: "006 - Alhfof - Almoosa" },
+      "007": { code: "007", name: "007 - Buridah - Almoosa" },
+      "011": { code: "011", name: "011 - Hail - Almoosa" },
+      "015": { code: "015", name: "015 - Jeddah - Almoosa Almahmal" },
+      "019": { code: "019", name: "019 - Geel Alnaka" },
+      "028": { code: "028", name: "028 - North of Buridah Almoosa" },
+      "031": { code: "031", name: "031 - Al Mousa Tabuk" },
+      "032": { code: "032", name: "032 - ONLINE POS" },
+      "034": { code: "034", name: "034 - Lacaly Jeddah" },
+      "035": { code: "035", name: "035 - Lacaly Hail" },
+      "036": { code: "036", name: "036 - Lacaly Dareen Mall" },
+      "037": { code: "037", name: "037 - Lacaly AlMahmal" }
+    };
 
-        function getBranchInfo(email) {
-            if (!email) return { code: "019", name: "Geel Alnaka" };
-            const clean = email.trim().toLowerCase();
+    const I18N = {
+      ar: {
+        page_title: "تحليلات المبيعات - الموسى ERP",
+        brand_name: "Almoosa Retail Hub",
+        brand_sub: "تشغيل الفروع والمبيعات",
+        menu_caption: "القائمة الرئيسية",
+        sales_reports_heading: "تقارير المبيعات",
+        support_caption: "الحساب والنظام",
+        nav_dashboard: "الشاشة الرئيسية",
+        nav_stock_check: "فحص المخزون",
+        nav_branch_stock: "مخزون الفرع",
+        nav_transfers: "التحويلات",
+        nav_requests: "الطلبات",
+        nav_daily_branch_sales: "تحليلات المبيعات",
+        btn_hourly_sales: "المبيعات بالساعة",
+        nav_sales_by_group: "المبيعات حسب المجموعة",
+        nav_sales_by_supplier: "المبيعات حسب المورد",
+        nav_logout: "تسجيل الخروج",
+        active_branch_prefix: "الفرع النشط:",
+        status_ready: "تحليلات مبيعات الفرع",
+        status_loading: "جاري تحضير بيانات مبيعات الفرع...",
+        status_no_data: "لا توجد مبيعات مسجلة لهذا الفرع في الفترة المحددة",
+        chip_today: "اليوم",
+        chip_yesterday: "أمس",
+        chip_week: "هذا الأسبوع",
+        chip_month: "هذا الشهر",
+        chip_custom: "📅 مخصص",
+        label_time_range: "النطاق الزمني:",
+        btn_choose_range: "اختر النطاق...",
+        label_salesman_filter: "البائع (Salesman):",
+        text_all_selected: "الكل مختار",
+        text_selected_count: "مختار",
+        text_select_all: "تحديد الكل",
+        kpi_total_sales: "إجمالي المبيعات (شامل الضريبة)",
+        kpi_invoices_count: "عدد الفواتير المكتملة",
+        kpi_salesmen_count: "عدد البائعين",
+        section_salesmen_ranking: "ترتيب وأداء البائعين حسب الصنف",
+        sort_by_label: "نوع الترتيب:",
+        sort_dir_label: "اتجاه الترتيب:",
+        sort_metric_qty: "بالكمية",
+        sort_metric_sales: "بالقيمة",
+        sort_asc: "تصاعدي",
+        sort_desc: "تنازلي",
+        sort_prefix: "ترتيب",
+        col_salesman: "البائع",
+        col_invoices: "الفواتير",
+        col_qty: "الكمية",
+        col_grand_total: "الإجمالي (شامل الضريبة)",
+        col_total: "الإجمالي",
+        btn_hourly: "مبيعات بالساعة",
+        btn_by_group: "حسب المجموعة",
+        hourly_title: "التفصيل بالساعة",
+        hourly_sub: "حسب وقت الترحيل",
+        group_title: "التفصيل بالمجموعة",
+        group_sub: "حسب تصنيف الصنف",
+        top_seller_badge: "الأول في المبيعات",
+        rank_label: "الترتيب",
+        invoices_label: "الفواتير المشاركة:",
+        qty_label: "الكمية:",
+        grand_total_label: "الإجمالي:",
+        no_hourly: "لا توجد بيانات ساعات.",
+        no_group: "لا توجد بيانات مجموعات.",
+        title_sidebar: "القائمة الجانبية",
+        title_refresh: "تحديث البيانات",
+        title_darkmode: "الوضع الليلي",
+        title_fullscreen: "ملء الشاشة",
+        pcs_unit: "قطعة"
+      },
+      en: {
+        page_title: "Sales Analytics - Almoosa ERP",
+        brand_name: "Almoosa Retail Hub",
+        brand_sub: "Branch & Sales Operations",
+        menu_caption: "Main Menu",
+        sales_reports_heading: "Sales Reports",
+        support_caption: "Account & System",
+        nav_dashboard: "Main Screen",
+        nav_stock_check: "Stock Check",
+        nav_branch_stock: "Branch Stock",
+        nav_transfers: "Pending Transfers",
+        nav_requests: "Material Requests",
+        nav_daily_branch_sales: "Sales Analytics",
+        btn_hourly_sales: "Hourly Sales",
+        nav_sales_by_group: "Sales by Group",
+        nav_sales_by_supplier: "Sales by Supplier",
+        nav_logout: "Logout",
+        active_branch_prefix: "Active Branch:",
+        status_ready: "Branch Sales Analytics",
+        status_loading: "Loading branch sales analytics...",
+        status_no_data: "No sales registered for this period.",
+        chip_today: "Today",
+        chip_yesterday: "Yesterday",
+        chip_week: "This Week",
+        chip_month: "This Month",
+        chip_custom: "📅 Custom",
+        label_time_range: "Date Range:",
+        btn_choose_range: "Choose Date...",
+        label_salesman_filter: "Salesman:",
+        text_all_selected: "All Selected",
+        text_selected_count: "Selected",
+        text_select_all: "Select All",
+        kpi_total_sales: "Total Grand Total (Incl. VAT)",
+        kpi_invoices_count: "Completed Invoices Count",
+        kpi_salesmen_count: "Salesmen Count",
+        section_salesmen_ranking: "Salesmen Ranking & Performance (By Item)",
+        sort_by_label: "Sort By:",
+        sort_dir_label: "Sort Order:",
+        sort_metric_qty: "By Qty",
+        sort_metric_sales: "By Value",
+        sort_asc: "Ascending",
+        sort_desc: "Descending",
+        sort_prefix: "Sort",
+        col_salesman: "Salesman",
+        col_invoices: "Invoices",
+        col_qty: "Quantity",
+        col_grand_total: "Grand Total (Incl. VAT)",
+        col_total: "Total",
+        btn_hourly: "Hourly Sales",
+        btn_by_group: "Sales by Group",
+        hourly_title: "Hourly Breakdown",
+        hourly_sub: "By Posting Time",
+        group_title: "Group Breakdown",
+        group_sub: "By Item Category",
+        top_seller_badge: "#1 Top Seller",
+        rank_label: "Rank",
+        invoices_label: "Invoices Participated:",
+        qty_label: "Quantity:",
+        grand_total_label: "Grand Total:",
+        no_hourly: "No hourly data.",
+        no_group: "No group data.",
+        title_sidebar: "Sidebar Menu",
+        title_refresh: "Refresh Data",
+        title_darkmode: "Dark Mode",
+        title_fullscreen: "Toggle Fullscreen",
+        pcs_unit: "pcs"
+      },
+      hi: {
+        page_title: "बिक्री विश्लेषण - अलमूसा ERP",
+        brand_name: "अलमूसा रिटेल हब",
+        brand_sub: "शाखा संचालन और बिक्री",
+        menu_caption: "मुख्य मेनू",
+        sales_reports_heading: "बिक्री रिपोर्ट",
+        support_caption: "खाता और सिस्टम",
+        nav_dashboard: "मुख्य स्क्रीन",
+        nav_stock_check: "स्टॉक जांच",
+        nav_branch_stock: "शाखा स्टॉक",
+        nav_transfers: "स्थानांतरण",
+        nav_requests: "अनुरोध",
+        nav_daily_branch_sales: "बिक्री विश्लेषण",
+        btn_hourly_sales: "घंटेवार बिक्री",
+        nav_sales_by_group: "ग्रुप के अनुसार बिक्री",
+        nav_sales_by_supplier: "आपूर्तिकर्ता के अनुसार बिक्री",
+        nav_logout: "लॉग आउट",
+        active_branch_prefix: "सक्रिय शाखा:",
+        status_ready: "शाखा बिक्री विश्लेषण",
+        status_loading: "शाखा बिक्री डेटा लोड हो रहा है...",
+        status_no_data: "चयनित अवधि में कोई बिक्री दर्ज नहीं हुई।",
+        chip_today: "आज",
+        chip_yesterday: "कल",
+        chip_week: "इस सप्ताह",
+        chip_month: "इस महीने",
+        chip_custom: "📅 कस्टम",
+        label_time_range: "समय सीमा:",
+        btn_choose_range: "तारीख चुनें...",
+        label_salesman_filter: "विक्रेता:",
+        text_all_selected: "सभी चयनित",
+        text_selected_count: "चयनित",
+        text_select_all: "सभी चुनें",
+        kpi_total_sales: "कुल बिक्री (वैट सहित)",
+        kpi_invoices_count: "पूर्ण चालान संख्या",
+        kpi_salesmen_count: "विक्रेता संख्या",
+        section_salesmen_ranking: "विक्रेता रैंकिंग और प्रदर्शन",
+        sort_by_label: "क्रम प्रकार:",
+        sort_dir_label: "क्रम दिशा:",
+        sort_metric_qty: "मात्रा अनुसार",
+        sort_metric_sales: "मूल्य अनुसार",
+        sort_asc: "आरोही",
+        sort_desc: "अवरोही",
+        sort_prefix: "क्रम",
+        col_salesman: "विक्रेता",
+        col_invoices: "चालान",
+        col_qty: "मात्रा",
+        col_grand_total: "कुल राशि (वैट सहित)",
+        col_total: "कुल",
+        btn_hourly: "घंटेवार बिक्री",
+        btn_by_group: "ग्रुप अनुसार",
+        hourly_title: "घंटेवार विवरण",
+        hourly_sub: "समय अनुसार",
+        group_title: "ग्रुप विवरण",
+        group_sub: "श्रेणी अनुसार",
+        top_seller_badge: "#1 शीर्ष विक्रेता",
+        rank_label: "रैंक",
+        invoices_label: "चालान:",
+        qty_label: "मात्रा:",
+        grand_total_label: "कुल:",
+        no_hourly: "कोई घंटेवार डेटा नहीं।",
+        no_group: "कोई ग्रुप डेटा नहीं।",
+        title_sidebar: "साइडबार मेनू",
+        title_refresh: "डेटा रीफ्रेश करें",
+        title_darkmode: "डार्क मोड",
+        title_fullscreen: "फुल स्क्रीन",
+        pcs_unit: "नग"
+      },
+      ur: {
+        page_title: "سیلز اینالیٹکس - الموسیٰ ERP",
+        brand_name: "الموسیٰ ریٹیل ہب",
+        brand_sub: "برانچ آپریشنز اور سیلز",
+        menu_caption: "مین مینو",
+        sales_reports_heading: "سیلز رپورٹس",
+        support_caption: "اکاؤنٹ اور سسٹم",
+        nav_dashboard: "مین اسکرین",
+        nav_stock_check: "اسٹاک چیک",
+        nav_branch_stock: "برانچ اسٹاک",
+        nav_transfers: "منتقلی",
+        nav_requests: "درخواستیں",
+        nav_daily_branch_sales: "سیلز اینالیٹکس",
+        btn_hourly_sales: "گھنٹہ وار سیلز",
+        nav_sales_by_group: "گروپ کے مطابق سیلز",
+        nav_sales_by_supplier: "سپلائر کے مطابق سیلز",
+        nav_logout: "لاگ آؤٹ",
+        active_branch_prefix: "فعال برانچ:",
+        status_ready: "برانچ سیلز اینالیٹکس",
+        status_loading: "برانچ سیلز ڈیٹا لوڈ ہو رہا ہے...",
+        status_no_data: "منتخب مدت میں کوئی سیلز ریکارڈ نہیں ہوئیں۔",
+        chip_today: "آج",
+        chip_yesterday: "گزشتہ روز",
+        chip_week: "اس ہفتے",
+        chip_month: "اس مہینے",
+        chip_custom: "📅 حسب ضرورت",
+        label_time_range: "وقت کی حد:",
+        btn_choose_range: "تاریخ منتخب کریں...",
+        label_salesman_filter: "سیلز مین:",
+        text_all_selected: "سب منتخب",
+        text_selected_count: "منتخب",
+        text_select_all: "سب منتخب کریں",
+        kpi_total_sales: "کل فروخت (ٹیکس سمیت)",
+        kpi_invoices_count: "مکمل انوائسز",
+        kpi_salesmen_count: "سیلز مینز",
+        section_salesmen_ranking: "سیلز مین درجہ بندی اور کارکردگی",
+        sort_by_label: "ترتیب کی قسم:",
+        sort_dir_label: "ترتیب کی سمت:",
+        sort_metric_qty: "مقدار سے",
+        sort_metric_sales: "رقم سے",
+        sort_asc: "صعودی",
+        sort_desc: "نزولی",
+        sort_prefix: "ترتیب",
+        col_salesman: "سیلز مین",
+        col_invoices: "انوائسز",
+        col_qty: "مقدار",
+        col_grand_total: "کل رقم (ٹیکس سمیت)",
+        col_total: "کل",
+        btn_hourly: "گھنٹہ وار سیلز",
+        btn_by_group: "گروپ کے مطابق",
+        hourly_title: "گھنٹہ وار تفصیل",
+        hourly_sub: "وقت کے مطابق",
+        group_title: "گروپ تفصیل",
+        group_sub: "زمرہ کے مطابق",
+        top_seller_badge: "#1 ٹاپ سیلر",
+        rank_label: "درجہ",
+        invoices_label: "انوائسز:",
+        qty_label: "مقدار:",
+        grand_total_label: "کل:",
+        no_hourly: "کوئی گھنٹہ وار ڈیٹا نہیں۔",
+        no_group: "کوئی گروپ ڈیٹا نہیں۔",
+        title_sidebar: "سائیڈ بار مینو",
+        title_refresh: "ڈیٹا تازہ کریں",
+        title_darkmode: "ڈارک موڈ",
+        title_fullscreen: "فل سکرین",
+        pcs_unit: "عدد"
+      }
+    };
 
-            for (const code in BRANCH_MAP) {
-                if (clean.startsWith(code) || clean.includes(code)) {
-                    return BRANCH_MAP[code];
-                }
-            }
+    const DESKTOP_BREAKPOINT = 1024;
+    const SIDEBAR_STORAGE_KEY = 'almoosa_sidebar_desktop_open';
+    const ACCORDION_STATE_KEY = 'almoosa_nav_accordions_state_v1';
 
-            const potentialCode = clean.substring(0, 3);
-            if (BRANCH_MAP[potentialCode]) {
-                return BRANCH_MAP[potentialCode];
-            }
+    function isDesktopViewport() {
+      return window.innerWidth >= DESKTOP_BREAKPOINT;
+    }
 
-            return { code: "019", name: email };
+    function loadSavedSidebarOpen() {
+      const saved = localStorage.getItem(SIDEBAR_STORAGE_KEY);
+      if (saved === 'true') return true;
+      if (saved === 'false') return false;
+      return isDesktopViewport();
+    }
+
+    function saveSidebarOpen(isOpen) {
+      localStorage.setItem(SIDEBAR_STORAGE_KEY, String(Boolean(isOpen)));
+    }
+
+    let isDesktopSidebarOpen = loadSavedSidebarOpen();
+    let isMobileSidebarOpen = false;
+
+    function applySidebarState() {
+      const layout = document.getElementById('appLayout');
+      const sidebar = document.getElementById('sidebarMenu');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (!layout || !sidebar || !backdrop) return;
+
+      if (isDesktopViewport()) {
+        sidebar.classList.remove('mobile-open');
+        backdrop.classList.remove('active');
+        layout.classList.toggle('sidebar-collapsed', !isDesktopSidebarOpen);
+      } else {
+        layout.classList.remove('sidebar-collapsed');
+        sidebar.classList.toggle('mobile-open', isMobileSidebarOpen);
+        backdrop.classList.toggle('active', isMobileSidebarOpen);
+      }
+    }
+
+    function toggleSidebar() {
+      if (isDesktopViewport()) {
+        isDesktopSidebarOpen = !isDesktopSidebarOpen;
+        saveSidebarOpen(isDesktopSidebarOpen);
+      } else {
+        isMobileSidebarOpen = !isMobileSidebarOpen;
+      }
+      applySidebarState();
+    }
+
+    function closeSidebar() {
+      if (!isDesktopViewport()) {
+        isMobileSidebarOpen = false;
+        applySidebarState();
+      }
+    }
+
+    function saveAccordionStates() {
+      try {
+        const items = Array.from(document.querySelectorAll('.sidebar .nav-item'));
+        const states = items
+          .map((item, idx) => ({
+            idx,
+            hasSubmenu: Boolean(item.querySelector('.nav-accordion-btn')),
+            open: item.classList.contains('open')
+          }))
+          .filter(x => x.hasSubmenu);
+        localStorage.setItem(ACCORDION_STATE_KEY, JSON.stringify(states));
+      } catch (_) {}
+    }
+
+    function applySavedAccordionStates() {
+      try {
+        const raw = localStorage.getItem(ACCORDION_STATE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!Array.isArray(saved) || !saved.length) return;
+        const items = Array.from(document.querySelectorAll('.sidebar .nav-item'));
+        saved.forEach(entry => {
+          const el = items[entry.idx];
+          if (el && el.querySelector('.nav-accordion-btn')) {
+            el.classList.toggle('open', Boolean(entry.open));
+          }
+        });
+      } catch (_) {}
+    }
+
+    function bindSidebarAccordions() {
+      applySavedAccordionStates();
+      document.querySelectorAll('.sidebar .nav-accordion-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const parentItem = btn.closest('.nav-item');
+          if (parentItem) {
+            parentItem.classList.toggle('open');
+            saveAccordionStates();
+          }
+        });
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      if (isDesktopViewport()) {
+        isDesktopSidebarOpen = loadSavedSidebarOpen();
+      } else {
+        isMobileSidebarOpen = false;
+      }
+      applySidebarState();
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === SIDEBAR_STORAGE_KEY) {
+        isDesktopSidebarOpen = loadSavedSidebarOpen();
+        applySidebarState();
+      } else if (e.key === ACCORDION_STATE_KEY) {
+        applySavedAccordionStates();
+      }
+    });
+
+    let currentLang = localStorage.getItem('app_lang') || 'ar';
+    let currentQueryFrom = '';
+    let currentQueryTo = '';
+    let selectionState = { startDate: null, endDate: null };
+    let viewDate = new Date();
+    let sortMetric = 'sales';
+    let sortDirection = 'desc';
+    let currentViewMode = 'cards';
+    let allAttributedItemsCache = [];
+    let salesmanNameMap = {};
+    let openBreakdownState = {};
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key;
+    }
+
+    function formatSAR(val) {
+      return Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' SAR';
+    }
+
+    function formatQty(qty) {
+      return Number(qty || 0).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ' + t('pcs_unit');
+    }
+
+    function getBranchInfo(email) {
+      if (!email) {
+        const savedBranch = (localStorage.getItem('erp_user_branch') || '').trim();
+        if (savedBranch) {
+          const matchedCode = Object.keys(BRANCH_MAP).find(code => savedBranch.includes(code));
+          if (matchedCode) return { code: matchedCode, name: savedBranch };
+        }
+        return { code: "019", name: "019 - Geel Alnaka" };
+      }
+      const clean = email.trim().toLowerCase();
+      for (const code in BRANCH_MAP) {
+        if (clean.startsWith(code) || clean.includes(code)) {
+          return BRANCH_MAP[code];
+        }
+      }
+      const potentialCode = clean.substring(0, 3);
+      if (BRANCH_MAP[potentialCode]) {
+        return BRANCH_MAP[potentialCode];
+      }
+      return { code: "019", name: email };
+    }
+
+    function updateBranchLabels() {
+      const savedEmail = localStorage.getItem('erp_user_email') || "";
+      const branchInfo = getBranchInfo(savedEmail);
+      const topLabel = document.getElementById('topbarBranchLabel');
+      const heroLabel = document.getElementById('heroBranchName');
+      if (topLabel) topLabel.textContent = branchInfo.name;
+      if (heroLabel) heroLabel.textContent = branchInfo.name;
+    }
+
+    function openHourlySalesPage(e) {
+      if (e) e.preventDefault();
+      const params = new URLSearchParams();
+      if (currentQueryFrom) params.set('from', currentQueryFrom);
+      if (currentQueryTo) params.set('to', currentQueryTo);
+      const qs = params.toString();
+      window.location.href = qs ? `./hourly-sales.html?${qs}` : './hourly-sales.html';
+    }
+
+    function handleLogout() {
+      localStorage.removeItem('erp_user_email');
+      localStorage.removeItem('erp_user_fullname');
+      localStorage.removeItem('erp_user_branch');
+      window.location.href = './index.html';
+    }
+
+    function changeLanguage(lang) {
+      currentLang = I18N[lang] ? lang : 'ar';
+      localStorage.setItem('app_lang', currentLang);
+
+      const htmlRoot = document.getElementById('htmlRoot');
+      htmlRoot.lang = currentLang;
+      htmlRoot.dir = (currentLang === 'ar' || currentLang === 'ur') ? 'rtl' : 'ltr';
+
+      const langSelect = document.getElementById('langSelect');
+      if (langSelect && langSelect.value !== currentLang) {
+        langSelect.value = currentLang;
+      }
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[currentLang] && I18N[currentLang][key]) {
+          el.textContent = I18N[currentLang][key];
+        }
+      });
+
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.getAttribute('data-i18n-title');
+        if (I18N[currentLang] && I18N[currentLang][key]) {
+          el.title = I18N[currentLang][key];
+        }
+      });
+
+      updateViewModeTexts();
+      updateSortUI();
+      updateSalesmanFilterLabels();
+      renderCalendar();
+      renderSalesmenAnalytics();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      isDesktopSidebarOpen = loadSavedSidebarOpen();
+      isMobileSidebarOpen = false;
+      applySidebarState();
+      bindSidebarAccordions();
+
+      const savedLang = localStorage.getItem('app_lang') || 'ar';
+      changeLanguage(savedLang);
+      updateBranchLabels();
+
+      const savedTheme = localStorage.getItem('app_theme') || 'light';
+      document.body.setAttribute('data-theme', savedTheme);
+
+      document.getElementById('darkModeToggleBtn').addEventListener('click', () => {
+        const curr = document.body.getAttribute('data-theme');
+        const next = curr === 'dark' ? 'light' : 'dark';
+        document.body.setAttribute('data-theme', next);
+        localStorage.setItem('app_theme', next);
+      });
+
+      document.getElementById('fullscreenBtn').addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      updateSortUI();
+      setPreset('today', document.querySelector('.chip[data-preset="today"]'));
+      renderCalendar();
+
+      document.addEventListener('click', (event) => {
+        if (!event.target.closest('#sortControlWrap')) {
+          closeSortMenu();
+        }
+        if (!event.target.closest('.multi-select-dropdown') && !event.target.closest('.control-group')) {
+          document.querySelectorAll('.multi-select-content').forEach(el => el.classList.remove('open'));
+          document.getElementById('calendarContainer')?.classList.remove('open');
+        }
+      });
+    });
+
+    function toggleDropdown(id) {
+      document.querySelectorAll('.multi-select-content').forEach(el => {
+        if (el.id !== id) el.classList.remove('open');
+      });
+      document.getElementById(id)?.classList.toggle('open');
+    }
+
+    function openCustomDatePicker(event, chipEl) {
+      if (event) event.stopPropagation();
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      if (chipEl) chipEl.classList.add('active');
+      document.querySelectorAll('.multi-select-content').forEach(el => el.classList.remove('open'));
+      closeSortMenu();
+      renderCalendar();
+      document.getElementById('calendarContainer')?.classList.add('open');
+    }
+
+    function toggleCalendar(event) {
+      if (event) event.stopPropagation();
+      document.querySelectorAll('.multi-select-content').forEach(el => el.classList.remove('open'));
+      closeSortMenu();
+      const cal = document.getElementById('calendarContainer');
+      if (!cal) return;
+      const willOpen = !cal.classList.contains('open');
+      if (willOpen) {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        document.querySelector('.chip[data-preset="custom"]')?.classList.add('active');
+        renderCalendar();
+      }
+      cal.classList.toggle('open', willOpen);
+    }
+
+    function changeMonth(direction) {
+      viewDate.setMonth(viewDate.getMonth() + direction);
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendarDaysGrid');
+      const titleEl = document.getElementById('calendarTitle');
+      if (!grid || !titleEl) return;
+
+      grid.innerHTML = '';
+      const year = viewDate.getFullYear();
+      const month = viewDate.getMonth();
+      const monthsByLang = {
+        ar: ["يناير", "فبراير", "مارس", "إبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
+        en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+        hi: ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
+        ur: ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"]
+      };
+      const daysByLang = {
+        ar: ['أحد', 'إثن', 'ثلا', 'أرب', 'خميس', 'جمع', 'سبت'],
+        en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+        hi: ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'],
+        ur: ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ']
+      };
+      const calMonths = monthsByLang[currentLang] || monthsByLang.ar;
+      const daysShort = daysByLang[currentLang] || daysByLang.ar;
+      titleEl.textContent = `${calMonths[month]} ${year}`;
+
+      daysShort.forEach(d => {
+        const div = document.createElement('div');
+        div.className = 'calendar-day-name';
+        div.textContent = d;
+        grid.appendChild(div);
+      });
+
+      const firstDayIndex = new Date(year, month, 1).getDay();
+      const totalDays = new Date(year, month + 1, 0).getDate();
+
+      for (let i = 0; i < firstDayIndex; i++) {
+        grid.appendChild(document.createElement('div'));
+      }
+
+      for (let day = 1; day <= totalDays; day++) {
+        const dayDiv = document.createElement('div');
+        dayDiv.className = 'calendar-day';
+        dayDiv.textContent = day;
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+        if (selectionState.startDate && dateStr === selectionState.startDate) dayDiv.classList.add('selected');
+        if (selectionState.endDate && dateStr === selectionState.endDate) dayDiv.classList.add('selected');
+        if (selectionState.startDate && selectionState.endDate && dateStr > selectionState.startDate && dateStr < selectionState.endDate) {
+          dayDiv.classList.add('in-range');
         }
 
-        document.addEventListener('click', function (e) {
-            const anchor = e.target.closest('a');
-            if (!anchor) return;
-            const href = anchor.getAttribute('href');
-            if (!href || href.startsWith('#') || href.startsWith('http') || anchor.getAttribute('target') === '_blank') {
-                return;
-            }
-            if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
-                e.preventDefault();
-                window.location.href = href;
-            }
+        dayDiv.onclick = () => onCalendarDayClick(dateStr);
+        grid.appendChild(dayDiv);
+      }
+    }
+
+    function onCalendarDayClick(dateStr) {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      document.querySelector('.chip[data-preset="custom"]')?.classList.add('active');
+
+      if (!selectionState.startDate || (selectionState.startDate && selectionState.endDate)) {
+        selectionState.startDate = dateStr;
+        selectionState.endDate = null;
+        currentQueryFrom = dateStr;
+        currentQueryTo = '';
+        document.getElementById('dateButtonText').textContent = `${currentQueryFrom} → ...`;
+        renderCalendar();
+      } else {
+        if (dateStr < selectionState.startDate) {
+          selectionState.startDate = dateStr;
+          currentQueryFrom = dateStr;
+          currentQueryTo = '';
+          document.getElementById('dateButtonText').textContent = `${currentQueryFrom} → ...`;
+          renderCalendar();
+        } else {
+          selectionState.endDate = dateStr;
+          currentQueryTo = dateStr;
+          document.getElementById('dateButtonText').textContent =
+            currentQueryFrom === currentQueryTo ? currentQueryFrom : `${currentQueryFrom} → ${currentQueryTo}`;
+          renderCalendar();
+          document.getElementById('calendarContainer')?.classList.remove('open');
+          fetchSalesData();
+        }
+      }
+    }
+
+    function formatDateStr(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function setPreset(type, element) {
+      if (element) {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        element.classList.add('active');
+      }
+
+      const today = new Date();
+      let start = new Date(today);
+      let end = new Date(today);
+
+      if (type === 'today') {
+        start = new Date(today);
+        end = new Date(today);
+      } else if (type === 'yesterday') {
+        start = new Date(today);
+        start.setDate(today.getDate() - 1);
+        end = new Date(start);
+      } else if (type === 'week') {
+        const diffSinceSaturday = (today.getDay() + 1) % 7;
+        start = new Date(today);
+        start.setDate(today.getDate() - diffSinceSaturday);
+        end = new Date(today);
+      } else if (type === 'month') {
+        start = new Date(today.getFullYear(), today.getMonth(), 1);
+        end = new Date(today);
+      }
+
+      currentQueryFrom = formatDateStr(start);
+      currentQueryTo = formatDateStr(end);
+      selectionState.startDate = currentQueryFrom;
+      selectionState.endDate = currentQueryTo;
+      viewDate = new Date(end);
+
+      document.getElementById('dateButtonText').textContent =
+        currentQueryFrom === currentQueryTo ? currentQueryFrom : `${currentQueryFrom} → ${currentQueryTo}`;
+      renderCalendar();
+      fetchSalesData();
+    }
+
+    function toggleSortMenu() {
+      const menu = document.getElementById('sortPopoverMenu');
+      const btn = document.getElementById('sortTriggerBtn');
+      if (!menu || !btn) return;
+      const willOpen = !menu.classList.contains('open');
+      document.querySelectorAll('.multi-select-content').forEach(el => el.classList.remove('open'));
+      document.getElementById('calendarContainer')?.classList.remove('open');
+      menu.classList.toggle('open', willOpen);
+      btn.classList.toggle('open', willOpen);
+    }
+
+    function closeSortMenu() {
+      document.getElementById('sortPopoverMenu')?.classList.remove('open');
+      document.getElementById('sortTriggerBtn')?.classList.remove('open');
+    }
+
+    function updateSortUI() {
+      document.querySelectorAll('.sort-option-btn[data-metric]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-metric') === sortMetric);
+      });
+      document.querySelectorAll('.sort-option-btn[data-dir]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-dir') === sortDirection);
+      });
+
+      const metricLabel = sortMetric === 'qty' ? t('sort_metric_qty') : t('sort_metric_sales');
+      const dirLabel = sortDirection === 'asc' ? t('sort_asc') : t('sort_desc');
+      const triggerText = document.getElementById('sortTriggerText');
+      if (triggerText) {
+        triggerText.textContent = `${t('sort_prefix')} ${metricLabel}: ${dirLabel}`;
+      }
+    }
+
+    function selectSortMetric(metric) {
+      if (metric !== 'qty' && metric !== 'sales') return;
+      sortMetric = metric;
+      updateSortUI();
+      renderSalesmenAnalytics();
+    }
+
+    function selectSortDirection(direction) {
+      if (direction !== 'asc' && direction !== 'desc') return;
+      sortDirection = direction;
+      updateSortUI();
+      closeSortMenu();
+      renderSalesmenAnalytics();
+    }
+
+    function compareSalesmenBySortMode(a, b) {
+      const valA = sortMetric === 'qty' ? Number(a.qty || 0) : Number(a.total || 0);
+      const valB = sortMetric === 'qty' ? Number(b.qty || 0) : Number(b.total || 0);
+      return sortDirection === 'asc' ? (valA - valB) : (valB - valA);
+    }
+
+    function updateViewModeTexts() {
+      const labels = {
+        ar: { cards: 'مربعات', table: 'صفوف وأعمدة' },
+        en: { cards: 'Cards', table: 'Rows & Columns' },
+        hi: { cards: 'कार्ड', table: 'पंक्ति और कॉलम' },
+        ur: { cards: 'کارڈز', table: 'قطاریں اور کالم' }
+      };
+      const curr = labels[currentLang] || labels.ar;
+      const txtCards = document.getElementById('txtViewCards');
+      const txtTable = document.getElementById('txtViewTable');
+      if (txtCards) txtCards.textContent = curr.cards;
+      if (txtTable) txtTable.textContent = curr.table;
+    }
+
+    function syncViewModeUI() {
+      const btnCards = document.getElementById('btnViewCards');
+      const btnTable = document.getElementById('btnViewTable');
+      const cardsBox = document.getElementById('salesmen-results');
+      const tableBox = document.getElementById('salesmenTableContainer');
+      if (!btnCards || !btnTable || !cardsBox || !tableBox) return;
+
+      const isTable = currentViewMode === 'table';
+      btnCards.classList.toggle('active', !isTable);
+      btnTable.classList.toggle('active', isTable);
+      cardsBox.classList.toggle('view-hidden', isTable);
+      tableBox.classList.toggle('view-hidden', !isTable);
+      cardsBox.style.setProperty('display', isTable ? 'none' : 'grid', 'important');
+      tableBox.style.setProperty('display', isTable ? 'block' : 'none', 'important');
+    }
+
+    function setViewMode(mode) {
+      currentViewMode = mode === 'table' ? 'table' : 'cards';
+      syncViewModeUI();
+      updateViewModeTexts();
+    }
+
+    async function loadSalesmenNamesMap() {
+      try {
+        const spRes = await fetch(`${SERVER_URL}/api/method/frappe.client.get_list`, {
+          method: "POST",
+          headers: authHeaders,
+          body: JSON.stringify({ doctype: "Sales Person", fields: ["name", "sales_person_name"], limit_page_length: 0 })
         });
-
-        window.addEventListener('DOMContentLoaded', () => {
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW error:', err));
-            }
-            setSalesDateRange('yesterday');
-        });
-
-        function setSalesDateRange(rangeType) {
-            const now = new Date();
-            const year = now.getFullYear();
-            const month = String(now.getMonth() + 1).padStart(2, '0');
-            const day = String(now.getDate()).padStart(2, '0');
-            const todayStr = `${year}-${month}-${day}`;
-
-            let fromStr = todayStr;
-            let toStr = todayStr;
-
-            if (rangeType === 'today') {
-                fromStr = todayStr;
-                toStr = todayStr;
-            } else if (rangeType === 'yesterday') {
-                const yest = new Date();
-                yest.setDate(now.getDate() - 1);
-                fromStr = `${yest.getFullYear()}-${String(yest.getMonth() + 1).padStart(2, '0')}-${String(yest.getDate()).padStart(2, '0')}`;
-                toStr = fromStr;
-            } else if (rangeType === 'week') {
-                const firstDayOfWeek = new Date(now);
-                firstDayOfWeek.setDate(now.getDate() - now.getDay());
-                fromStr = `${firstDayOfWeek.getFullYear()}-${String(firstDayOfWeek.getMonth() + 1).padStart(2, '0')}-${String(firstDayOfWeek.getDate()).padStart(2, '0')}`;
-                toStr = todayStr;
-            } else if (rangeType === 'month') {
-                fromStr = `${year}-${month}-01`;
-                toStr = `${year}-${month}-${new Date(year, month, 0).getDate()}`;
-            } else if (rangeType === 'year') {
-                fromStr = `${year}-01-01`;
-                toStr = `${year}-12-31`;
-            }
-
-            document.getElementById('sales-from-date').value = fromStr;
-            document.getElementById('sales-to-date').value = toStr;
-            fetchSalesData();
+        if (spRes.ok) {
+          const spData = await spRes.json();
+          if (spData.message) {
+            spData.message.forEach(row => {
+              if (row.name && row.sales_person_name) {
+                salesmanNameMap[String(row.name).trim()] = String(row.sales_person_name).trim();
+              }
+            });
+          }
         }
 
-        let salesmanNameMap = {};
+        const empRes = await fetch(`${SERVER_URL}/api/method/frappe.client.get_list`, {
+          method: "POST",
+          headers: authHeaders,
+          body: JSON.stringify({ doctype: "Employee", fields: ["name", "employee_name"], limit_page_length: 0 })
+        });
+        if (empRes.ok) {
+          const empData = await empRes.json();
+          if (empData.message) {
+            empData.message.forEach(row => {
+              if (row.name && row.employee_name) {
+                salesmanNameMap[String(row.name).trim()] = String(row.employee_name).trim();
+              }
+            });
+          }
+        }
+      } catch (_) {}
+    }
 
-        async function loadSalesmenNamesMap() {
+    function resolveSalesmanName(rawId) {
+      if (!rawId) return "Staff";
+      const cleanId = String(rawId).trim();
+      return salesmanNameMap[cleanId] || cleanId;
+    }
+
+    async function frappeGetList(doctype, filters, fields, parent = null) {
+      const payload = {
+        doctype: doctype,
+        filters: filters,
+        fields: fields,
+        limit_page_length: 0
+      };
+      if (parent) payload.parent = parent;
+
+      const res = await fetch(`${SERVER_URL}/api/method/frappe.client.get_list`, {
+        method: "POST",
+        headers: authHeaders,
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`${doctype} (${res.status}): ${errText}`);
+      }
+      const data = await res.json();
+      return data.message || [];
+    }
+
+    function chunkArray(arr, size) {
+      const chunks = [];
+      for (let i = 0; i < arr.length; i += size) {
+        chunks.push(arr.slice(i, i + size));
+      }
+      return chunks;
+    }
+
+    function extractSellerName(itemRow, invoiceHeader) {
+      const itemCandidateFields = [
+        "custom_sales_person",
+        "sales_person",
+        "custom_salesman",
+        "salesman",
+        "custom_seller",
+        "custom_employee",
+        "custom_sales_person_name",
+        "sales_person_name",
+        "custom_salesman_name",
+        "salesman_name",
+        "custom_employee_name",
+        "employee_name",
+        "employee",
+        "user",
+        "owner"
+      ];
+
+      const headerCandidateFields = [
+        "custom_sales_person",
+        "sales_person",
+        "custom_salesman",
+        "salesman",
+        "custom_seller",
+        "custom_employee",
+        "sales_partner"
+      ];
+
+      if (itemRow) {
+        for (const key of itemCandidateFields) {
+          if (itemRow[key] && String(itemRow[key]).trim() !== "") {
+            return resolveSalesmanName(String(itemRow[key]).trim());
+          }
+        }
+      }
+
+      if (invoiceHeader) {
+        for (const key of headerCandidateFields) {
+          if (invoiceHeader[key] && String(invoiceHeader[key]).trim() !== "") {
+            return resolveSalesmanName(String(invoiceHeader[key]).trim());
+          }
+        }
+        if (invoiceHeader.owner && String(invoiceHeader.owner).trim() !== "") {
+          return resolveSalesmanName(String(invoiceHeader.owner).trim());
+        }
+      }
+
+      return resolveSalesmanName("");
+    }
+
+    function formatItemGroup(rawGroup) {
+      if (!rawGroup) return "General Items";
+      let clean = String(rawGroup).trim();
+      let parts = clean.split(/[.\/>\-_\s]+/).filter(Boolean);
+      if (parts.length >= 2) {
+        let second = parts[1];
+        let last = parts[parts.length - 1];
+        if (second.toLowerCase() === last.toLowerCase()) {
+          return capitalize(second);
+        }
+        return `${capitalize(second)} . ${capitalize(last)}`;
+      } else if (parts.length === 1) {
+        return capitalize(parts[0]);
+      }
+      return clean;
+    }
+
+    function capitalize(str) {
+      if (!str) return '';
+      return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+    }
+
+    async function fetchInvoicesAndItemsForDoctype(doctype, fromDate, toDate, branchCode) {
+      const itemDoctype = `${doctype} Item`;
+
+      const allInvoices = await frappeGetList(
+        doctype,
+        [
+          ["docstatus", "=", 1],
+          ["posting_date", ">=", fromDate],
+          ["posting_date", "<=", toDate]
+        ],
+        ["*"]
+      );
+
+      const codeLower = String(branchCode).toLowerCase();
+      const branchInvoices = allInvoices.filter(inv => {
+        const fieldsToCheck = [
+          inv.cost_center,
+          inv.set_warehouse,
+          inv.pos_profile,
+          inv.branch,
+          inv.custom_branch,
+          inv.company_address,
+          inv.naming_series
+        ];
+        return fieldsToCheck.some(val => val && String(val).toLowerCase().includes(codeLower));
+      });
+
+      if (branchInvoices.length === 0) return [];
+
+      const invoiceMap = {};
+      const invoiceNames = [];
+
+      branchInvoices.forEach(inv => {
+        invoiceMap[inv.name] = inv;
+        invoiceNames.push(inv.name);
+      });
+
+      const allItems = [];
+      const chunks = chunkArray(invoiceNames, 150);
+
+      for (const chunk of chunks) {
+        try {
+          const itemsBatch = await frappeGetList(
+            itemDoctype,
+            [["parent", "in", chunk]],
+            ["*"],
+            doctype
+          );
+          allItems.push(...itemsBatch);
+        } catch (e) {
+          const detailPromises = chunk.map(async (invName) => {
             try {
-                const spRes = await fetch(`${SERVER_URL}/api/method/frappe.client.get_list`, {
-                    method: "POST",
-                    headers: authHeaders,
-                    body: JSON.stringify({ doctype: "Sales Person", fields: ["name", "sales_person_name"], limit_page_length: 0 })
-                });
-                if (spRes.ok) {
-                    const spData = await spRes.json();
-                    if (spData.message) {
-                        spData.message.forEach(row => {
-                            if (row.name && row.sales_person_name) {
-                                salesmanNameMap[String(row.name).trim()] = String(row.sales_person_name).trim();
-                            }
-                        });
-                    }
-                }
-
-                const empRes = await fetch(`${SERVER_URL}/api/method/frappe.client.get_list`, {
-                    method: "POST",
-                    headers: authHeaders,
-                    body: JSON.stringify({ doctype: "Employee", fields: ["name", "employee_name"], limit_page_length: 0 })
-                });
-                if (empRes.ok) {
-                    const empData = await empRes.json();
-                    if (empData.message) {
-                        empData.message.forEach(row => {
-                            if (row.name && row.employee_name) {
-                                salesmanNameMap[String(row.name).trim()] = String(row.employee_name).trim();
-                            }
-                        });
-                    }
-                }
-            } catch (e) {
-                console.warn("Could not load salesman name map:", e);
-            }
-        }
-
-        function resolveSalesmanName(rawId) {
-            if (!rawId) return "Staff";
-            const cleanId = String(rawId).trim();
-            return salesmanNameMap[cleanId] || cleanId;
-        }
-
-        async function frappeGetList(doctype, filters, fields, parent = null) {
-            const payload = {
-                doctype: doctype,
-                filters: filters,
-                fields: fields,
-                limit_page_length: 0
-            };
-            if (parent) payload.parent = parent;
-
-            const res = await fetch(`${SERVER_URL}/api/method/frappe.client.get_list`, {
+              const r = await fetch(`${SERVER_URL}/api/method/frappe.client.get`, {
                 method: "POST",
                 headers: authHeaders,
-                body: JSON.stringify(payload)
+                body: JSON.stringify({ doctype: doctype, name: invName })
+              });
+              if (r.ok) {
+                const j = await r.json();
+                return (j.message && j.message.items) ? j.message.items : [];
+              }
+            } catch (_) {}
+            return [];
+          });
+          const resolved = await Promise.all(detailPromises);
+          resolved.forEach(list => allItems.push(...list));
+        }
+      }
+
+      const attributedRows = [];
+      const invoicesWithItems = new Set();
+
+      const salesTeamByInvoice = {};
+      try {
+        const stRows = await frappeGetList(
+          "Sales Team",
+          [["parent", "in", invoiceNames], ["parenttype", "=", doctype]],
+          ["parent", "sales_person", "allocated_percentage", "allocated_amount", "idx"]
+        );
+        stRows.forEach(st => {
+          if (!st.parent || !st.sales_person) return;
+          if (!salesTeamByInvoice[st.parent]) salesTeamByInvoice[st.parent] = [];
+          salesTeamByInvoice[st.parent].push({
+            sales_person: String(st.sales_person).trim(),
+            pct: Number(st.allocated_percentage || 0),
+            amt: Number(st.allocated_amount || 0),
+            idx: Number(st.idx || 999)
+          });
+        });
+        Object.keys(salesTeamByInvoice).forEach(k => {
+          salesTeamByInvoice[k].sort((a, b) => a.idx - b.idx);
+        });
+      } catch (_) {}
+
+      const invoiceItemsGrouped = {};
+      allItems.forEach(it => {
+        if (!it.parent || !invoiceMap[it.parent]) return;
+        if (!invoiceItemsGrouped[it.parent]) invoiceItemsGrouped[it.parent] = [];
+        invoiceItemsGrouped[it.parent].push(it);
+      });
+
+      Object.keys(invoiceItemsGrouped).forEach(parentName => {
+        const inv = invoiceMap[parentName];
+        const rowsForInv = invoiceItemsGrouped[parentName];
+        invoicesWithItems.add(parentName);
+
+        const invNet = Number(inv.net_total || inv.total || 0);
+        const invGrand = Number(inv.grand_total || inv.rounded_total || 0);
+        const vatMultiplier = (invNet !== 0 && invGrand !== 0) ? (invGrand / invNet) : 1;
+
+        const stList = salesTeamByInvoice[parentName] || [];
+        const hasExplicitItemSeller = rowsForInv.some(it => {
+          const itemKeys = ["custom_sales_person", "sales_person", "custom_salesman", "salesman", "custom_seller", "custom_employee", "employee"];
+          return itemKeys.some(k => it[k] && String(it[k]).trim() !== "");
+        });
+
+        rowsForInv.forEach((it, itemIdx) => {
+          const rawAmount = Number(it.net_amount ?? it.amount ?? 0);
+          const itemGrandTotal = rawAmount * vatMultiplier;
+          const itemQty = Number(it.qty || 0);
+
+          let hourStr = "Unknown Hour";
+          if (inv.posting_time) {
+            const parts = String(inv.posting_time).split(":");
+            if (parts.length > 0) {
+              let h = parseInt(parts[0], 10);
+              if (!isNaN(h)) {
+                let ampm = h >= 12 ? "PM" : "AM";
+                let h12 = h % 12 || 12;
+                hourStr = `${String(h12).padStart(2, '0')}:00 ${ampm} (${String(h).padStart(2, '0')}:00)`;
+              }
+            }
+          }
+
+          const itemGroup = formatItemGroup(it.item_group || it.group_name || "General Items");
+
+          if (hasExplicitItemSeller) {
+            const seller = extractSellerName(it, inv);
+            attributedRows.push({
+              invoice_name: parentName,
+              sales_person: seller,
+              qty: itemQty,
+              grand_total: itemGrandTotal,
+              hour: hourStr,
+              item_group: itemGroup
             });
-
-            if (!res.ok) {
-                const errText = await res.text();
-                throw new Error(`${doctype} (${res.status}): ${errText}`);
-            }
-            const data = await res.json();
-            return data.message || [];
-        }
-
-        function chunkArray(arr, size) {
-            const chunks = [];
-            for (let i = 0; i < arr.length; i += size) {
-                chunks.push(arr.slice(i, i + size));
-            }
-            return chunks;
-        }
-
-        function extractSellerName(itemRow, invoiceHeader) {
-            const candidateFields = [
-                "custom_sales_person",
-                "sales_person",
-                "custom_salesman",
-                "salesman",
-                "custom_seller",
-                "custom_employee",
-                "sales_partner"
-            ];
-
-            let rawVal = "";
-            if (itemRow) {
-                for (const key of candidateFields) {
-                    if (itemRow[key] && String(itemRow[key]).trim() !== "") {
-                        rawVal = String(itemRow[key]).trim();
-                        break;
-                    }
-                }
-            }
-
-            if (!rawVal && invoiceHeader) {
-                for (const key of candidateFields) {
-                    if (invoiceHeader[key] && String(invoiceHeader[key]).trim() !== "") {
-                        rawVal = String(invoiceHeader[key]).trim();
-                        break;
-                    }
-                }
-                if (!rawVal && invoiceHeader.owner) rawVal = String(invoiceHeader.owner).trim();
-            }
-
-            return resolveSalesmanName(rawVal);
-        }
-
-        
-        function formatItemGroup(rawGroup) {
-            if (!rawGroup) return "General Items";
-            let clean = String(rawGroup).trim();
-            let parts = clean.split(/[.\/>\-_\s]+/).filter(Boolean);
-            if (parts.length >= 2) {
-                let second = parts[1];
-                let last = parts[parts.length - 1];
-                if (second.toLowerCase() === last.toLowerCase()) {
-                    return capitalize(second);
-                }
-                return `${capitalize(second)} . ${capitalize(last)}`;
-            } else if (parts.length === 1) {
-                return capitalize(parts[0]);
-            }
-            return clean;
-        }
-
-        function capitalize(str) {
-            if (!str) return '';
-            return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
-        }
-
-        async function fetchInvoicesAndItemsForDoctype(doctype, fromDate, toDate, branchCode) {
-            const itemDoctype = `${doctype} Item`;
-
-            const allInvoices = await frappeGetList(
-                doctype,
-                [
-                    ["docstatus", "=", 1],
-                    ["posting_date", ">=", fromDate],
-                    ["posting_date", "<=", toDate]
-                ],
-                ["*"]
-            );
-
-            const codeLower = String(branchCode).toLowerCase();
-            const branchInvoices = allInvoices.filter(inv => {
-                const fieldsToCheck = [
-                    inv.cost_center,
-                    inv.set_warehouse,
-                    inv.pos_profile,
-                    inv.branch,
-                    inv.custom_branch,
-                    inv.company_address,
-                    inv.naming_series
-                ];
-                return fieldsToCheck.some(val => val && String(val).toLowerCase().includes(codeLower));
+          } else if (stList.length > 1 && rowsForInv.length === stList.length) {
+            const matchedSt = stList[itemIdx] || stList[0];
+            attributedRows.push({
+              invoice_name: parentName,
+              sales_person: resolveSalesmanName(matchedSt.sales_person),
+              qty: itemQty,
+              grand_total: itemGrandTotal,
+              hour: hourStr,
+              item_group: itemGroup
             });
-
-            if (branchInvoices.length === 0) return [];
-
-            const invoiceMap = {};
-            const invoiceNames = [];
-            branchInvoices.forEach(inv => {
-                invoiceMap[inv.name] = inv;
-                invoiceNames.push(inv.name);
+          } else if (stList.length > 1) {
+            const totalPct = stList.reduce((acc, s) => acc + (s.pct > 0 ? s.pct : 0), 0);
+            stList.forEach(st => {
+              const ratio = totalPct > 0 ? (st.pct / totalPct) : (1 / stList.length);
+              attributedRows.push({
+                invoice_name: parentName,
+                sales_person: resolveSalesmanName(st.sales_person),
+                qty: itemQty * ratio,
+                grand_total: itemGrandTotal * ratio,
+                hour: hourStr,
+                item_group: itemGroup
+              });
             });
-
-            const allItems = [];
-            const chunks = chunkArray(invoiceNames, 150);
-
-            for (const chunk of chunks) {
-                try {
-                    const itemsBatch = await frappeGetList(
-                        itemDoctype,
-                        [["parent", "in", chunk]],
-                        ["*"],
-                        doctype
-                    );
-                    allItems.push(...itemsBatch);
-                } catch (e) {
-                    const detailPromises = chunk.map(async (invName) => {
-                        try {
-                            const r = await fetch(`${SERVER_URL}/api/method/frappe.client.get`, {
-                                method: "POST",
-                                headers: authHeaders,
-                                body: JSON.stringify({ doctype: doctype, name: invName })
-                            });
-                            if (r.ok) {
-                                const j = await r.json();
-                                return (j.message && j.message.items) ? j.message.items : [];
-                            }
-                        } catch (_) {}
-                        return [];
-                    });
-                    const resolved = await Promise.all(detailPromises);
-                    resolved.forEach(list => allItems.push(...list));
-                }
-            }
-
-            const attributedRows = [];
-            const invoicesWithItems = new Set();
-
-            allItems.forEach(it => {
-                const parentName = it.parent;
-                const inv = invoiceMap[parentName];
-                if (!inv) return;
-
-                invoicesWithItems.add(parentName);
-
-                const invNet = Number(inv.net_total || inv.total || 0);
-                const invGrand = Number(inv.grand_total || inv.rounded_total || 0);
-                const vatMultiplier = (invNet !== 0 && invGrand !== 0) ? (invGrand / invNet) : 1;
-
-                const rawAmount = Number(it.net_amount ?? it.amount ?? 0);
-                const itemGrandTotal = rawAmount * vatMultiplier;
-                const seller = extractSellerName(it, inv);
-                
-                // استخراج الساعة (Hour) من posting_time (مثال: "14:35:22" -> "02:00 PM" أو "14:00")
-                let hourStr = "Unknown Hour";
-                if (inv.posting_time) {
-                    const parts = String(inv.posting_time).split(":");
-                    if (parts.length > 0) {
-                        let h = parseInt(parts[0], 10);
-                        if (!isNaN(h)) {
-                            let ampm = h >= 12 ? "PM" : "AM";
-                            let h12 = h % 12 || 12;
-                            hourStr = `${String(h12).padStart(2, '0')}:00 ${ampm} (${String(h).padStart(2, '0')}:00)`;
-                        }
-                    }
-                }
-
-                // استخراج المجموعة / التصنيف (Item Group)
-                let itemGroup = formatItemGroup(it.item_group || it.group_name || "General Items");
-
-                attributedRows.push({
-                    invoice_name: parentName,
-                    sales_person: seller,
-                    qty: Number(it.qty || 0),
-                    grand_total: itemGrandTotal,
-                    hour: hourStr,
-                    item_group: itemGroup
-                });
+          } else {
+            const seller = extractSellerName(it, inv);
+            attributedRows.push({
+              invoice_name: parentName,
+              sales_person: seller,
+              qty: itemQty,
+              grand_total: itemGrandTotal,
+              hour: hourStr,
+              item_group: itemGroup
             });
+          }
+        });
+      });
 
-            branchInvoices.forEach(inv => {
-                if (!invoicesWithItems.has(inv.name)) {
-                    let hourStr = "Unknown Hour";
-                    if (inv.posting_time) {
-                        const parts = String(inv.posting_time).split(":");
-                        if (parts.length > 0) {
-                            let h = parseInt(parts[0], 10);
-                            if (!isNaN(h)) {
-                                let ampm = h >= 12 ? "PM" : "AM";
-                                let h12 = h % 12 || 12;
-                                hourStr = `${String(h12).padStart(2, '0')}:00 ${ampm} (${String(h).padStart(2, '0')}:00)`;
-                            }
-                        }
-                    }
+      branchInvoices.forEach(inv => {
+        if (!invoicesWithItems.has(inv.name)) {
+          let hourStr = "Unknown Hour";
+          if (inv.posting_time) {
+            const parts = String(inv.posting_time).split(":");
+            if (parts.length > 0) {
+              let h = parseInt(parts[0], 10);
+              if (!isNaN(h)) {
+                let ampm = h >= 12 ? "PM" : "AM";
+                let h12 = h % 12 || 12;
+                hourStr = `${String(h12).padStart(2, '0')}:00 ${ampm} (${String(h).padStart(2, '0')}:00)`;
+              }
+            }
+          }
 
-                    attributedRows.push({
-                        invoice_name: inv.name,
-                        sales_person: extractSellerName(null, inv),
-                        qty: Number(inv.total_qty || 0),
-                        grand_total: Number(inv.grand_total || inv.total || 0),
-                        hour: hourStr,
-                        item_group: "General Items"
-                    });
-                }
+          attributedRows.push({
+            invoice_name: inv.name,
+            sales_person: extractSellerName(null, inv),
+            qty: Number(inv.total_qty || 0),
+            grand_total: Number(inv.grand_total || inv.total || 0),
+            hour: hourStr,
+            item_group: "General Items"
+          });
+        }
+      });
+
+      return attributedRows;
+    }
+
+    async function fetchSalesData() {
+      if (!currentQueryFrom || !currentQueryTo) return;
+      updateBranchLabels();
+
+      const totalContainer = document.getElementById('sales-total-val');
+      const countContainer = document.getElementById('sales-count-val');
+      const salesmenCountEl = document.getElementById('kpiSalesmenCount');
+      const salesmenContainer = document.getElementById('salesmen-results');
+      const tbody = document.getElementById('salesmenTableBody');
+      const statusText = document.getElementById('syncStatusText');
+
+      const savedEmail = localStorage.getItem('erp_user_email') || "";
+      const branchInfo = getBranchInfo(savedEmail);
+
+      totalContainer.textContent = "...";
+      countContainer.textContent = "...";
+      if (salesmenCountEl) salesmenCountEl.textContent = "...";
+      if (statusText) statusText.textContent = t('status_loading');
+      if (salesmenContainer) {
+        salesmenContainer.innerHTML = `<div class="status-msg">${t('status_loading')}</div>`;
+      }
+      if (tbody) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:24px;">${t('status_loading')}</td></tr>`;
+      }
+
+      try {
+        if (Object.keys(salesmanNameMap).length === 0) {
+          await loadSalesmenNamesMap();
+        }
+
+        const [posRows, salesRows] = await Promise.all([
+          fetchInvoicesAndItemsForDoctype("POS Invoice", currentQueryFrom, currentQueryTo, branchInfo.code).catch(() => []),
+          fetchInvoicesAndItemsForDoctype("Sales Invoice", currentQueryFrom, currentQueryTo, branchInfo.code).catch(() => [])
+        ]);
+
+        let allAttributedItems = [...posRows, ...salesRows];
+
+        if (allAttributedItems.length === 0) {
+          const fallbackRes = await fetch(`${SERVER_URL}/api/method/get_branch_sales_summary`, {
+            method: "POST",
+            headers: authHeaders,
+            body: JSON.stringify({ from_date: currentQueryFrom, to_date: currentQueryTo, branch_code: branchInfo.code })
+          });
+
+          if (fallbackRes.ok) {
+            const fbJson = await fallbackRes.json();
+            const fbMsg = fbJson.message || { pos: [], sales: [] };
+            const fbInvoices = [...(fbMsg.pos || []), ...(fbMsg.sales || [])];
+
+            fbInvoices.forEach(inv => {
+              allAttributedItems.push({
+                invoice_name: inv.name,
+                sales_person: extractSellerName(null, inv),
+                qty: Number(inv.total_qty || 0),
+                grand_total: Number(inv.grand_total ?? inv.calculated_grand_total ?? inv.total ?? 0),
+                hour: "All Day",
+                item_group: "General"
+              });
             });
-
-            return attributedRows;
+          }
         }
 
-        async function fetchSalesData() {
-            const totalContainer = document.getElementById('sales-total-val');
-            const countContainer = document.getElementById('sales-count-val');
-            const salesmenContainer = document.getElementById('salesmen-results');
-            const branchSubtitle = document.getElementById('sales-branch-name-subtitle');
+        allAttributedItemsCache = allAttributedItems.filter(row => {
+          const seller = (row.sales_person || "Staff").trim();
+          const sellerLower = seller.toLowerCase();
+          return !(sellerLower.includes('specialist') || sellerLower.includes('api') || sellerLower.includes('admin'));
+        });
 
-            const savedEmail = localStorage.getItem('erp_user_email') || "";
-            const branchInfo = getBranchInfo(savedEmail);
-            branchSubtitle.innerText = `Assigned Branch: ${branchInfo.name} (Code: ${branchInfo.code})`;
+        populateSalesmanFilter();
+        renderSalesmenAnalytics();
 
-            const fromDate = document.getElementById('sales-from-date').value;
-            const toDate = document.getElementById('sales-to-date').value;
+        if (statusText) statusText.textContent = t('status_ready');
+      } catch (err) {
+        console.error(err);
+        if (statusText) statusText.textContent = t('status_ready');
+        if (salesmenContainer) {
+          salesmenContainer.innerHTML = `<div class="status-msg">${err.message}</div>`;
+        }
+      }
+    }
 
-            totalContainer.innerText = "Calculating...";
-            countContainer.innerText = "...";
-            salesmenContainer.innerHTML = `<p class="text-indigo-600 text-xs animate-pulse"><i class="fa-solid fa-spinner fa-spin ml-2"></i> Loading salesman performance & breakdowns...</p>`;
+    function populateSalesmanFilter() {
+      const namesSet = new Set();
+      allAttributedItemsCache.forEach(row => {
+        namesSet.add((row.sales_person || "Staff").trim());
+      });
 
-            try {
-                if (Object.keys(salesmanNameMap).length === 0) {
-                    await loadSalesmenNamesMap();
-                }
+      const container = document.getElementById('salesmanContent');
+      if (!container) return;
+      container.innerHTML = '';
 
-                const [posRows, salesRows] = await Promise.all([
-                    fetchInvoicesAndItemsForDoctype("POS Invoice", fromDate, toDate, branchInfo.code).catch(() => []),
-                    fetchInvoicesAndItemsForDoctype("Sales Invoice", fromDate, toDate, branchInfo.code).catch(() => [])
-                ]);
+      const allDiv = document.createElement('label');
+      allDiv.className = 'checkbox-item';
+      allDiv.innerHTML = `<input type="checkbox" data-role="select-all" checked onchange="toggleSelectAllSalesmen(this)"> <b>${t('text_select_all')}</b>`;
+      container.appendChild(allDiv);
 
-                let allAttributedItems = [...posRows, ...salesRows];
+      Array.from(namesSet).sort().forEach(name => {
+        const safeVal = String(name).replace(/"/g, '&quot;');
+        const lbl = document.createElement('label');
+        lbl.className = 'checkbox-item';
+        lbl.innerHTML = `<input type="checkbox" data-role="salesman-item" value="${safeVal}" checked onchange="updateSalesmanFilterSelection()"> <span>${name}</span>`;
+        container.appendChild(lbl);
+      });
 
-                if (allAttributedItems.length === 0) {
-                    const fallbackRes = await fetch(`${SERVER_URL}/api/method/get_branch_sales_summary`, {
-                        method: "POST",
-                        headers: authHeaders,
-                        body: JSON.stringify({ from_date: fromDate, to_date: toDate, branch_code: branchInfo.code })
-                    });
+      updateSalesmanFilterLabels();
+    }
 
-                    if (fallbackRes.ok) {
-                        const fbJson = await fallbackRes.json();
-                        const fbMsg = fbJson.message || { pos: [], sales: [] };
-                        const fbInvoices = [...(fbMsg.pos || []), ...(fbMsg.sales || [])];
+    function toggleSelectAllSalesmen(masterCb) {
+      const items = document.querySelectorAll('#salesmanContent input[data-role="salesman-item"]');
+      items.forEach(cb => {
+        cb.checked = masterCb.checked;
+      });
+      updateSalesmanFilterSelection();
+    }
 
-                        fbInvoices.forEach(inv => {
-                            allAttributedItems.push({
-                                invoice_name: inv.name,
-                                sales_person: extractSellerName(null, inv),
-                                qty: Number(inv.total_qty || 0),
-                                grand_total: Number(inv.grand_total ?? inv.calculated_grand_total ?? inv.total ?? 0),
-                                hour: "All Day",
-                                item_group: "General"
-                            });
-                        });
-                    }
-                }
+    function updateSalesmanFilterLabels() {
+      const items = Array.from(document.querySelectorAll('#salesmanContent input[data-role="salesman-item"]'));
+      const selectAllCb = document.querySelector('#salesmanContent input[data-role="select-all"]');
+      const checked = items.filter(cb => cb.checked);
+      const btnText = document.getElementById('salesmanBtnText');
 
-                const salesmenMap = {};
-                const allUniqueInvoices = new Set();
-                let validTotalSales = 0;
+      if (selectAllCb && items.length > 0) {
+        selectAllCb.checked = checked.length === items.length;
+      }
 
-                allAttributedItems.forEach(row => {
-                    const seller = (row.sales_person || "Staff").trim();
-                    const sellerLower = seller.toLowerCase();
+      if (btnText) {
+        if (items.length === 0 || checked.length === items.length) {
+          btnText.textContent = t('text_all_selected');
+        } else if (checked.length === 0) {
+          btnText.textContent = `${t('text_selected_count')} (0)`;
+        } else {
+          btnText.textContent = `${t('text_selected_count')} (${checked.length})`;
+        }
+      }
+    }
 
-                    if (sellerLower.includes('specialist') || sellerLower.includes('api') || sellerLower.includes('admin')) {
-                        return;
-                    }
+    function updateSalesmanFilterSelection() {
+      updateSalesmanFilterLabels();
+      renderSalesmenAnalytics();
+    }
 
-                    const grandVal = Number(row.grand_total || 0);
-                    const qtyVal = Number(row.qty || 0);
-                    const invId = row.invoice_name;
-                    const hour = row.hour || "Unknown Hour";
-                    const group = row.item_group || "General Items";
+    function getSelectedSalesmen() {
+      const items = Array.from(document.querySelectorAll('#salesmanContent input[data-role="salesman-item"]'));
+      return items.filter(cb => cb.checked).map(cb => cb.value);
+    }
 
-                    validTotalSales += grandVal;
-                    if (invId) allUniqueInvoices.add(invId);
+    function extractHourSortKey(hourLabel) {
+      const m = String(hourLabel || '').match(/\((\d{1,2}):00\)/);
+      if (m) return parseInt(m[1], 10);
+      const m2 = String(hourLabel || '').match(/^(\d{1,2}):00/);
+      return m2 ? parseInt(m2[1], 10) : 99;
+    }
 
-                    if (!salesmenMap[seller]) {
-                        salesmenMap[seller] = {
-                            invoices: new Set(),
-                            total: 0,
-                            qty: 0,
-                            hourlyMap: {},
-                            groupMap: {}
-                        };
-                    }
-                    if (invId) salesmenMap[seller].invoices.add(invId);
-                    salesmenMap[seller].total += grandVal;
-                    salesmenMap[seller].qty += qtyVal;
+    function renderSalesmenAnalytics() {
+      syncViewModeUI();
+      updateViewModeTexts();
 
-                    // Hourly aggregation
-                    if (!salesmenMap[seller].hourlyMap[hour]) {
-                        salesmenMap[seller].hourlyMap[hour] = { total: 0, qty: 0 };
-                    }
-                    salesmenMap[seller].hourlyMap[hour].total += grandVal;
-                    salesmenMap[seller].hourlyMap[hour].qty += qtyVal;
+      const totalContainer = document.getElementById('sales-total-val');
+      const countContainer = document.getElementById('sales-count-val');
+      const salesmenCountEl = document.getElementById('kpiSalesmenCount');
+      const container = document.getElementById('salesmen-results');
+      const thead = document.getElementById('salesmenTableHead');
+      const tbody = document.getElementById('salesmenTableBody');
+      const tfoot = document.getElementById('salesmenTableFoot');
 
-                    // Group aggregation
-                    if (!salesmenMap[seller].groupMap[group]) {
-                        salesmenMap[seller].groupMap[group] = { total: 0, qty: 0 };
-                    }
-                    salesmenMap[seller].groupMap[group].total += grandVal;
-                    salesmenMap[seller].groupMap[group].qty += qtyVal;
-                });
+      const selectedSalesmen = getSelectedSalesmen();
+      const hasFilterCheckbox = document.querySelectorAll('#salesmanContent input[data-role="salesman-item"]').length > 0;
 
-                totalContainer.innerText = `${validTotalSales.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR`;
-                countContainer.innerText = allUniqueInvoices.size;
+      const filteredRows = allAttributedItemsCache.filter(row => {
+        if (!hasFilterCheckbox) return true;
+        return selectedSalesmen.includes((row.sales_person || "Staff").trim());
+      });
 
-                const sortedSalesmen = Object.keys(salesmenMap).map(key => ({
-                    name: key,
-                    count: salesmenMap[key].invoices.size,
-                    total: salesmenMap[key].total,
-                    qty: salesmenMap[key].qty,
-                    hourlyMap: salesmenMap[key].hourlyMap,
-                    groupMap: salesmenMap[key].groupMap
-                })).sort((a, b) => b.total - a.total);
+      const salesmenMap = {};
+      const allUniqueInvoices = new Set();
+      let validTotalSales = 0;
+      let validTotalQty = 0;
 
-                if (sortedSalesmen.length > 0) {
-                    let html = `<div class="grid grid-cols-1 md:grid-cols-3 gap-4">`;
+      filteredRows.forEach(row => {
+        const name = (row.sales_person || "Staff").trim();
+        const grandVal = Number(row.grand_total || 0);
+        const qtyVal = Number(row.qty || 0);
+        const invId = row.invoice_name;
+        const grp = row.item_group || "General Items";
+        const hr = row.hour || "Unknown Hour";
 
-                    sortedSalesmen.forEach((sm, idx) => {
-                        let rankBadge = '';
-                        let cardBorder = 'border-slate-200';
-                        let rankBg = 'bg-slate-100 text-slate-700';
+        validTotalSales += grandVal;
+        validTotalQty += qtyVal;
+        if (invId) allUniqueInvoices.add(invId);
 
-                        if (idx === 0) {
-                            rankBadge = `<span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-300">🏆 #1 Top Seller</span>`;
-                            cardBorder = 'border-amber-300 shadow-md bg-gradient-to-b from-amber-50/40 to-white';
-                            rankBg = 'bg-amber-500 text-white';
-                        } else if (idx === 1) {
-                            rankBadge = `<span class="bg-slate-200 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-slate-300">🥈 #2 Rank</span>`;
-                            cardBorder = 'border-slate-300 shadow-sm';
-                            rankBg = 'bg-slate-400 text-white';
-                        } else if (idx === 2) {
-                            rankBadge = `<span class="bg-orange-100 text-orange-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-orange-200">🥉 #3 Rank</span>`;
-                            cardBorder = 'border-orange-200 shadow-sm';
-                            rankBg = 'bg-orange-400 text-white';
-                        } else {
-                            rankBadge = `<span class="text-slate-400 text-[10px] font-bold">#${idx+1} Rank</span>`;
-                        }
+        if (!salesmenMap[name]) {
+          salesmenMap[name] = {
+            name: name,
+            invoices: new Set(),
+            total: 0,
+            qty: 0,
+            hourly: {},
+            groups: {}
+          };
+        }
+        if (invId) salesmenMap[name].invoices.add(invId);
+        salesmenMap[name].total += grandVal;
+        salesmenMap[name].qty += qtyVal;
 
-                        // إنشاء معرف آمن للاستخدام في دوال الـ Toggle
-                        let safeId = `seller_${idx}_${Math.abs(hashCode(sm.name))}`;
+        if (!salesmenMap[name].hourly[hr]) {
+          salesmenMap[name].hourly[hr] = { total: 0, qty: 0 };
+        }
+        salesmenMap[name].hourly[hr].total += grandVal;
+        salesmenMap[name].hourly[hr].qty += qtyVal;
 
-                        // توليد محتوى قائمة الساعات
-                        let hourlyHtml = '';
-                        const sortedHours = Object.keys(sm.hourlyMap).sort();
-                        if (sortedHours.length > 0) {
-                            sortedHours.forEach(h => {
-                                let hData = sm.hourlyMap[h];
-                                hourlyHtml += `
-                                    <div class="flex justify-between items-center py-1 border-b border-slate-100 last:border-0 text-[11px]">
-                                        <span class="font-semibold text-slate-600"><i class="fa-regular fa-clock mr-1"></i> ${h}</span>
-                                        <div class="text-right">
-                                            <span class="font-bold text-emerald-600">${hData.total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR</span>
-                                            <span class="text-slate-400 text-[10px] block">(${hData.qty} pcs)</span>
-                                        </div>
-                                    </div>
-                                `;
-                            });
-                        } else {
-                            hourlyHtml = `<p class="text-slate-400 text-[11px]">No hourly data.</p>`;
-                        }
+        if (!salesmenMap[name].groups[grp]) {
+          salesmenMap[name].groups[grp] = { total: 0, qty: 0 };
+        }
+        salesmenMap[name].groups[grp].total += grandVal;
+        salesmenMap[name].groups[grp].qty += qtyVal;
+      });
 
-                        // توليد محتوى قائمة المجموعات / التصنيفات
-                        let groupHtml = '';
-                        const sortedGroups = Object.keys(sm.groupMap).sort((a, b) => sm.groupMap[b].total - sm.groupMap[a].total);
-                        if (sortedGroups.length > 0) {
-                            sortedGroups.forEach(g => {
-                                let gData = sm.groupMap[g];
-                                groupHtml += `
-                                    <div class="flex justify-between items-center py-1 border-b border-slate-100 last:border-0 text-[11px]">
-                                        <span class="font-semibold text-slate-600"><i class="fa-solid fa-tag mr-1"></i> ${g}</span>
-                                        <div class="text-right">
-                                            <span class="font-bold text-emerald-600">${gData.total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR</span>
-                                            <span class="text-slate-400 text-[10px] block">(${gData.qty} pcs)</span>
-                                        </div>
-                                    </div>
-                                `;
-                            });
-                        } else {
-                            groupHtml = `<p class="text-slate-400 text-[11px]">No group data.</p>`;
-                        }
+      totalContainer.textContent = formatSAR(validTotalSales);
+      countContainer.textContent = String(allUniqueInvoices.size);
 
-                        html += `
-                            <div class="bg-white p-5 rounded-2xl border ${cardBorder} flex flex-col justify-between hover:shadow-lg transition">
-                                <div>
-                                    <div class="flex items-center justify-between mb-3">
-                                        <div class="flex items-center gap-2">
-                                            <div class="w-8 h-8 ${rankBg} rounded-xl flex items-center justify-center font-black text-xs shadow-sm">
-                                                #${idx+1}
-                                            </div>
-                                            <span class="text-xs font-bold text-slate-500">Rank</span>
-                                        </div>
-                                        ${rankBadge}
-                                    </div>
+      const salesmenList = Object.values(salesmenMap).map(s => ({
+        name: s.name,
+        count: s.invoices.size,
+        total: s.total,
+        qty: s.qty,
+        hourly: s.hourly,
+        groups: s.groups
+      }));
 
-                                    <div class="mb-3 p-2.5 bg-slate-50 rounded-xl border border-slate-100">
-                                        <p class="text-[10px] text-slate-400 font-semibold mb-0.5">Salesman Name</p>
-                                        <h4 class="font-black text-slate-900 text-sm line-clamp-2" title="${sm.name}">
-                                            <i class="fa-solid fa-user-tie text-indigo-500 mr-1.5"></i> ${sm.name}
-                                        </h4>
-                                    </div>
-                                </div>
+      if (salesmenCountEl) salesmenCountEl.textContent = String(salesmenList.length);
 
-                                <div>
-                                    <div class="pt-3 border-t border-slate-100 space-y-2">
-                                        <div class="flex justify-between items-center text-xs">
-                                            <span class="text-slate-500 font-semibold"><i class="fa-solid fa-file-invoice text-slate-400"></i> Invoices Participated:</span>
-                                            <span class="font-bold text-slate-800">${sm.count}</span>
-                                        </div>
-                                        <div class="flex justify-between items-center text-xs">
-                                            <span class="text-slate-500 font-semibold"><i class="fa-solid fa-box-open text-slate-400"></i> Quantity:</span>
-                                            <span class="font-bold text-blue-600">${sm.qty} pcs</span>
-                                        </div>
-                                        <div class="flex justify-between items-center text-xs pt-1 border-t border-dashed border-slate-100">
-                                            <span class="text-slate-500 font-bold">Grand Total:</span>
-                                            <span class="font-black text-sm text-emerald-600">${sm.total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR</span>
-                                        </div>
-                                    </div>
+      if (!salesmenList.length) {
+        if (container) container.innerHTML = `<div class="status-msg">${t('status_no_data')}</div>`;
+        if (thead) thead.innerHTML = '';
+        if (tbody) tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:24px;">${t('status_no_data')}</td></tr>`;
+        if (tfoot) tfoot.innerHTML = '';
+        return;
+      }
 
-                                    <!-- الأزرار التفاعلية (ساعة / مجموعة) -->
-                                    <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2">
-                                        <button onclick="toggleBreakdown('${safeId}', 'hourly')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[11px] py-2 px-2 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
-                                            <i class="fa-solid fa-clock"></i> Hourly Sales
-                                        </button>
-                                        <button onclick="toggleBreakdown('${safeId}', 'group')" class="bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-[11px] py-2 px-2 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
-                                            <i class="fa-solid fa-layer-group"></i> Sales by Group
-                                        </button>
-                                    </div>
+      const topSellerBySales = [...salesmenList].sort((a, b) => b.total - a.total)[0];
+      const topSellerName = topSellerBySales ? topSellerBySales.name : '';
 
-                                    <!-- قائمة مبيعات بالساعة (مخفية) -->
-                                    <div id="hourly-${safeId}" class="hidden mt-3 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1">
-                                        <p class="font-bold text-indigo-700 border-b border-indigo-200 pb-1.5 mb-1.5 flex items-center justify-between">
-                                            <span><i class="fa-solid fa-clock mr-1"></i> Hourly Breakdown</span>
-                                            <span class="text-[10px] text-slate-400 font-normal">By Posting Time</span>
-                                        </p>
-                                        <div class="max-h-36 overflow-y-auto space-y-1 pr-1">
-                                            ${hourlyHtml}
-                                        </div>
-                                    </div>
+      const sortedSalesmen = [...salesmenList].sort(compareSalesmenBySortMode);
 
-                                    <!-- قائمة مبيعات بالمجموعة / التصنيف (مخفية) -->
-                                    <div id="group-${safeId}" class="hidden mt-3 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1">
-                                        <p class="font-bold text-amber-700 border-b border-amber-200 pb-1.5 mb-1.5 flex items-center justify-between">
-                                            <span><i class="fa-solid fa-layer-group mr-1"></i> Group Breakdown</span>
-                                            <span class="text-[10px] text-slate-400 font-normal">By Item Category</span>
-                                        </p>
-                                        <div class="max-h-36 overflow-y-auto space-y-1 pr-1">
-                                            ${groupHtml}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        `;
-                    });
+      let cardsHtml = '';
+      let tableRowsHtml = '';
 
-                    html += `</div>`;
-                    salesmenContainer.innerHTML = html;
-                } else {
-                    salesmenContainer.innerHTML = `<p class="text-amber-600 text-xs p-3 bg-amber-50 rounded-xl">No sales registered for this period.</p>`;
-                }
-            } catch (err) {
-                console.error(err);
-                salesmenContainer.innerHTML = `<p class="text-red-500 text-xs p-3 bg-red-50 rounded-xl border border-red-200"><b>Error loading sales data:</b> ${err.message}</p>`;
-            }
+      sortedSalesmen.forEach((s, idx) => {
+        const safeId = `seller_${idx}_${Math.abs(hashCode(s.name))}`;
+        const activeTab = openBreakdownState[safeId] || null;
+        const isTop = s.name === topSellerName;
+        const badgeClass = isTop ? 'rank-pill-badge top-1' : 'rank-pill-badge';
+        const badgeText = isTop ? `🏆 ${t('top_seller_badge')}` : `${t('rank_label')} #${idx + 1}`;
+
+        const hourlyEntries = Object.entries(s.hourly || {}).sort((a, b) => extractHourSortKey(a[0]) - extractHourSortKey(b[0]));
+        const groupEntries = Object.entries(s.groups || {}).sort((a, b) => b[1].total - a[1].total);
+
+        const hourlyHtml = hourlyEntries.length
+          ? hourlyEntries.map(([hr, val]) => `
+              <div class="supplier-node">
+                <div class="supplier-name">
+                  <span><i class="fa-regular fa-clock" style="color:#1d74ff; margin-inline-end:4px;"></i> ${hr}</span>
+                </div>
+                <div class="supplier-node-metrics">
+                  <div class="supplier-metric-cell g-sales">
+                    <span>${t('grand_total_label')}</span>
+                    <b>${formatSAR(val.total)}</b>
+                  </div>
+                  <div class="supplier-metric-cell g-qty">
+                    <span>${t('qty_label')}</span>
+                    <b>${formatQty(val.qty)}</b>
+                  </div>
+                </div>
+              </div>
+            `).join('')
+          : `<div class="status-msg" style="padding:12px;">${t('no_hourly')}</div>`;
+
+        const groupsHtml = groupEntries.length
+          ? groupEntries.map(([grp, val]) => `
+              <div class="supplier-node">
+                <div class="supplier-name">
+                  <span><i class="fa-solid fa-layer-group" style="color:#059669; margin-inline-end:4px;"></i> ${grp}</span>
+                </div>
+                <div class="supplier-node-metrics">
+                  <div class="supplier-metric-cell g-sales">
+                    <span>${t('grand_total_label')}</span>
+                    <b>${formatSAR(val.total)}</b>
+                  </div>
+                  <div class="supplier-metric-cell g-qty">
+                    <span>${t('qty_label')}</span>
+                    <b>${formatQty(val.qty)}</b>
+                  </div>
+                </div>
+              </div>
+            `).join('')
+          : `<div class="status-msg" style="padding:12px;">${t('no_group')}</div>`;
+
+        let breakdownBodyHtml = '';
+        if (activeTab === 'hourly') {
+          breakdownBodyHtml = `
+            <div class="gender-accordion open">
+              <div class="gender-header" onclick="toggleBreakdown('${safeId}', 'hourly')">
+                <span class="gender-title">
+                  <i class="fa-regular fa-clock" style="color:#1d74ff;"></i>
+                  <span>${t('hourly_title')}</span>
+                </span>
+                <span style="font-size:11px; color:var(--text-muted);">${t('hourly_sub')}</span>
+              </div>
+              <div class="gender-body">${hourlyHtml}</div>
+            </div>
+          `;
+        } else if (activeTab === 'group') {
+          breakdownBodyHtml = `
+            <div class="gender-accordion open">
+              <div class="gender-header" onclick="toggleBreakdown('${safeId}', 'group')">
+                <span class="gender-title">
+                  <i class="fa-solid fa-layer-group" style="color:#059669;"></i>
+                  <span>${t('group_title')}</span>
+                </span>
+                <span style="font-size:11px; color:var(--text-muted);">${t('group_sub')}</span>
+              </div>
+              <div class="gender-body">${groupsHtml}</div>
+            </div>
+          `;
         }
 
-        // دالة مساعدة لفتح وإغلاق القوائم المنسدلة لكل موظف
-        function toggleBreakdown(id, type) {
-            const hourlyEl = document.getElementById(`hourly-${id}`);
-            const groupEl = document.getElementById(`group-${id}`);
+        cardsHtml += `
+          <div class="tree-group-card ${activeTab ? 'open' : ''}">
+            <div class="tree-group-header">
+              <div class="tree-group-top-row">
+                <div class="tree-group-title">
+                  <i class="fa-solid fa-user-tie"></i>
+                  <span>${s.name}</span>
+                </div>
+                <span class="${badgeClass}">${badgeText}</span>
+              </div>
 
-            if (type === 'hourly') {
-                if (hourlyEl.classList.contains('hidden')) {
-                    hourlyEl.classList.remove('hidden');
-                    groupEl.classList.add('hidden');
-                } else {
-                    hourlyEl.classList.add('hidden');
-                }
-            } else if (type === 'group') {
-                if (groupEl.classList.contains('hidden')) {
-                    groupEl.classList.remove('hidden');
-                    hourlyEl.classList.add('hidden');
-                } else {
-                    groupEl.classList.add('hidden');
-                }
-            }
-        }
+              <div class="group-metrics-grid">
+                <div class="metric-badge-card box-sales">
+                  <label>${t('grand_total_label')}</label>
+                  <b>${formatSAR(s.total)}</b>
+                </div>
+                <div class="metric-badge-card box-qty">
+                  <label>${t('qty_label')}</label>
+                  <b>${formatQty(s.qty)}</b>
+                </div>
+              </div>
 
-        function hashCode(str) {
-            let hash = 0;
-            for (let i = 0; i < str.length; i++) {
-                hash = ((hash << 5) - hash) + str.charCodeAt(i);
-                hash |= 0;
-            }
-            return hash;
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; font-weight:800; color:var(--text-muted);">
+                <span><i class="fa-solid fa-file-invoice" style="color:#1d74ff; margin-inline-end:4px;"></i> ${t('invoices_label')}</span>
+                <b style="color:var(--text-main);">${s.count}</b>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; padding-top:2px;">
+                <button type="button" class="sort-option-btn ${activeTab === 'hourly' ? 'active' : ''}" onclick="toggleBreakdown('${safeId}', 'hourly')">
+                  <i class="fa-regular fa-clock"></i>
+                  <span>${t('btn_hourly')}</span>
+                </button>
+                <button type="button" class="sort-option-btn ${activeTab === 'group' ? 'active' : ''}" onclick="toggleBreakdown('${safeId}', 'group')">
+                  <i class="fa-solid fa-layer-group"></i>
+                  <span>${t('btn_by_group')}</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="tree-group-body" style="display:${activeTab ? 'flex' : 'none'};">
+              ${breakdownBodyHtml}
+            </div>
+          </div>
+        `;
+
+        const isExpandedInTable = Boolean(activeTab);
+        tableRowsHtml += `
+          <tr class="expandable-row" onclick="toggleBreakdown('${safeId}', 'group')">
+            <td>
+              <span class="row-caret">${isExpandedInTable ? '▼' : '◀'}</span>
+              <i class="fa-solid fa-user-tie" style="color:#1d74ff; margin-inline-end:5px;"></i>
+              ${s.name}
+            </td>
+            <td>${s.count}</td>
+            <td><span class="tbl-pill-qty">${formatQty(s.qty)}</span></td>
+            <td class="tbl-pill-sales">${formatSAR(s.total)}</td>
+          </tr>
+        `;
+
+        if (isExpandedInTable) {
+          groupEntries.forEach(([grp, val]) => {
+            tableRowsHtml += `
+              <tr class="sub-row">
+                <td style="padding-inline-start:34px;">
+                  <i class="fa-solid fa-layer-group" style="color:#059669; margin-inline-end:5px;"></i>
+                  ${grp}
+                </td>
+                <td>-</td>
+                <td><span class="tbl-pill-qty">${formatQty(val.qty)}</span></td>
+                <td class="tbl-pill-sales">${formatSAR(val.total)}</td>
+              </tr>
+            `;
+          });
         }
-    </script>
+      });
+
+      if (container) container.innerHTML = cardsHtml;
+
+      if (thead && tbody && tfoot) {
+        thead.innerHTML = `
+          <tr>
+            <th>${t('col_salesman')}</th>
+            <th>${t('col_invoices')}</th>
+            <th>${t('col_qty')}</th>
+            <th>${t('col_grand_total')}</th>
+          </tr>
+        `;
+        tbody.innerHTML = tableRowsHtml;
+        tfoot.innerHTML = `
+          <tr>
+            <td>${t('col_total')}</td>
+            <td>${allUniqueInvoices.size}</td>
+            <td>${formatQty(validTotalQty)}</td>
+            <td class="tbl-pill-sales">${formatSAR(validTotalSales)}</td>
+          </tr>
+        `;
+      }
+    }
+
+    function toggleBreakdown(id, type) {
+      if (openBreakdownState[id] === type) {
+        delete openBreakdownState[id];
+      } else {
+        openBreakdownState[id] = type;
+      }
+      renderSalesmenAnalytics();
+    }
+
+    function hashCode(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash |= 0;
+      }
+      return hash;
+    }
+  </script>
 </body>
 </html>

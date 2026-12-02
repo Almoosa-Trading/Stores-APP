@@ -1,0 +1,3018 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="htmlRoot">
+<head>
+  <link rel="manifest" href="./manifest.json">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title data-i18n="page_title">المبيعات حسب المورد - الموسى ERP</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --navy-sidebar: #05183b;
+      --navy-sidebar-end: #0b2b69;
+      --navy-topbar: #041536;
+      --navy-topbar-end: #09275e;
+      --blue-primary: #1d74ff;
+      --blue-accent: #0644c7;
+      --bg-body: #eef4fb;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #091526;
+      --text-muted: #64748b;
+      --border: #d5e2f2;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(9, 21, 38, 0.06);
+      --sidebar-w: 256px;
+    }
+
+    [data-theme="dark"] {
+      --bg-body: #071124;
+      --bg-card: #10203d;
+      --bg-subtle: #16294d;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #233b69;
+      --shadow: 0 8px 24px rgba(2, 8, 23, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Cairo', 'Inter', 'Noto Sans Devanagari', 'Noto Nastaliq Urdu', sans-serif;
+      background: var(--bg-body);
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    html[lang="ur"] body {
+      font-family: 'Noto Nastaliq Urdu', 'Cairo', sans-serif;
+    }
+
+    html[lang="hi"] body {
+      font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+    }
+
+    .app-layout {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Sidebar (Default OPEN on Desktop >=1024px, CLOSED on Mobile/Tablet <1024px) */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      inset-inline-start: 0;
+      width: var(--sidebar-w);
+      background: linear-gradient(180deg, var(--navy-sidebar) 0%, var(--navy-sidebar-end) 100%);
+      color: #dbeafe;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      border-inline-end: 1px solid rgba(255, 255, 255, 0.1);
+      transition: transform 0.25s ease, width 0.25s ease;
+      box-shadow: 4px 0 20px rgba(4, 21, 54, 0.25);
+    }
+
+    .sidebar-brand-header {
+      height: 60px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      background: rgba(4, 21, 54, 0.65);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+
+    .brand-logo-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1d74ff 0%, #0644c7 100%);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(29, 116, 255, 0.4);
+    }
+
+    .brand-text-group .brand-name {
+      font-size: 14px;
+      font-weight: 900;
+      color: #ffffff;
+      display: block;
+      line-height: 1.2;
+    }
+
+    .brand-text-group .brand-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #93c5fd;
+      display: block;
+      margin-top: 1px;
+    }
+
+    .sidebar-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px;
+    }
+
+    .sidebar-scroll-area::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .sidebar-scroll-area::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+    }
+
+    .nav-section-caption {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #93c5fd;
+      padding: 12px 12px 6px;
+      letter-spacing: 0.3px;
+    }
+
+    .nav-item {
+      margin-bottom: 4px;
+    }
+
+    .nav-link-btn,
+    .nav-accordion-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-left i {
+      width: 18px;
+      text-align: center;
+      font-size: 13.5px;
+      color: #93c5fd;
+    }
+
+    .nav-link-btn:hover,
+    .nav-accordion-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .nav-link-btn.active {
+      background: #1d74ff;
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(29, 116, 255, 0.38);
+    }
+
+    .nav-link-btn.active .nav-left i {
+      color: #ffffff;
+    }
+
+    .chevron-icon {
+      font-size: 10px;
+      color: #93c5fd;
+      transition: transform 0.2s ease;
+    }
+
+    .nav-item.open > .nav-accordion-btn .chevron-icon {
+      transform: rotate(-90deg);
+    }
+
+    html[dir="ltr"] .nav-item.open > .nav-accordion-btn .chevron-icon {
+      transform: rotate(90deg);
+    }
+
+    .submenu {
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 4px;
+      margin-bottom: 8px;
+      padding-inline-start: 12px;
+      border-inline-start: 1.5px solid rgba(147, 197, 253, 0.25);
+      margin-inline-start: 16px;
+    }
+
+    .nav-item.open > .submenu {
+      display: flex;
+    }
+
+    .submenu a {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7.5px 10px;
+      border-radius: 9px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .submenu a:hover {
+      background: rgba(29, 116, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .submenu a.active {
+      background: rgba(29, 116, 255, 0.28);
+      color: #ffffff;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+    }
+
+    .submenu a i {
+      font-size: 6px;
+      color: #60a5fa;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 15, 38, 0.6);
+      z-index: 115;
+      backdrop-filter: blur(2px);
+    }
+
+    .sidebar-backdrop.active {
+      display: block;
+    }
+
+    /* Topbar */
+    .app-topbar {
+      position: fixed;
+      top: 0;
+      inset-inline-start: var(--sidebar-w);
+      inset-inline-end: 0;
+      height: 60px;
+      background: linear-gradient(90deg, var(--navy-topbar) 0%, var(--navy-topbar-end) 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-inline: 18px;
+      z-index: 100;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 4px 16px rgba(4, 21, 54, 0.18);
+      transition: inset-inline-start 0.25s ease;
+    }
+
+    .topbar-left-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .topbar-title-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar-main-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-branch-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #93c5fd;
+      margin-top: 1px;
+    }
+
+    .topbar-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .topbar-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 13.5px;
+    }
+
+    .topbar-btn:hover {
+      background: #1d74ff;
+      border-color: #60a5fa;
+    }
+
+    .lang-select-top {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      height: 36px;
+      padding-inline: 10px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .lang-select-top option {
+      background: #05183b;
+      color: #ffffff;
+    }
+
+    /* Main Content */
+    .app-main-content {
+      flex: 1;
+      margin-inline-start: var(--sidebar-w);
+      margin-top: 60px;
+      padding: 20px;
+      min-width: 0;
+      transition: margin-inline-start 0.25s ease;
+    }
+
+    /* Desktop (>=1024px): Sidebar OPEN by default; collapsed when .sidebar-collapsed */
+    @media (min-width: 1024px) {
+      .app-layout.sidebar-collapsed .sidebar {
+        transform: translateX(100%);
+      }
+      html[dir="ltr"] .app-layout.sidebar-collapsed .sidebar {
+        transform: translateX(-100%);
+      }
+      .app-layout.sidebar-collapsed .app-topbar,
+      .app-layout.sidebar-collapsed .app-main-content {
+        inset-inline-start: 0;
+        margin-inline-start: 0;
+      }
+      .sidebar-backdrop {
+        display: none !important;
+      }
+    }
+
+    /* Mobile & Tablet (<1024px): Sidebar CLOSED by default; opens when .mobile-open */
+    @media (max-width: 1023.98px) {
+      .sidebar {
+        transform: translateX(100%);
+      }
+      html[dir="ltr"] .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.mobile-open {
+        transform: translateX(0) !important;
+      }
+      .app-topbar {
+        inset-inline-start: 0 !important;
+        padding-inline: 12px;
+      }
+      .app-main-content {
+        margin-inline-start: 0 !important;
+        padding: 14px;
+      }
+    }
+
+    .main-container {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .view-hidden {
+      display: none !important;
+    }
+
+    /* Hero Card */
+    .hero-card {
+      background: linear-gradient(135deg, #061b44 0%, #092c6e 55%, #1d74ff 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 22px;
+      box-shadow: 0 16px 34px -8px rgba(6, 68, 199, 0.35);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      position: relative;
+    }
+
+    .hero-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .hero-branch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .hero-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(110, 231, 183, 0.45);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #d1fae5;
+    }
+
+    .hero-embedded-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      margin-bottom: 16px;
+    }
+
+    /* Period Chips: اليوم، أمس، هذا الأسبوع، هذا الشهر، مخصص */
+    .period-chips {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .period-chips {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      padding: 9px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      color: #eff6ff;
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+
+    .chip:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
+    .chip.active {
+      background: #ffffff;
+      color: #0644c7;
+      border-color: #ffffff;
+      box-shadow: 0 6px 16px rgba(4, 21, 54, 0.28);
+    }
+
+    /* Filter Controls: Date Range, Brand, Supplier */
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      width: 100%;
+    }
+
+    @media (min-width: 768px) {
+      .controls-row {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+      width: 100%;
+    }
+
+    .control-label {
+      font-size: 11.5px;
+      color: #dbeafe;
+      font-weight: 800;
+    }
+
+    .date-toggle-btn,
+    .multi-select-btn {
+      background: rgba(4, 21, 54, 0.65);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      padding: 8px 12px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 800;
+      outline: none;
+      cursor: pointer;
+      height: 40px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .date-toggle-btn:hover,
+    .multi-select-btn:hover {
+      border-color: #93c5fd;
+      background: rgba(4, 21, 54, 0.85);
+    }
+
+    .multi-select-dropdown {
+      position: relative;
+      width: 100%;
+    }
+
+    .multi-select-content {
+      display: none;
+      position: absolute;
+      top: calc(100% + 5px);
+      inset-inline-start: 0;
+      width: 100%;
+      background: #092356;
+      border: 1.5px solid rgba(147, 197, 253, 0.35);
+      border-radius: 12px;
+      box-shadow: 0 18px 30px rgba(3, 12, 34, 0.45);
+      max-height: 240px;
+      overflow-y: auto;
+      z-index: 105;
+      padding: 8px;
+      color: #ffffff;
+    }
+
+    .multi-select-content.open {
+      display: block;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 8px;
+      color: #f1f5f9;
+      transition: background 0.15s ease;
+    }
+
+    .checkbox-item:hover {
+      background: rgba(29, 116, 255, 0.28);
+      color: #ffffff;
+    }
+
+    .calendar-container {
+      border: 1.5px solid rgba(147, 197, 253, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      background: #092356;
+      display: none;
+      position: absolute;
+      top: calc(100% + 5px);
+      inset-inline-start: 0;
+      z-index: 1000;
+      width: 310px;
+      max-width: calc(100vw - 32px);
+      box-shadow: 0 18px 34px rgba(3, 12, 34, 0.5);
+      color: #ffffff;
+    }
+
+    .calendar-container.open {
+      display: block;
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .calendar-header button {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 5px 11px;
+      cursor: pointer;
+      font-size: 12px;
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      text-align: center;
+    }
+
+    .calendar-day-name {
+      font-size: 10.5px;
+      color: #93c5fd;
+      font-weight: 800;
+      padding-bottom: 5px;
+    }
+
+    .calendar-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: rgba(4, 21, 54, 0.55);
+      color: #ffffff;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .calendar-day:hover {
+      border-color: #60a5fa;
+    }
+
+    .calendar-day.selected {
+      background: #1d74ff;
+      color: #ffffff;
+      border-color: #93c5fd;
+    }
+
+    .calendar-day.in-range {
+      background: rgba(29, 116, 255, 0.32);
+      color: #dbeafe;
+    }
+
+    /* Hero Summary KPIs */
+    .hero-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .hero-summary-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .hero-stat-box {
+      background: rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(8px);
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .hero-stat-box label {
+      font-size: 11px;
+      color: #dbeafe;
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .hero-stat-box span {
+      font-size: 15px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    /* Report Section */
+    .report-section {
+      background: var(--bg-card);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 26px;
+      border: 1.5px solid var(--border);
+    }
+
+    .section-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-actions-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Unified Sort Button + Metric & Direction Popover */
+    .sort-control-wrap {
+      position: relative;
+    }
+
+    .sort-trigger-btn {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+      height: 36px;
+    }
+
+    .sort-trigger-btn:hover,
+    .sort-trigger-btn.open {
+      border-color: var(--blue-primary);
+      background: rgba(29, 116, 255, 0.08);
+      color: var(--blue-accent);
+    }
+
+    [data-theme="dark"] .sort-trigger-btn:hover,
+    [data-theme="dark"] .sort-trigger-btn.open {
+      color: #93c5fd;
+    }
+
+    .sort-popover-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      inset-inline-end: 0;
+      width: 248px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 18px 34px rgba(9, 21, 38, 0.18);
+      padding: 10px;
+      z-index: 130;
+    }
+
+    [data-theme="dark"] .sort-popover-menu {
+      box-shadow: 0 18px 34px rgba(2, 8, 23, 0.65);
+    }
+
+    .sort-popover-menu.open {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sort-step-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .sort-metric-grid,
+    .sort-dir-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .sort-option-btn {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 8px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .sort-option-btn:hover {
+      border-color: var(--blue-primary);
+      color: var(--blue-primary);
+    }
+
+    .sort-option-btn.active {
+      background: var(--blue-accent);
+      color: #ffffff;
+      border-color: var(--blue-accent);
+      box-shadow: 0 3px 10px rgba(6, 68, 199, 0.25);
+    }
+
+    .sort-divider {
+      height: 1px;
+      background: var(--border);
+      width: 100%;
+    }
+
+    .view-toggle-group {
+      display: flex;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .view-mode-btn {
+      background: transparent;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .view-mode-btn.active {
+      background: var(--blue-accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(6, 68, 199, 0.25);
+    }
+
+    /* Table View */
+    .table-view-card {
+      background: var(--bg-card);
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .supplier-grid-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: center;
+    }
+
+    .supplier-grid-table th,
+    .supplier-grid-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 12px 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+
+    .supplier-grid-table th {
+      background: #05183b;
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .supplier-grid-table th:first-child,
+    .supplier-grid-table td:first-child {
+      text-align: start;
+      position: sticky;
+      inset-inline-start: 0;
+      background: var(--bg-card);
+      z-index: 2;
+    }
+
+    .supplier-grid-table thead th:first-child {
+      z-index: 3;
+      background: #05183b;
+    }
+
+    .expandable-row {
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .expandable-row:hover td {
+      background: rgba(29, 116, 255, 0.06) !important;
+    }
+
+    .sub-row td {
+      background: rgba(29, 116, 255, 0.04) !important;
+      font-size: 12px !important;
+    }
+
+    .leaf-row td {
+      background: var(--bg-subtle) !important;
+      font-size: 11.5px !important;
+      color: var(--text-muted) !important;
+    }
+
+    .tbl-pill-sales {
+      color: #0644c7;
+      font-weight: 900;
+    }
+
+    [data-theme="dark"] .tbl-pill-sales {
+      color: #60a5fa;
+    }
+
+    .tbl-pill-qty {
+      background: rgba(16, 185, 129, 0.14);
+      color: #047857;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-weight: 900;
+    }
+
+    [data-theme="dark"] .tbl-pill-qty {
+      color: #34d399;
+    }
+
+    .row-caret {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      margin-inline-end: 6px;
+      color: #1d74ff;
+      font-size: 11px;
+    }
+
+    /* Tree Cards Layout */
+    .tree-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 15px;
+    }
+
+    @media (min-width: 992px) {
+      .tree-container:not(.view-hidden) {
+        grid-template-columns: repeat(3, 1fr) !important;
+        align-items: start;
+      }
+    }
+
+    .tree-supplier-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .tree-supplier-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .tree-supplier-card.open {
+      border-color: #1d74ff;
+    }
+
+    .tree-supplier-header {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tree-supplier-card.open .tree-supplier-header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(29, 116, 255, 0.03);
+    }
+
+    .tree-supplier-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tree-supplier-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tree-supplier-title i {
+      color: #1d74ff;
+    }
+
+    .supplier-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .metric-badge-card {
+      padding: 8px 10px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      border: 1px solid transparent;
+    }
+
+    .metric-badge-card.box-sales {
+      background: rgba(29, 116, 255, 0.1);
+      border-color: rgba(29, 116, 255, 0.25);
+      color: #0644c7;
+    }
+
+    .metric-badge-card.box-qty {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.25);
+      color: #047857;
+    }
+
+    [data-theme="dark"] .metric-badge-card.box-sales {
+      color: #93c5fd;
+    }
+
+    [data-theme="dark"] .metric-badge-card.box-qty {
+      color: #6ee7b7;
+    }
+
+    .metric-badge-card label {
+      font-size: 10.5px;
+      font-weight: 800;
+      opacity: 0.9;
+    }
+
+    .metric-badge-card b {
+      font-size: 12.5px;
+      font-weight: 900;
+    }
+
+    /* Supplier Body -> Gender Accordions (رجالي / نساء / مشترك) */
+    .tree-supplier-body {
+      display: none;
+      padding: 12px;
+      background: var(--bg-subtle);
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .tree-supplier-card.open .tree-supplier-body {
+      display: flex;
+    }
+
+    .gender-accordion {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .gender-accordion.open {
+      border-color: rgba(29, 116, 255, 0.55);
+    }
+
+    .gender-header {
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      user-select: none;
+    }
+
+    .gender-header:hover {
+      background: rgba(29, 116, 255, 0.04);
+    }
+
+    .gender-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gender-summary-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .gender-pill-amt {
+      background: rgba(29, 116, 255, 0.12);
+      color: #0644c7;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .gender-pill-qty {
+      background: rgba(16, 185, 129, 0.12);
+      color: #047857;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    [data-theme="dark"] .gender-pill-amt {
+      color: #93c5fd;
+    }
+
+    [data-theme="dark"] .gender-pill-qty {
+      color: #6ee7b7;
+    }
+
+    .gender-body {
+      display: none;
+      padding: 10px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .gender-accordion.open .gender-body {
+      display: flex;
+    }
+
+    /* Group Nodes inside Gender */
+    .group-node {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .group-name {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-main);
+    }
+
+    .group-node-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .group-metric-cell {
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .group-metric-cell.g-sales {
+      background: rgba(29, 116, 255, 0.08);
+      color: #0644c7;
+    }
+
+    .group-metric-cell.g-qty {
+      background: rgba(16, 185, 129, 0.08);
+      color: #047857;
+    }
+
+    [data-theme="dark"] .group-metric-cell.g-sales {
+      color: #93c5fd;
+    }
+
+    [data-theme="dark"] .group-metric-cell.g-qty {
+      color: #6ee7b7;
+    }
+
+    .status-msg {
+      text-align: center;
+      padding: 32px;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 800;
+      grid-column: 1 / -1;
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <div class="app-layout" id="appLayout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebarMenu">
+      <div class="sidebar-brand-header">
+        <div class="brand-logo-icon"><i class="fa-solid fa-layer-group"></i></div>
+        <div class="brand-text-group">
+          <span class="brand-name" data-i18n="brand_name">Almoosa Retail Hub</span>
+          <span class="brand-sub" data-i18n="brand_sub">تشغيل الفروع والمبيعات</span>
+        </div>
+      </div>
+
+      <div class="sidebar-scroll-area">
+        <div class="nav-section-caption" data-i18n="menu_caption">القائمة الرئيسية</div>
+
+        <div class="nav-item">
+          <a href="./index.html" class="nav-link-btn">
+            <span class="nav-left">
+              <i class="fa-solid fa-house"></i>
+              <span data-i18n="nav_dashboard">الشاشة الرئيسية</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="nav-item">
+          <a href="./stock-check.html" class="nav-link-btn">
+            <span class="nav-left">
+              <i class="fa-solid fa-barcode"></i>
+              <span data-i18n="nav_stock_check">فحص المخزون</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="nav-item">
+          <a href="./branch-stock-check.html" class="nav-link-btn">
+            <span class="nav-left">
+              <i class="fa-solid fa-boxes-stacked"></i>
+              <span data-i18n="nav_branch_stock">مخزون الفرع</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="nav-item">
+          <a href="./pending-transfers.html" class="nav-link-btn">
+            <span class="nav-left">
+              <i class="fa-solid fa-boxes-packing"></i>
+              <span data-i18n="nav_transfers">التحويلات</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="nav-item">
+          <a href="./material-requests.html" class="nav-link-btn">
+            <span class="nav-left">
+              <i class="fa-solid fa-clipboard-check"></i>
+              <span data-i18n="nav_requests">الطلبات</span>
+            </span>
+          </a>
+        </div>
+
+        <!-- Sales Reports Section -->
+        <div class="nav-section-caption" data-i18n="sales_reports_heading">تقارير المبيعات</div>
+
+        <div class="nav-item open">
+          <button type="button" class="nav-accordion-btn">
+            <span class="nav-left">
+              <i class="fa-solid fa-chart-column"></i>
+              <span data-i18n="sales_reports_heading">تقارير المبيعات</span>
+            </span>
+            <i class="fa-solid fa-chevron-left chevron-icon"></i>
+          </button>
+          <div class="submenu">
+            <a href="./sales-analytics.html">
+              <i class="fa-solid fa-circle"></i>
+              <span data-i18n="nav_daily_branch_sales">مبيعات الفرع اليومية</span>
+            </a>
+            <a href="./sales-by-group.html">
+              <i class="fa-solid fa-circle"></i>
+              <span data-i18n="nav_sales_by_group">المبيعات حسب المجموعة</span>
+            </a>
+            <a href="./sales-by-supplier.html" class="active">
+              <i class="fa-solid fa-circle"></i>
+              <span data-i18n="nav_sales_by_supplier">المبيعات حسب المورد</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="nav-section-caption" data-i18n="support_caption">الحساب والنظام</div>
+        <div class="nav-item">
+          <button type="button" class="nav-link-btn" onclick="handleLogout()">
+            <span class="nav-left">
+              <i class="fa-solid fa-right-from-bracket" style="color:#f87171;"></i>
+              <span data-i18n="nav_logout">تسجيل الخروج</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+
+    <!-- Topbar -->
+    <header class="app-topbar">
+      <div class="topbar-left-group">
+        <button type="button" class="topbar-btn" id="sidebarToggleBtn" onclick="toggleSidebar()" title="القائمة الجانبية" aria-label="Toggle Sidebar">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="topbar-title-group">
+          <div class="topbar-main-title" data-i18n="nav_sales_by_supplier">المبيعات حسب المورد</div>
+          <div class="topbar-branch-badge">
+            <i class="fa-solid fa-shop"></i>
+            <span id="topbarBranchLabel">-</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right-actions">
+        <button type="button" class="topbar-btn" id="refreshBtn" data-i18n-title="title_refresh" title="تحديث البيانات" onclick="loadSupplierSalesData()">
+          <i class="fa-solid fa-rotate"></i>
+        </button>
+        <select id="langSelect" class="lang-select-top" onchange="changeLanguage(this.value)" aria-label="Language Selector">
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+          <option value="ur">اردو</option>
+        </select>
+        <button type="button" class="topbar-btn" id="darkModeToggleBtn" data-i18n-title="title_darkmode" title="الوضع الليلي">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        <button type="button" class="topbar-btn" id="fullscreenBtn" data-i18n-title="title_fullscreen" title="ملء الشاشة">
+          <i class="fa-solid fa-expand"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="app-main-content">
+      <div class="main-container">
+
+        <!-- Hero Card: Period Chips + Date/Brand/Supplier Filters + Branch Sales & Qty KPIs -->
+        <div class="hero-card">
+          <div class="hero-top-bar">
+            <div class="hero-branch-pill">
+              <i class="fa-solid fa-store"></i>
+              <span data-i18n="active_branch_prefix">الفرع النشط:</span>
+              <span id="heroBranchName">-</span>
+            </div>
+            <div class="hero-status-pill" id="syncStatusPill">
+              <i class="fa-solid fa-circle-check"></i>
+              <span id="syncStatusText" data-i18n="status_ready">مبيعات الفرع المسجل</span>
+            </div>
+          </div>
+
+          <div class="hero-embedded-controls">
+            <!-- Date Presets: اليوم، أمس، هذا الأسبوع، هذا الشهر، مخصص -->
+            <div class="period-chips">
+              <div class="chip active" data-preset="today" onclick="setPreset('today', this)" data-i18n="chip_today">اليوم</div>
+              <div class="chip" data-preset="yesterday" onclick="setPreset('yesterday', this)" data-i18n="chip_yesterday">أمس</div>
+              <div class="chip" data-preset="week" onclick="setPreset('week', this)" data-i18n="chip_week">هذا الأسبوع</div>
+              <div class="chip" data-preset="month" onclick="setPreset('month', this)" data-i18n="chip_month">هذا الشهر</div>
+              <div class="chip" data-preset="custom" onclick="openCustomDatePicker(event, this)" data-i18n="chip_custom">📅 مخصص</div>
+            </div>
+
+            <!-- Filters: النطاق الزمني (مخصص) + الماركة (Brand) + المورد (Supplier) -->
+            <div class="controls-row">
+              <div class="control-group">
+                <span class="control-label" data-i18n="label_time_range">النطاق الزمني:</span>
+                <div class="date-toggle-btn" onclick="toggleCalendar(event)">
+                  <span id="dateButtonText" data-i18n="btn_choose_range">اختر النطاق...</span>
+                  <span>▼</span>
+                </div>
+                <div class="calendar-container" id="calendarContainer" onclick="event.stopPropagation()">
+                  <div class="calendar-header">
+                    <button type="button" onclick="changeMonth(-1)">&#9664;</button>
+                    <span id="calendarTitle">-</span>
+                    <button type="button" onclick="changeMonth(1)">&#9654;</button>
+                  </div>
+                  <div class="calendar-grid" id="calendarDaysGrid"></div>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <span class="control-label" data-i18n="label_brand">الماركة (Brand):</span>
+                <div class="multi-select-dropdown">
+                  <div class="multi-select-btn" onclick="toggleDropdown('brandContent')">
+                    <span id="brandBtnText" data-i18n="text_all_selected">الكل مختار</span>
+                    <span>▼</span>
+                  </div>
+                  <div class="multi-select-content" id="brandContent"></div>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <span class="control-label" data-i18n="label_supplier">المورد (Supplier):</span>
+                <div class="multi-select-dropdown">
+                  <div class="multi-select-btn" onclick="toggleDropdown('supplierContent')">
+                    <span id="supplierBtnText" data-i18n="text_all_selected">الكل مختار</span>
+                    <span>▼</span>
+                  </div>
+                  <div class="multi-select-content" id="supplierContent"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Branch Summary KPIs (Sales Value, Qty, Suppliers Count) -->
+          <div class="hero-summary-grid">
+            <div class="hero-stat-box">
+              <label data-i18n="kpi_total_sales">إجمالي المبيعات (القيمة)</label>
+              <span id="kpiTotalSales">0.00 SAR</span>
+            </div>
+            <div class="hero-stat-box">
+              <label data-i18n="kpi_total_qty">إجمالي الكمية</label>
+              <span id="kpiTotalQty">0 Pcs</span>
+            </div>
+            <div class="hero-stat-box">
+              <label data-i18n="kpi_suppliers_count">عدد الموردين</label>
+              <span id="kpiSuppliersCount">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Supplier Sales Section with Sorting + Gender Drilldown + Group Sorting -->
+        <div class="report-section">
+          <div class="section-header-row">
+            <div class="section-title">
+              <i class="fa-solid fa-truck-field" style="color: #1d74ff;"></i>
+              <span data-i18n="section_supplier_sales">مبيعات الفرع حسب المورد (القيمة والكمية)</span>
+            </div>
+
+            <div class="section-actions-group">
+              <!-- Single Sort Button with Metric (Qty / Sales) & Direction (Asc / Desc) -->
+              <div class="sort-control-wrap" id="sortControlWrap" onclick="event.stopPropagation()">
+                <button type="button" class="sort-trigger-btn" id="sortTriggerBtn" onclick="toggleSortMenu()">
+                  <i class="fa-solid fa-arrow-up-wide-short" style="color: var(--blue-primary);"></i>
+                  <span id="sortTriggerText">ترتيب بالكمية: تنازلي</span>
+                  <i class="fa-solid fa-chevron-down" style="font-size: 10px; opacity: 0.8;"></i>
+                </button>
+                <div class="sort-popover-menu" id="sortPopoverMenu">
+                  <div>
+                    <span class="sort-step-title" data-i18n="sort_by_label">نوع الترتيب:</span>
+                    <div class="sort-metric-grid">
+                      <button type="button" class="sort-option-btn active" data-metric="qty" onclick="selectSortMetric('qty')">
+                        <i class="fa-solid fa-cubes"></i>
+                        <span data-i18n="sort_metric_qty">بالكمية</span>
+                      </button>
+                      <button type="button" class="sort-option-btn" data-metric="sales" onclick="selectSortMetric('sales')">
+                        <i class="fa-solid fa-coins"></i>
+                        <span data-i18n="sort_metric_sales">بالقيمة</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="sort-divider"></div>
+                  <div>
+                    <span class="sort-step-title" data-i18n="sort_dir_label">اتجاه الترتيب:</span>
+                    <div class="sort-dir-grid">
+                      <button type="button" class="sort-option-btn" data-dir="asc" onclick="selectSortDirection('asc')">
+                        <i class="fa-solid fa-arrow-up-short-wide"></i>
+                        <span data-i18n="sort_asc">تصاعدي</span>
+                      </button>
+                      <button type="button" class="sort-option-btn active" data-dir="desc" onclick="selectSortDirection('desc')">
+                        <i class="fa-solid fa-arrow-down-short-wide"></i>
+                        <span data-i18n="sort_desc">تنازلي</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- View Mode Switcher -->
+              <div class="view-toggle-group" role="group" aria-label="View Mode">
+                <button type="button" class="view-mode-btn active" id="btnViewCards" onclick="setViewMode('cards')">
+                  <i class="fa-solid fa-border-all"></i>
+                  <span id="txtViewCards">مربعات</span>
+                </button>
+                <button type="button" class="view-mode-btn" id="btnViewTable" onclick="setViewMode('table')">
+                  <i class="fa-solid fa-table"></i>
+                  <span id="txtViewTable">صفوف وأعمدة</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tree-container" id="treeContainer">
+            <div class="status-msg" data-i18n="status_loading">جاري تحضير بيانات مبيعات الفرع...</div>
+          </div>
+
+          <div class="table-view-card view-hidden" id="supplierTableContainer">
+            <table class="supplier-grid-table">
+              <thead id="supplierTableHead"></thead>
+              <tbody id="supplierTableBody"></tbody>
+              <tfoot id="supplierTableFoot"></tfoot>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const CONFIG = {
+      serverUrl: "https://87-237-225-155.nip.io",
+      apiKey: "6f039a5a6130b79",
+      apiSecret: "9e6d920a8fda252"
+    };
+
+    const BRANCH_MAP = {
+      "001": { code: "001", name: "001 - Almoosa Outlet Unaizah" },
+      "002": { code: "002", name: "002 - Almoosa Unaizah Men" },
+      "004": { code: "004", name: "004 - Almousa - Alrass" },
+      "005": { code: "005", name: "005 - Jeddah - Colins" },
+      "006": { code: "006", name: "006 - Almousa Hufuf" },
+      "007": { code: "007", name: "007 - Almousa Buraidah Al Khubaib" },
+      "011": { code: "011", name: "011 - Almousa Hail" },
+      "015": { code: "015", name: "015 - Jeddah - Almoosa Almahmal" },
+      "019": { code: "019", name: "019 - Geel Alnaka" },
+      "028": { code: "028", name: "028 - Buraidah North" },
+      "031": { code: "031", name: "031 - Al Mousa Tabuk" },
+      "032": { code: "032", name: "032 - ONLINE POS" },
+      "034": { code: "034", name: "034 - Lacaly Jeddah" },
+      "035": { code: "035", name: "035 - Lacaly Hail" },
+      "036": { code: "036", name: "036 - Lacaly Dareen Mall" },
+      "037": { code: "037", name: "037 - Lacaly AlMahmal" }
+    };
+
+    const I18N = {
+      ar: {
+        page_title: "المبيعات حسب المورد - الموسى ERP",
+        brand_name: "Almoosa Retail Hub",
+        brand_sub: "تشغيل الفروع والمبيعات",
+        menu_caption: "القائمة الرئيسية",
+        sales_reports_heading: "تقارير المبيعات",
+        support_caption: "الحساب والنظام",
+        nav_dashboard: "الشاشة الرئيسية",
+        nav_stock_check: "فحص المخزون",
+        nav_branch_stock: "مخزون الفرع",
+        nav_transfers: "التحويلات",
+        nav_requests: "الطلبات",
+        nav_daily_branch_sales: "مبيعات الفرع اليومية",
+        nav_sales_by_group: "المبيعات حسب المجموعة",
+        nav_sales_by_supplier: "المبيعات حسب المورد",
+        nav_logout: "تسجيل الخروج",
+        active_branch_prefix: "الفرع النشط:",
+        status_ready: "مبيعات الفرع المسجل",
+        status_loading: "جاري تحضير بيانات مبيعات الفرع...",
+        status_no_data: "لا توجد مبيعات موردين مسجلة لهذا الفرع في الفترة المحددة",
+        chip_today: "اليوم",
+        chip_yesterday: "أمس",
+        chip_week: "هذا الأسبوع",
+        chip_month: "هذا الشهر",
+        chip_custom: "📅 مخصص",
+        label_time_range: "النطاق الزمني:",
+        btn_choose_range: "اختر النطاق...",
+        label_brand: "الماركة (Brand):",
+        label_supplier: "المورد (Supplier):",
+        text_all_selected: "الكل مختار",
+        text_selected_count: "مختار",
+        text_select_all: "تحديد الكل",
+        kpi_total_sales: "إجمالي المبيعات (القيمة)",
+        kpi_total_qty: "إجمالي الكمية",
+        kpi_suppliers_count: "عدد الموردين",
+        section_supplier_sales: "مبيعات الفرع حسب المورد (القيمة والكمية)",
+        sort_by_label: "نوع الترتيب:",
+        sort_dir_label: "اتجاه الترتيب:",
+        sort_metric_qty: "بالكمية",
+        sort_metric_sales: "بالقيمة",
+        sort_asc: "تصاعدي",
+        sort_desc: "تنازلي",
+        sort_prefix: "ترتيب",
+        gender_men: "رجالي",
+        gender_women: "نساء",
+        gender_unisex: "مشترك",
+        gender_other: "عام",
+        label_unspecified: "غير محدد",
+        label_unspecified_supplier: "مورد غير محدد",
+        label_general: "عام",
+        title_refresh: "تحديث البيانات",
+        title_darkmode: "الوضع الليلي",
+        title_fullscreen: "ملء الشاشة",
+        pcs_unit: "قطعة"
+      },
+      en: {
+        page_title: "Sales by Supplier - Almoosa ERP",
+        brand_name: "Almoosa Retail Hub",
+        brand_sub: "Branch & Sales Operations",
+        menu_caption: "Main Menu",
+        sales_reports_heading: "Sales Reports",
+        support_caption: "Account & System",
+        nav_dashboard: "Main Screen",
+        nav_stock_check: "Stock Check",
+        nav_branch_stock: "Branch Stock",
+        nav_transfers: "Pending Transfers",
+        nav_requests: "Material Requests",
+        nav_daily_branch_sales: "Branch Daily Sales",
+        nav_sales_by_group: "Sales by Group",
+        nav_sales_by_supplier: "Sales by Supplier",
+        nav_logout: "Logout",
+        active_branch_prefix: "Active Branch:",
+        status_ready: "Logged-in Branch Sales",
+        status_loading: "Loading branch supplier sales...",
+        status_no_data: "No supplier sales found for this branch in the selected range",
+        chip_today: "Today",
+        chip_yesterday: "Yesterday",
+        chip_week: "This Week",
+        chip_month: "This Month",
+        chip_custom: "📅 Custom",
+        label_time_range: "Date Range:",
+        btn_choose_range: "Choose Date...",
+        label_brand: "Brand:",
+        label_supplier: "Supplier:",
+        text_all_selected: "All Selected",
+        text_selected_count: "Selected",
+        text_select_all: "Select All",
+        kpi_total_sales: "Total Sales (Value)",
+        kpi_total_qty: "Total Quantity",
+        kpi_suppliers_count: "Suppliers Count",
+        section_supplier_sales: "Branch Sales by Supplier (Value & Qty)",
+        sort_by_label: "Sort By:",
+        sort_dir_label: "Sort Order:",
+        sort_metric_qty: "By Qty",
+        sort_metric_sales: "By Value",
+        sort_asc: "Ascending",
+        sort_desc: "Descending",
+        sort_prefix: "Sort",
+        gender_men: "Men",
+        gender_women: "Women",
+        gender_unisex: "Unisex",
+        gender_other: "General",
+        label_unspecified: "Unspecified",
+        label_unspecified_supplier: "Unspecified Supplier",
+        label_general: "General",
+        title_refresh: "Refresh Data",
+        title_darkmode: "Dark Mode",
+        title_fullscreen: "Toggle Fullscreen",
+        pcs_unit: "Pcs"
+      },
+      hi: {
+        page_title: "आपूर्तिकर्ता के अनुसार बिक्री - अलमूसा ERP",
+        brand_name: "अलमूसा रिटेल हब",
+        brand_sub: "शाखा संचालन और बिक्री",
+        menu_caption: "मुख्य मेनू",
+        sales_reports_heading: "बिक्री रिपोर्ट",
+        support_caption: "खाता और सिस्टम",
+        nav_dashboard: "मुख्य स्क्रीन",
+        nav_stock_check: "स्टॉक जांच",
+        nav_branch_stock: "शाखा स्टॉक",
+        nav_transfers: "स्थानांतरण",
+        nav_requests: "अनुरोध",
+        nav_daily_branch_sales: "शाखा की दैनिक बिक्री",
+        nav_sales_by_group: "ग्रुप के अनुसार बिक्री",
+        nav_sales_by_supplier: "आपूर्तिकर्ता के अनुसार बिक्री",
+        nav_logout: "लॉग आउट",
+        active_branch_prefix: "सक्रिय शाखा:",
+        status_ready: "लॉग-इन शाखा बिक्री",
+        status_loading: "शाखा आपूर्तिकर्ता डेटा लोड हो रहा है...",
+        status_no_data: "चयनित अवधि में इस शाखा की कोई बिक्री नहीं मिली",
+        chip_today: "आज",
+        chip_yesterday: "कल",
+        chip_week: "इस सप्ताह",
+        chip_month: "इस महीने",
+        chip_custom: "📅 कस्टम",
+        label_time_range: "समय सीमा:",
+        btn_choose_range: "तारीख चुनें...",
+        label_brand: "ब्रांड:",
+        label_supplier: "आपूर्तिकर्ता:",
+        text_all_selected: "सभी चयनित",
+        text_selected_count: "चयनित",
+        text_select_all: "सभी चुनें",
+        kpi_total_sales: "कुल बिक्री (मूल्य)",
+        kpi_total_qty: "कुल मात्रा",
+        kpi_suppliers_count: "आपूर्तिकर्ता संख्या",
+        section_supplier_sales: "आपूर्तिकर्ता के अनुसार शाखा बिक्री",
+        sort_by_label: "क्रम प्रकार:",
+        sort_dir_label: "क्रम दिशा:",
+        sort_metric_qty: "मात्रा अनुसार",
+        sort_metric_sales: "मूल्य अनुसार",
+        sort_asc: "आरोही",
+        sort_desc: "अवरोही",
+        sort_prefix: "क्रम",
+        gender_men: "पुरुष",
+        gender_women: "महिला",
+        gender_unisex: "यूनिसेक्स",
+        gender_other: "सामान्य",
+        label_unspecified: "अनिर्दिष्ट",
+        label_unspecified_supplier: "अनिर्दिष्ट आपूर्तिकर्ता",
+        label_general: "सामान्य",
+        title_refresh: "डेटा रीफ्रेश करें",
+        title_darkmode: "डार्क मोड",
+        title_fullscreen: "फुल स्क्रीन",
+        pcs_unit: "नग"
+      },
+      ur: {
+        page_title: "سپلائر کے مطابق سیلز - الموسیٰ ERP",
+        brand_name: "الموسیٰ ریٹیل ہب",
+        brand_sub: "برانچ آپریشنز اور سیلز",
+        menu_caption: "مین مینو",
+        sales_reports_heading: "سیلز رپورٹس",
+        support_caption: "اکاؤنٹ اور سسٹم",
+        nav_dashboard: "مین اسکرین",
+        nav_stock_check: "اسٹاک چیک",
+        nav_branch_stock: "برانچ اسٹاک",
+        nav_transfers: "منتقلی",
+        nav_requests: "درخواستیں",
+        nav_daily_branch_sales: "برانچ کی یومیہ سیلز",
+        nav_sales_by_group: "گروپ کے مطابق سیلز",
+        nav_sales_by_supplier: "سپلائر کے مطابق سیلز",
+        nav_logout: "لاگ آؤٹ",
+        active_branch_prefix: "فعال برانچ:",
+        status_ready: "لاگ ان برانچ سیلز",
+        status_loading: "برانچ سپلائر ڈیٹا لوڈ ہو رہا ہے...",
+        status_no_data: "منتخب مدت میں اس برانچ کی کوئی سیلز نہیں ملی",
+        chip_today: "آج",
+        chip_yesterday: "گزشتہ روز",
+        chip_week: "اس ہفتے",
+        chip_month: "اس مہینے",
+        chip_custom: "📅 حسب ضرورت",
+        label_time_range: "وقت کی حد:",
+        btn_choose_range: "تاریخ منتخب کریں...",
+        label_brand: "برانڈ:",
+        label_supplier: "سپلائر:",
+        text_all_selected: "سب منتخب",
+        text_selected_count: "منتخب",
+        text_select_all: "سب منتخب کریں",
+        kpi_total_sales: "کل فروخت (رقم)",
+        kpi_total_qty: "کل مقدار",
+        kpi_suppliers_count: "سپلائرز کی تعداد",
+        section_supplier_sales: "سپلائر کے مطابق برانچ سیلز",
+        sort_by_label: "ترتیب کی قسم:",
+        sort_dir_label: "ترتیب کی سمت:",
+        sort_metric_qty: "مقدار سے",
+        sort_metric_sales: "رقم سے",
+        sort_asc: "صعودی",
+        sort_desc: "نزولی",
+        sort_prefix: "ترتیب",
+        gender_men: "مردانہ",
+        gender_women: "خواتین",
+        gender_unisex: "مشترکہ",
+        gender_other: "عمومی",
+        label_unspecified: "غیر متعین",
+        label_unspecified_supplier: "غیر متعین سپلائر",
+        label_general: "عمومی",
+        title_refresh: "ڈیٹا تازہ کریں",
+        title_darkmode: "ڈارک موڈ",
+        title_fullscreen: "فل سکرین",
+        pcs_unit: "عدد"
+      }
+    };
+
+    const DESKTOP_BREAKPOINT = 1024;
+    const SIDEBAR_STORAGE_KEY = 'almoosa_sidebar_desktop_open';
+    const ACCORDION_STATE_KEY = 'almoosa_nav_accordions_state_v1';
+
+    function isDesktopViewport() {
+      return window.innerWidth >= DESKTOP_BREAKPOINT;
+    }
+
+    function loadSavedSidebarOpen() {
+      const saved = localStorage.getItem(SIDEBAR_STORAGE_KEY);
+      if (saved === 'true') return true;
+      if (saved === 'false') return false;
+      return isDesktopViewport(); // Open by default on Desktop/Laptop
+    }
+
+    function saveSidebarOpen(isOpen) {
+      localStorage.setItem(SIDEBAR_STORAGE_KEY, String(Boolean(isOpen)));
+    }
+
+    let isDesktopSidebarOpen = loadSavedSidebarOpen();
+    let isMobileSidebarOpen = false; // Closed by default on Mobile/Tablet
+
+    function applySidebarState() {
+      const layout = document.getElementById('appLayout');
+      const sidebar = document.getElementById('sidebarMenu');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (!layout || !sidebar || !backdrop) return;
+
+      if (isDesktopViewport()) {
+        sidebar.classList.remove('mobile-open');
+        backdrop.classList.remove('active');
+        layout.classList.toggle('sidebar-collapsed', !isDesktopSidebarOpen);
+      } else {
+        layout.classList.remove('sidebar-collapsed');
+        sidebar.classList.toggle('mobile-open', isMobileSidebarOpen);
+        backdrop.classList.toggle('active', isMobileSidebarOpen);
+      }
+    }
+
+    function toggleSidebar() {
+      if (isDesktopViewport()) {
+        isDesktopSidebarOpen = !isDesktopSidebarOpen;
+        saveSidebarOpen(isDesktopSidebarOpen);
+      } else {
+        isMobileSidebarOpen = !isMobileSidebarOpen;
+      }
+      applySidebarState();
+    }
+
+    function closeSidebar() {
+      if (!isDesktopViewport()) {
+        isMobileSidebarOpen = false;
+        applySidebarState();
+      }
+    }
+
+    function saveAccordionStates() {
+      try {
+        const items = Array.from(document.querySelectorAll('.sidebar .nav-item'));
+        const states = items
+          .map((item, idx) => ({
+            idx,
+            hasSubmenu: Boolean(item.querySelector('.nav-accordion-btn')),
+            open: item.classList.contains('open')
+          }))
+          .filter(x => x.hasSubmenu);
+        localStorage.setItem(ACCORDION_STATE_KEY, JSON.stringify(states));
+      } catch (_) {}
+    }
+
+    function applySavedAccordionStates() {
+      try {
+        const raw = localStorage.getItem(ACCORDION_STATE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!Array.isArray(saved) || !saved.length) return;
+        const items = Array.from(document.querySelectorAll('.sidebar .nav-item'));
+        saved.forEach(entry => {
+          const el = items[entry.idx];
+          if (el && el.querySelector('.nav-accordion-btn')) {
+            el.classList.toggle('open', Boolean(entry.open));
+          }
+        });
+      } catch (_) {}
+    }
+
+    function bindSidebarAccordions() {
+      applySavedAccordionStates();
+      document.querySelectorAll('.sidebar .nav-accordion-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const parentItem = btn.closest('.nav-item');
+          if (parentItem) {
+            parentItem.classList.toggle('open');
+            saveAccordionStates();
+          }
+        });
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      if (isDesktopViewport()) {
+        isDesktopSidebarOpen = loadSavedSidebarOpen();
+      } else {
+        isMobileSidebarOpen = false;
+      }
+      applySidebarState();
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === SIDEBAR_STORAGE_KEY) {
+        isDesktopSidebarOpen = loadSavedSidebarOpen();
+        applySidebarState();
+      } else if (e.key === ACCORDION_STATE_KEY) {
+        applySavedAccordionStates();
+      }
+    });
+
+    let currentLang = localStorage.getItem('app_lang') || 'ar';
+    let rawSupplierRows = [];
+    let currentQueryFrom = '';
+    let currentQueryTo = '';
+    let selectionState = { startDate: null, endDate: null };
+    let viewDate = new Date();
+    let sortMetric = 'qty'; // Default: 'qty' | 'sales'
+    let sortDirection = 'desc'; // 'desc' | 'asc'
+    let currentViewMode = 'cards'; // 'cards' | 'table'
+    let expandedTableSuppliers = new Set();
+    let expandedTableGenders = new Set();
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key;
+    }
+
+    function formatSAR(val) {
+      return Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' SAR';
+    }
+
+    function formatQty(qty) {
+      return Number(qty || 0).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ' + t('pcs_unit');
+    }
+
+    function getLoggedInBranch() {
+      const email = (localStorage.getItem('erp_user_email') || '').trim().toLowerCase();
+      const savedBranch = (localStorage.getItem('erp_user_branch') || '').trim();
+
+      if (email) {
+        for (const code of Object.keys(BRANCH_MAP)) {
+          if (email.startsWith(code) || email.includes(code)) {
+            return BRANCH_MAP[code];
+          }
+        }
+      }
+
+      if (savedBranch) {
+        const matchedCode = Object.keys(BRANCH_MAP).find(code => savedBranch.includes(code));
+        if (matchedCode) {
+          return { code: matchedCode, name: savedBranch };
+        }
+        return { code: savedBranch.slice(0, 3) || '001', name: savedBranch };
+      }
+
+      return BRANCH_MAP['001'];
+    }
+
+    function updateBranchLabels() {
+      const branch = getLoggedInBranch();
+      const topLabel = document.getElementById('topbarBranchLabel');
+      const heroLabel = document.getElementById('heroBranchName');
+      if (topLabel) topLabel.textContent = branch.name;
+      if (heroLabel) heroLabel.textContent = branch.name;
+    }
+
+    function handleLogout() {
+      localStorage.removeItem('erp_user_email');
+      localStorage.removeItem('erp_user_fullname');
+      localStorage.removeItem('erp_user_branch');
+      window.location.href = './index.html';
+    }
+
+    function changeLanguage(lang) {
+      currentLang = I18N[lang] ? lang : 'ar';
+      localStorage.setItem('app_lang', currentLang);
+
+      const htmlRoot = document.getElementById('htmlRoot');
+      htmlRoot.lang = currentLang;
+      htmlRoot.dir = (currentLang === 'ar' || currentLang === 'ur') ? 'rtl' : 'ltr';
+
+      const langSelect = document.getElementById('langSelect');
+      if (langSelect && langSelect.value !== currentLang) {
+        langSelect.value = currentLang;
+      }
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[currentLang] && I18N[currentLang][key]) {
+          el.textContent = I18N[currentLang][key];
+        }
+      });
+
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.getAttribute('data-i18n-title');
+        if (I18N[currentLang] && I18N[currentLang][key]) {
+          el.title = I18N[currentLang][key];
+        }
+      });
+
+      updateViewModeTexts();
+      updateSortUI();
+      renderCalendar();
+      renderReports();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      isDesktopSidebarOpen = loadSavedSidebarOpen();
+      isMobileSidebarOpen = false;
+      applySidebarState();
+      bindSidebarAccordions();
+
+      const savedLang = localStorage.getItem('app_lang') || 'ar';
+      changeLanguage(savedLang);
+      updateBranchLabels();
+
+      const savedTheme = localStorage.getItem('app_theme') || 'light';
+      document.body.setAttribute('data-theme', savedTheme);
+
+      document.getElementById('darkModeToggleBtn').addEventListener('click', () => {
+        const curr = document.body.getAttribute('data-theme');
+        const next = curr === 'dark' ? 'light' : 'dark';
+        document.body.setAttribute('data-theme', next);
+        localStorage.setItem('app_theme', next);
+      });
+
+      document.getElementById('fullscreenBtn').addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      updateSortUI();
+      setPreset('today', document.querySelector('.chip[data-preset="today"]'));
+      renderCalendar();
+
+      document.addEventListener('click', (event) => {
+        if (!event.target.closest('#sortControlWrap')) {
+          closeSortMenu();
+        }
+        if (!event.target.closest('.multi-select-dropdown') && !event.target.closest('.control-group')) {
+          document.querySelectorAll('.multi-select-content').forEach(el => el.classList.remove('open'));
+          document.getElementById('calendarContainer')?.classList.remove('open');
+        }
+      });
+    });
+
+    function toggleDropdown(id) {
+      document.querySelectorAll('.multi-select-content').forEach(el => {
+        if (el.id !== id) el.classList.remove('open');
+      });
+      document.getElementById(id)?.classList.toggle('open');
+    }
+
+    function openCustomDatePicker(event, chipEl) {
+      if (event) event.stopPropagation();
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      if (chipEl) chipEl.classList.add('active');
+      document.querySelectorAll('.multi-select-content').forEach(el => el.classList.remove('open'));
+      closeSortMenu();
+      renderCalendar();
+      document.getElementById('calendarContainer')?.classList.add('open');
+    }
+
+    function toggleCalendar(event) {
+      if (event) event.stopPropagation();
+      document.querySelectorAll('.multi-select-content').forEach(el => el.classList.remove('open'));
+      closeSortMenu();
+      const cal = document.getElementById('calendarContainer');
+      if (!cal) return;
+      const willOpen = !cal.classList.contains('open');
+      if (willOpen) {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        document.querySelector('.chip[data-preset="custom"]')?.classList.add('active');
+        renderCalendar();
+      }
+      cal.classList.toggle('open', willOpen);
+    }
+
+    function changeMonth(direction) {
+      viewDate.setMonth(viewDate.getMonth() + direction);
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendarDaysGrid');
+      const titleEl = document.getElementById('calendarTitle');
+      if (!grid || !titleEl) return;
+
+      grid.innerHTML = '';
+      const year = viewDate.getFullYear();
+      const month = viewDate.getMonth();
+      const monthsByLang = {
+        ar: ["يناير", "فبراير", "مارس", "إبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
+        en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+        hi: ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
+        ur: ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"]
+      };
+      const daysByLang = {
+        ar: ['أحد', 'إثن', 'ثلا', 'أرب', 'خميس', 'جمع', 'سبت'],
+        en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+        hi: ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'],
+        ur: ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ']
+      };
+      const calMonths = monthsByLang[currentLang] || monthsByLang.ar;
+      const daysShort = daysByLang[currentLang] || daysByLang.ar;
+      titleEl.textContent = `${calMonths[month]} ${year}`;
+      daysShort.forEach(d => {
+        const div = document.createElement('div');
+        div.className = 'calendar-day-name';
+        div.textContent = d;
+        grid.appendChild(div);
+      });
+
+      const firstDayIndex = new Date(year, month, 1).getDay();
+      const totalDays = new Date(year, month + 1, 0).getDate();
+
+      for (let i = 0; i < firstDayIndex; i++) {
+        grid.appendChild(document.createElement('div'));
+      }
+
+      for (let day = 1; day <= totalDays; day++) {
+        const dayDiv = document.createElement('div');
+        dayDiv.className = 'calendar-day';
+        dayDiv.textContent = day;
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+        if (selectionState.startDate && dateStr === selectionState.startDate) dayDiv.classList.add('selected');
+        if (selectionState.endDate && dateStr === selectionState.endDate) dayDiv.classList.add('selected');
+        if (selectionState.startDate && selectionState.endDate && dateStr > selectionState.startDate && dateStr < selectionState.endDate) {
+          dayDiv.classList.add('in-range');
+        }
+
+        dayDiv.onclick = () => onCalendarDayClick(dateStr);
+        grid.appendChild(dayDiv);
+      }
+    }
+
+    function onCalendarDayClick(dateStr) {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      document.querySelector('.chip[data-preset="custom"]')?.classList.add('active');
+
+      if (!selectionState.startDate || (selectionState.startDate && selectionState.endDate)) {
+        selectionState.startDate = dateStr;
+        selectionState.endDate = null;
+        currentQueryFrom = dateStr;
+        currentQueryTo = '';
+        document.getElementById('dateButtonText').textContent = `${currentQueryFrom} → ...`;
+        renderCalendar();
+      } else {
+        if (dateStr < selectionState.startDate) {
+          selectionState.startDate = dateStr;
+          currentQueryFrom = dateStr;
+          currentQueryTo = '';
+          document.getElementById('dateButtonText').textContent = `${currentQueryFrom} → ...`;
+          renderCalendar();
+        } else {
+          selectionState.endDate = dateStr;
+          currentQueryTo = dateStr;
+          document.getElementById('dateButtonText').textContent =
+            currentQueryFrom === currentQueryTo ? currentQueryFrom : `${currentQueryFrom} → ${currentQueryTo}`;
+          renderCalendar();
+          document.getElementById('calendarContainer')?.classList.remove('open');
+          loadSupplierSalesData();
+        }
+      }
+    }
+
+    function formatDateStr(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function setPreset(type, element) {
+      if (element) {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        element.classList.add('active');
+      }
+
+      const today = new Date();
+      let start = new Date(today);
+      let end = new Date(today);
+
+      if (type === 'today') {
+        start = new Date(today);
+        end = new Date(today);
+      } else if (type === 'yesterday') {
+        start = new Date(today);
+        start.setDate(today.getDate() - 1);
+        end = new Date(start);
+      } else if (type === 'week') {
+        const diffSinceSaturday = (today.getDay() + 1) % 7;
+        start = new Date(today);
+        start.setDate(today.getDate() - diffSinceSaturday);
+        end = new Date(today);
+      } else if (type === 'month') {
+        start = new Date(today.getFullYear(), today.getMonth(), 1);
+        end = new Date(today);
+      }
+
+      currentQueryFrom = formatDateStr(start);
+      currentQueryTo = formatDateStr(end);
+      selectionState.startDate = currentQueryFrom;
+      selectionState.endDate = currentQueryTo;
+      viewDate = new Date(end);
+
+      document.getElementById('dateButtonText').textContent =
+        currentQueryFrom === currentQueryTo ? currentQueryFrom : `${currentQueryFrom} → ${currentQueryTo}`;
+      renderCalendar();
+      loadSupplierSalesData();
+    }
+
+    function toggleSortMenu() {
+      const menu = document.getElementById('sortPopoverMenu');
+      const btn = document.getElementById('sortTriggerBtn');
+      if (!menu || !btn) return;
+      const willOpen = !menu.classList.contains('open');
+      document.querySelectorAll('.multi-select-content').forEach(el => el.classList.remove('open'));
+      document.getElementById('calendarContainer')?.classList.remove('open');
+      menu.classList.toggle('open', willOpen);
+      btn.classList.toggle('open', willOpen);
+    }
+
+    function closeSortMenu() {
+      document.getElementById('sortPopoverMenu')?.classList.remove('open');
+      document.getElementById('sortTriggerBtn')?.classList.remove('open');
+    }
+
+    function updateSortUI() {
+      document.querySelectorAll('.sort-option-btn[data-metric]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-metric') === sortMetric);
+      });
+      document.querySelectorAll('.sort-option-btn[data-dir]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-dir') === sortDirection);
+      });
+
+      const metricLabel = sortMetric === 'sales' ? t('sort_metric_sales') : t('sort_metric_qty');
+      const dirLabel = sortDirection === 'asc' ? t('sort_asc') : t('sort_desc');
+      const triggerText = document.getElementById('sortTriggerText');
+      if (triggerText) {
+        triggerText.textContent = `${t('sort_prefix')} ${metricLabel}: ${dirLabel}`;
+      }
+    }
+
+    function selectSortMetric(metric) {
+      if (metric !== 'qty' && metric !== 'sales') return;
+      sortMetric = metric;
+      updateSortUI();
+      renderReports();
+    }
+
+    function selectSortDirection(direction) {
+      if (direction !== 'asc' && direction !== 'desc') return;
+      sortDirection = direction;
+      updateSortUI();
+      closeSortMenu();
+      renderReports();
+    }
+
+    function isNonSaleableSupplier(supplierName, groupName = '') {
+      const check = `${supplierName || ''} ${groupName || ''}`.toUpperCase();
+      return check.includes('NON SALEABLE') || check.includes('NON-SALEABLE') || check.includes('NONSALEABLE');
+    }
+
+    function compareBySortMode(a, b) {
+      const valA = sortMetric === 'qty' ? Number(a.qty || 0) : Number(a.sales || 0);
+      const valB = sortMetric === 'qty' ? Number(b.qty || 0) : Number(b.sales || 0);
+      return sortDirection === 'asc' ? (valA - valB) : (valB - valA);
+    }
+
+    function updateViewModeTexts() {
+      const labels = {
+        ar: { cards: 'مربعات', table: 'صفوف وأعمدة' },
+        en: { cards: 'Cards', table: 'Rows & Columns' },
+        hi: { cards: 'कार्ड', table: 'पंक्ति और कॉलम' },
+        ur: { cards: 'کارڈز', table: 'قطاریں اور کالم' }
+      };
+      const curr = labels[currentLang] || labels.ar;
+      const txtCards = document.getElementById('txtViewCards');
+      const txtTable = document.getElementById('txtViewTable');
+      if (txtCards) txtCards.textContent = curr.cards;
+      if (txtTable) txtTable.textContent = curr.table;
+    }
+
+    function syncViewModeUI() {
+      const btnCards = document.getElementById('btnViewCards');
+      const btnTable = document.getElementById('btnViewTable');
+      const cardsBox = document.getElementById('treeContainer');
+      const tableBox = document.getElementById('supplierTableContainer');
+      if (!btnCards || !btnTable || !cardsBox || !tableBox) return;
+
+      const isTable = currentViewMode === 'table';
+      btnCards.classList.toggle('active', !isTable);
+      btnTable.classList.toggle('active', isTable);
+      cardsBox.classList.toggle('view-hidden', isTable);
+      tableBox.classList.toggle('view-hidden', !isTable);
+      cardsBox.style.setProperty('display', isTable ? 'none' : 'grid', 'important');
+      tableBox.style.setProperty('display', isTable ? 'block' : 'none', 'important');
+    }
+
+    function setViewMode(mode) {
+      currentViewMode = mode === 'table' ? 'table' : 'cards';
+      syncViewModeUI();
+      updateViewModeTexts();
+    }
+
+    function toggleTableSupplier(encodedSup) {
+      const sup = decodeURIComponent(encodedSup);
+      if (expandedTableSuppliers.has(sup)) expandedTableSuppliers.delete(sup);
+      else expandedTableSuppliers.add(sup);
+      renderReports();
+    }
+
+    function toggleTableGender(encodedKey) {
+      const key = decodeURIComponent(encodedKey);
+      if (expandedTableGenders.has(key)) expandedTableGenders.delete(key);
+      else expandedTableGenders.add(key);
+      renderReports();
+    }
+
+    function formatItemGroupShort(rawGroup) {
+      if (!rawGroup) return t('label_unspecified');
+      const str = String(rawGroup).trim();
+      if (!str) return t('label_unspecified');
+      const sep = str.includes('.') ? '.' : (str.includes('/') ? '/' : (str.includes('>') ? '>' : null));
+      if (!sep) return str;
+      const parts = str.split(sep).map(p => p.trim()).filter(Boolean);
+      if (parts.length >= 3) return `${parts[1]} . ${parts[parts.length - 1]}`;
+      if (parts.length === 2) return `${parts[0]} . ${parts[1]}`;
+      return parts[0] || str;
+    }
+
+    function normalizeGenderBucket(rawGender, itemGroupStr, dcsStr) {
+      const check = `${rawGender || ''} ${itemGroupStr || ''} ${dcsStr || ''}`.toUpperCase();
+      if (
+        check.includes('UNISEX') ||
+        check.includes('USX') ||
+        check.includes('UNI') ||
+        check.includes('مشترك')
+      ) {
+        return {
+          key: 'unisex',
+          label: t('gender_unisex'),
+          icon: 'fa-venus-mars',
+          color: '#059669'
+        };
+      }
+      if (
+        check.includes('WOMAN') ||
+        check.includes('WOMEN') ||
+        check.includes('WMN') ||
+        check.includes('GIRL') ||
+        check.includes('FEMALE') ||
+        check.includes('WMS') ||
+        check.includes('نساء') ||
+        check.includes('حريمي')
+      ) {
+        return {
+          key: 'women',
+          label: t('gender_women'),
+          icon: 'fa-venus',
+          color: '#db2777'
+        };
+      }
+      if (
+        check.includes('MAN') ||
+        check.includes('MEN') ||
+        check.includes('BOY') ||
+        check.includes('MENS') ||
+        check.includes('MALE') ||
+        check.includes('رجالي') ||
+        check.includes('رجال')
+      ) {
+        return {
+          key: 'men',
+          label: t('gender_men'),
+          icon: 'fa-mars',
+          color: '#1d74ff'
+        };
+      }
+      return {
+        key: 'other',
+        label: rawGender && String(rawGender).trim() ? String(rawGender).trim() : t('gender_other'),
+        icon: 'fa-user',
+        color: '#64748b'
+      };
+    }
+
+    async function frappeGetList(doctype, filters, fields, parent = null) {
+      const payload = {
+        doctype,
+        filters,
+        fields,
+        limit_page_length: 0
+      };
+      if (parent) payload.parent = parent;
+
+      const res = await fetch(`${CONFIG.serverUrl}/api/method/frappe.client.get_list`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `token ${CONFIG.apiKey}:${CONFIG.apiSecret}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        throw new Error(`Frappe error ${res.status}`);
+      }
+      const data = await res.json();
+      return data.message || [];
+    }
+
+    function chunkArray(arr, size) {
+      const out = [];
+      for (let i = 0; i < arr.length; i += size) {
+        out.push(arr.slice(i, i + size));
+      }
+      return out;
+    }
+
+    async function fetchBranchInvoicesWithItems(doctype, fromDate, toDate, branchCode) {
+      const itemDoctype = `${doctype} Item`;
+      const allInvoices = await frappeGetList(
+        doctype,
+        [
+          ['docstatus', '=', 1],
+          ['posting_date', '>=', fromDate],
+          ['posting_date', '<=', toDate]
+        ],
+        ['name', 'posting_date', 'grand_total', 'total', 'total_qty', 'cost_center', 'set_warehouse', 'pos_profile', 'branch', 'custom_branch', 'naming_series']
+      );
+
+      const codeLower = String(branchCode || '').toLowerCase();
+      const branchInvoices = allInvoices.filter(inv => {
+        const candidates = [
+          inv.cost_center,
+          inv.set_warehouse,
+          inv.pos_profile,
+          inv.branch,
+          inv.custom_branch,
+          inv.naming_series
+        ];
+        return candidates.some(v => v && String(v).toLowerCase().includes(codeLower));
+      });
+
+      if (!branchInvoices.length) return [];
+
+      const invNames = branchInvoices.map(i => i.name);
+      const allItems = [];
+      const chunks = chunkArray(invNames, 150);
+
+      for (const chunk of chunks) {
+        try {
+          const items = await frappeGetList(
+            itemDoctype,
+            [['parent', 'in', chunk]],
+            ['parent', 'item_code', 'item_name', 'item_group', 'brand', 'supplier', 'custom_supplier', 'qty', 'amount', 'net_amount'],
+            doctype
+          );
+          allItems.push(...items);
+        } catch (_) {}
+      }
+
+      const itemsByParent = {};
+      allItems.forEach(it => {
+        if (!itemsByParent[it.parent]) itemsByParent[it.parent] = [];
+        itemsByParent[it.parent].push(it);
+      });
+
+      return branchInvoices.map(inv => ({
+        ...inv,
+        items: itemsByParent[inv.name] || []
+      }));
+    }
+
+    async function fetchItemMetaMap(itemCodes) {
+      const uniqueCodes = Array.from(new Set((itemCodes || []).filter(Boolean)));
+      const metaMap = {};
+      if (!uniqueCodes.length) return metaMap;
+
+      const chunks = chunkArray(uniqueCodes, 150);
+      for (const chunk of chunks) {
+        try {
+          const items = await frappeGetList(
+            'Item',
+            [['name', 'in', chunk]],
+            ['name', 'brand', 'item_group', 'supplier', 'custom_supplier', 'custom_gender', 'gender']
+          );
+          items.forEach(it => {
+            metaMap[it.name] = it;
+          });
+        } catch (_) {}
+      }
+      return metaMap;
+    }
+
+    async function loadSupplierSalesData() {
+      if (!currentQueryFrom || !currentQueryTo) return;
+      updateBranchLabels();
+
+      const branch = getLoggedInBranch();
+      const treeContainer = document.getElementById('treeContainer');
+      const tbody = document.getElementById('supplierTableBody');
+      const statusText = document.getElementById('syncStatusText');
+
+      if (treeContainer) {
+        treeContainer.innerHTML = `<div class="status-msg">${t('status_loading')}</div>`;
+      }
+      if (tbody) {
+        tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:24px;">${t('status_loading')}</td></tr>`;
+      }
+      if (statusText) {
+        statusText.textContent = t('status_loading');
+      }
+
+      rawSupplierRows = [];
+
+      try {
+        // First try custom server endpoint scoped to the active branch
+        let endpointUsed = false;
+        try {
+          const res = await fetch(`${CONFIG.serverUrl}/api/method/get_supplier_sales_summary`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `token ${CONFIG.apiKey}:${CONFIG.apiSecret}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              from_date: currentQueryFrom,
+              to_date: currentQueryTo,
+              branch_code: branch.code
+            })
+          });
+
+          if (res.ok) {
+            const jsonRes = await res.json();
+            const rows = jsonRes.message?.data || jsonRes.message || [];
+            if (Array.isArray(rows) && rows.length > 0) {
+              const codeLower = String(branch.code).toLowerCase();
+              const branchOnlyRows = rows.filter(r => {
+                const bVal = String(r.branch || r.branch_code || r.warehouse || r.cost_center || '').toLowerCase();
+                return !bVal || bVal.includes(codeLower);
+              });
+
+              rawSupplierRows = branchOnlyRows
+                .map(row => {
+                  const sales = parseFloat(row.total_sales || row.Total_Sales || row.sales || row.amount || 0);
+                  const qty = parseFloat(row.total_qty || row.Total_Qty || row.qty || 0);
+                  const itemGroup = row.item_group || row.group || 'غير محدد';
+                  return {
+                    supplier: (row.supplier || row.supplier_name || t('label_unspecified_supplier')).trim(),
+                    brand: (row.brand || t('label_general')).trim(),
+                    genderRaw: row.gender || row.custom_gender || '',
+                    itemGroup: formatItemGroupShort(itemGroup),
+                    rawItemGroup: itemGroup,
+                    dcsCode: row.dcs_code || '',
+                    sales: isNaN(sales) ? 0 : sales,
+                    qty: isNaN(qty) ? 0 : qty
+                  };
+                })
+                .filter(item => !isNonSaleableSupplier(item.supplier, item.rawItemGroup));
+              endpointUsed = true;
+            }
+          }
+        } catch (_) {}
+
+        // Fallback to POS Invoice + Sales Invoice line items for the logged-in branch
+        if (!endpointUsed) {
+          const [posInvs, salesInvs] = await Promise.all([
+            fetchBranchInvoicesWithItems('POS Invoice', currentQueryFrom, currentQueryTo, branch.code).catch(() => []),
+            fetchBranchInvoicesWithItems('Sales Invoice', currentQueryFrom, currentQueryTo, branch.code).catch(() => [])
+          ]);
+
+          const invoices = [...posInvs, ...salesInvs];
+          const allItemCodes = [];
+          invoices.forEach(inv => {
+            (inv.items || []).forEach(it => {
+              if (it.item_code) allItemCodes.push(it.item_code);
+            });
+          });
+
+          const itemMetaMap = await fetchItemMetaMap(allItemCodes);
+          const flattened = [];
+
+          invoices.forEach(inv => {
+            const lines = inv.items || [];
+            if (!lines.length) return;
+
+            const grandTotal = parseFloat(inv.grand_total || inv.total || 0);
+            const lineAmounts = lines.map(l => parseFloat(l.amount ?? l.net_amount ?? 0));
+            const sumLineAmts = lineAmounts.reduce((acc, v) => acc + (isNaN(v) ? 0 : v), 0);
+
+            lines.forEach((line, idx) => {
+              const meta = itemMetaMap[line.item_code] || {};
+              const rawGrp = line.item_group || meta.item_group || 'غير محدد';
+              if (String(rawGrp).toUpperCase().includes('NON-SALEABLE')) return;
+
+              let amt = isNaN(lineAmounts[idx]) ? 0 : lineAmounts[idx];
+              if (amt === 0 && grandTotal > 0 && sumLineAmts > 0) {
+                amt = grandTotal * ((isNaN(lineAmounts[idx]) ? 0 : lineAmounts[idx]) / sumLineAmts);
+              } else if (amt === 0 && grandTotal > 0 && lines.length === 1) {
+                amt = grandTotal;
+              } else if (amt > 0 && sumLineAmts > 0 && grandTotal > 0 && Math.abs(sumLineAmts - grandTotal) > 0.05) {
+                amt = grandTotal * (amt / sumLineAmts);
+              }
+
+              const qty = parseFloat(line.qty || 0);
+              const supplierName = (
+                line.supplier ||
+                line.custom_supplier ||
+                meta.supplier ||
+                meta.custom_supplier ||
+                t('label_unspecified_supplier')
+              ).trim();
+
+              const brandName = (line.brand || meta.brand || t('label_general')).trim();
+              const genderRaw = meta.gender || meta.custom_gender || '';
+
+              if (!isNonSaleableSupplier(supplierName, rawGrp)) {
+                flattened.push({
+                  supplier: supplierName,
+                  brand: brandName,
+                  genderRaw,
+                  itemGroup: formatItemGroupShort(rawGrp),
+                  rawItemGroup: rawGrp,
+                  dcsCode: '',
+                  sales: isNaN(amt) ? 0 : amt,
+                  qty: isNaN(qty) ? 0 : qty
+                });
+              }
+            });
+          });
+
+          rawSupplierRows = flattened;
+        }
+      } catch (err) {
+        console.error('Supplier sales load error:', err);
+      }
+
+      if (statusText) {
+        statusText.textContent = t('status_ready');
+      }
+
+      populateFilters();
+      renderReports();
+    }
+
+    function populateFilters() {
+      const brandSet = new Set();
+      const supplierSet = new Set();
+
+      rawSupplierRows.forEach(row => {
+        if (row.brand) brandSet.add(row.brand);
+        if (row.supplier) supplierSet.add(row.supplier);
+      });
+
+      buildCheckboxes('brandContent', brandSet, 'brandBtnText');
+      buildCheckboxes('supplierContent', supplierSet, 'supplierBtnText');
+    }
+
+    function buildCheckboxes(containerId, dataSet, btnTextId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
+
+      const allDiv = document.createElement('label');
+      allDiv.className = 'checkbox-item';
+      allDiv.innerHTML = `<input type="checkbox" data-role="select-all" checked onchange="toggleSelectAll(this, '${containerId}', '${btnTextId}')"> <b>${t('text_select_all')}</b>`;
+      container.appendChild(allDiv);
+
+      Array.from(dataSet).sort().forEach(val => {
+        const safeVal = String(val).replace(/"/g, '&quot;');
+        const lbl = document.createElement('label');
+        lbl.className = 'checkbox-item';
+        lbl.innerHTML = `<input type="checkbox" data-role="filter-item" value="${safeVal}" checked onchange="updateFilterSelection('${containerId}', '${btnTextId}')"> <span>${val}</span>`;
+        container.appendChild(lbl);
+      });
+
+      updateFilterSelection(containerId, btnTextId, false);
+    }
+
+    function toggleSelectAll(masterCb, containerId, btnTextId) {
+      const items = document.querySelectorAll(`#${containerId} input[data-role="filter-item"]`);
+      items.forEach(cb => {
+        cb.checked = masterCb.checked;
+      });
+      updateFilterSelection(containerId, btnTextId, true);
+    }
+
+    function updateFilterSelection(containerId, btnTextId, shouldRender = true) {
+      const items = Array.from(document.querySelectorAll(`#${containerId} input[data-role="filter-item"]`));
+      const selectAllCb = document.querySelector(`#${containerId} input[data-role="select-all"]`);
+      const checked = items.filter(cb => cb.checked);
+      const btnText = document.getElementById(btnTextId);
+
+      if (selectAllCb && items.length > 0) {
+        selectAllCb.checked = checked.length === items.length;
+      }
+
+      if (btnText) {
+        if (items.length === 0 || checked.length === items.length) {
+          btnText.textContent = t('text_all_selected');
+        } else if (checked.length === 0) {
+          btnText.textContent = `${t('text_selected_count')} (0)`;
+        } else {
+          btnText.textContent = `${t('text_selected_count')} (${checked.length})`;
+        }
+      }
+
+      if (shouldRender) {
+        renderReports();
+      }
+    }
+
+    function getSelectedValues(containerId) {
+      const items = Array.from(document.querySelectorAll(`#${containerId} input[data-role="filter-item"]`));
+      return items.filter(cb => cb.checked).map(cb => cb.value);
+    }
+
+    function renderReports() {
+      syncViewModeUI();
+      updateViewModeTexts();
+
+      const selectedBrands = getSelectedValues('brandContent');
+      const selectedSuppliers = getSelectedValues('supplierContent');
+
+      const filtered = rawSupplierRows.filter(row => {
+        const brandMatch = selectedBrands.length === 0 || selectedBrands.includes(row.brand);
+        const supplierMatch = selectedSuppliers.length === 0 || selectedSuppliers.includes(row.supplier);
+        return brandMatch && supplierMatch;
+      });
+
+      const supplierMap = {};
+      let grandSales = 0;
+      let grandQty = 0;
+
+      filtered.forEach(row => {
+        if (isNonSaleableSupplier(row.supplier, row.rawItemGroup)) return;
+        const sales = Number(row.sales || 0);
+        const qty = Number(row.qty || 0);
+        grandSales += sales;
+        grandQty += qty;
+
+        const supName = row.supplier || t('label_unspecified_supplier');
+        if (!supplierMap[supName]) {
+          supplierMap[supName] = {
+            name: supName,
+            sales: 0,
+            qty: 0,
+            genders: {}
+          };
+        }
+        supplierMap[supName].sales += sales;
+        supplierMap[supName].qty += qty;
+
+        const gInfo = normalizeGenderBucket(row.genderRaw, row.rawItemGroup, row.dcsCode);
+        if (!supplierMap[supName].genders[gInfo.key]) {
+          supplierMap[supName].genders[gInfo.key] = {
+            key: gInfo.key,
+            label: gInfo.label,
+            icon: gInfo.icon,
+            color: gInfo.color,
+            sales: 0,
+            qty: 0,
+            groups: {}
+          };
+        }
+
+        const gBucket = supplierMap[supName].genders[gInfo.key];
+        gBucket.sales += sales;
+        gBucket.qty += qty;
+
+        const grpName = row.itemGroup || 'غير محدد';
+        if (!gBucket.groups[grpName]) {
+          gBucket.groups[grpName] = {
+            name: grpName,
+            sales: 0,
+            qty: 0
+          };
+        }
+        gBucket.groups[grpName].sales += sales;
+        gBucket.groups[grpName].qty += qty;
+      });
+
+      const sortedSuppliers = Object.values(supplierMap).sort(compareBySortMode);
+
+      document.getElementById('kpiTotalSales').textContent = formatSAR(grandSales);
+      document.getElementById('kpiTotalQty').textContent = formatQty(grandQty);
+      document.getElementById('kpiSuppliersCount').textContent = String(sortedSuppliers.length);
+
+      const treeContainer = document.getElementById('treeContainer');
+      const thead = document.getElementById('supplierTableHead');
+      const tbody = document.getElementById('supplierTableBody');
+      const tfoot = document.getElementById('supplierTableFoot');
+
+      treeContainer.innerHTML = '';
+
+      if (!sortedSuppliers.length) {
+        treeContainer.innerHTML = `<div class="status-msg">${t('status_no_data')}</div>`;
+        if (thead) thead.innerHTML = '';
+        if (tbody) tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:24px;">${t('status_no_data')}</td></tr>`;
+        if (tfoot) tfoot.innerHTML = '';
+        return;
+      }
+
+      const genderOrder = ['men', 'women', 'unisex', 'other'];
+      let tableRowsHTML = '';
+
+      sortedSuppliers.forEach(sup => {
+        const isSupExpanded = expandedTableSuppliers.has(sup.name);
+
+        tableRowsHTML += `
+          <tr class="expandable-row ${isSupExpanded ? 'is-open' : ''}" onclick="toggleTableSupplier('${encodeURIComponent(sup.name)}')">
+            <td>
+              <span class="row-caret"><i class="fa-solid ${isSupExpanded ? 'fa-chevron-down' : 'fa-chevron-left'}"></i></span>
+              <i class="fa-solid fa-truck-field" style="color:#1d74ff; margin-inline-end:5px;"></i>
+              ${sup.name}
+            </td>
+            <td class="tbl-pill-sales">${formatSAR(sup.sales)}</td>
+            <td><span class="tbl-pill-qty">${formatQty(sup.qty)}</span></td>
+          </tr>
+        `;
+
+        const availableGenderKeys = Object.keys(sup.genders).sort((a, b) => {
+          const idxA = genderOrder.indexOf(a);
+          const idxB = genderOrder.indexOf(b);
+          return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
+        });
+
+        let gendersCardsHTML = '';
+
+        availableGenderKeys.forEach(gKey => {
+          const gBucket = sup.genders[gKey];
+          const genderLabel =
+            gKey === 'men' ? t('gender_men') :
+            gKey === 'women' ? t('gender_women') :
+            gKey === 'unisex' ? t('gender_unisex') :
+            gBucket.label;
+
+          const sortedGroups = Object.values(gBucket.groups).sort(compareBySortMode);
+          const compoundKey = `${sup.name}||${gKey}`;
+          const isGenExpanded = expandedTableGenders.has(compoundKey);
+
+          if (isSupExpanded) {
+            tableRowsHTML += `
+              <tr class="expandable-row sub-row ${isGenExpanded ? 'is-open' : ''}" onclick="toggleTableGender('${encodeURIComponent(compoundKey)}')">
+                <td style="padding-inline-start: 28px;">
+                  <span class="row-caret"><i class="fa-solid ${isGenExpanded ? 'fa-chevron-down' : 'fa-chevron-left'}"></i></span>
+                  <i class="fa-solid ${gBucket.icon}" style="color:${gBucket.color}; margin-inline-end:5px;"></i>
+                  ${genderLabel}
+                </td>
+                <td class="tbl-pill-sales">${formatSAR(gBucket.sales)}</td>
+                <td><span class="tbl-pill-qty">${formatQty(gBucket.qty)}</span></td>
+              </tr>
+            `;
+          }
+
+          let groupsHTML = '';
+          sortedGroups.forEach(grp => {
+            groupsHTML += `
+              <div class="group-node">
+                <div class="group-name">
+                  <span><i class="fa-solid fa-layer-group" style="color:#1d74ff; margin-inline-end:4px;"></i> ${grp.name}</span>
+                </div>
+                <div class="group-node-metrics">
+                  <div class="group-metric-cell g-sales">
+                    <span>${t('kpi_total_sales').split(' (')[0]}</span>
+                    <b>${formatSAR(grp.sales)}</b>
+                  </div>
+                  <div class="group-metric-cell g-qty">
+                    <span>${t('kpi_total_qty')}</span>
+                    <b>${formatQty(grp.qty)}</b>
+                  </div>
+                </div>
+              </div>
+            `;
+
+            if (isSupExpanded && isGenExpanded) {
+              tableRowsHTML += `
+                <tr class="leaf-row">
+                  <td style="padding-inline-start: 52px;">
+                    <i class="fa-solid fa-layer-group" style="color:#1d74ff; margin-inline-end:5px;"></i>
+                    ${grp.name}
+                  </td>
+                  <td class="tbl-pill-sales">${formatSAR(grp.sales)}</td>
+                  <td>${formatQty(grp.qty)}</td>
+                </tr>
+              `;
+            }
+          });
+
+          gendersCardsHTML += `
+            <div class="gender-accordion">
+              <div class="gender-header" onclick="toggleAccordion(this)">
+                <div class="gender-title">
+                  <i class="fa-solid ${gBucket.icon}" style="color:${gBucket.color};"></i>
+                  <span>${genderLabel}</span>
+                </div>
+                <div class="gender-summary-pills">
+                  <span class="gender-pill-amt">${formatSAR(gBucket.sales)}</span>
+                  <span class="gender-pill-qty">${formatQty(gBucket.qty)}</span>
+                  <i class="fa-solid fa-chevron-down arrow-icon" style="font-size:10px; color:var(--text-muted);"></i>
+                </div>
+              </div>
+              <div class="gender-body">
+                ${groupsHTML}
+              </div>
+            </div>
+          `;
+        });
+
+        treeContainer.innerHTML += `
+          <div class="tree-supplier-card">
+            <div class="tree-supplier-header" onclick="toggleAccordion(this)">
+              <div class="tree-supplier-top-row">
+                <div class="tree-supplier-title">
+                  <i class="fa-solid fa-truck-field"></i>
+                  <span>${sup.name}</span>
+                </div>
+                <i class="fa-solid fa-chevron-down arrow-icon" style="font-size:12px; color:var(--text-muted);"></i>
+              </div>
+              <div class="supplier-metrics-grid">
+                <div class="metric-badge-card box-sales">
+                  <label>${t('kpi_total_sales')}</label>
+                  <b>${formatSAR(sup.sales)}</b>
+                </div>
+                <div class="metric-badge-card box-qty">
+                  <label>${t('kpi_total_qty')}</label>
+                  <b>${formatQty(sup.qty)}</b>
+                </div>
+              </div>
+            </div>
+            <div class="tree-supplier-body">
+              ${gendersCardsHTML}
+            </div>
+          </div>
+        `;
+      });
+
+      if (thead && tbody && tfoot) {
+        const colSupplier = currentLang === 'ar' ? 'المورد / الجنس / المجموعة' : 'Supplier / Gender / Group';
+        const colTotal = currentLang === 'ar' ? 'الإجمالي' : 'Total';
+
+        thead.innerHTML = `
+          <tr>
+            <th>${colSupplier}</th>
+            <th>${t('kpi_total_sales')}</th>
+            <th>${t('kpi_total_qty')}</th>
+          </tr>
+        `;
+        tbody.innerHTML = tableRowsHTML;
+        tfoot.innerHTML = `
+          <tr>
+            <td>${colTotal}</td>
+            <td class="tbl-pill-sales">${formatSAR(grandSales)}</td>
+            <td>${formatQty(grandQty)}</td>
+          </tr>
+        `;
+      }
+    }
+
+    function toggleAccordion(headerEl) {
+      const parentCard = headerEl.parentElement;
+      const arrow = headerEl.querySelector('.arrow-icon');
+      if (!parentCard) return;
+
+      parentCard.classList.toggle('open');
+      const isOpen = parentCard.classList.contains('open');
+
+      if (parentCard.classList.contains('tree-supplier-card')) {
+        const body = parentCard.querySelector('.tree-supplier-body');
+        if (body) body.style.display = isOpen ? 'flex' : 'none';
+      } else if (parentCard.classList.contains('gender-accordion')) {
+        const body = parentCard.querySelector('.gender-body');
+        if (body) body.style.display = isOpen ? 'flex' : 'none';
+      }
+
+      if (arrow) {
+        arrow.classList.toggle('fa-chevron-down', !isOpen);
+        arrow.classList.toggle('fa-chevron-up', isOpen);
+      }
+    }
+  </script>
+</body>
+</html>
