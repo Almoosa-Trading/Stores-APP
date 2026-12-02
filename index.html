@@ -29,7 +29,6 @@
         html[lang="ur"] body { font-family: 'Noto Nastaliq Urdu', 'Cairo', sans-serif; }
         html[lang="hi"] body { font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; }
 
-        /* Pre-login showcase styling with realistic inside-branch retail store interior background */
         .guest-showcase-bg {
             position: relative;
             min-height: 100vh;
@@ -92,7 +91,6 @@
             box-shadow: 0 24px 44px -10px rgba(6, 68, 199, 0.45);
         }
 
-        /* Post-login workspace styling */
         .navy-header {
             background: linear-gradient(90deg, #041536 0%, #09275e 100%);
         }
@@ -159,7 +157,6 @@
             transform: translateY(-2px);
         }
 
-        /* Collapsible Left Sidebar across Desktop, Tablet & Mobile */
         #left-sidebar {
             transition: transform 0.25s ease, width 0.25s ease, padding 0.25s ease, opacity 0.2s ease;
             overflow: hidden;
@@ -181,10 +178,10 @@
                 position: fixed;
                 top: 3.5rem;
                 bottom: 0;
-                left: 0;
+                right: 0; /* تم التعديل لتكون القائمة من اليمين في الشاشات الصغيرة */
                 width: 16.5rem;
                 z-index: 45;
-                transform: translateX(-100%);
+                transform: translateX(100%);
             }
             #left-sidebar.sidebar-open {
                 transform: translateX(0);
@@ -194,14 +191,11 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- ===================================================================== -->
-    <!-- 1. PRE-LOGIN VIEW (INSIDE-BRANCH BG, WHITE LANG BUTTONS, 3 CARDS ONLY) -->
-    <!-- ===================================================================== -->
+    <!-- 1. PRE-LOGIN VIEW -->
     <div id="guest-view" class="guest-showcase-bg flex-grow flex flex-col justify-between">
         <div class="guest-wave-top"></div>
         <div class="guest-wave-bottom"></div>
 
-        <!-- Top Header Bar for Guest Mode -->
         <header class="w-full px-4 sm:px-8 pt-4 sm:pt-6 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3.5 bg-white/95 backdrop-blur-md px-4 py-2.5 rounded-2xl shadow-md border border-white">
                 <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#1d74ff] to-[#042b82] text-white flex items-center justify-center text-xl font-black shadow">
@@ -214,18 +208,16 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <!-- App Update & Desktop Install Buttons on Guest View -->
-                <button type="button" id="guest-update-btn" onclick="checkForAppUpdates('guest-update-btn')" class="bg-[#061d4d]/85 hover:bg-emerald-600 backdrop-blur-md px-3 py-2 rounded-xl border border-white/25 text-white text-xs font-extrabold shadow-md transition flex items-center gap-1.5 cursor-pointer" title="تحديث ملفات التطبيق">
+                <button type="button" id="guest-update-btn" onclick="checkForAppUpdates('guest-update-btn')" class="bg-[#061d4d]/85 hover:bg-emerald-600 backdrop-blur-md px-3 py-2 rounded-xl border border-white/25 text-white text-xs font-extrabold shadow-md transition flex items-center gap-1.5 cursor-pointer">
                     <i class="fa-solid fa-cloud-arrow-down text-emerald-300" data-update-icon></i>
                     <span data-i18n="updateAppBtn">تحديثات</span>
                 </button>
 
-                <button type="button" id="guest-install-btn" onclick="installDesktopOrMobileApp()" class="bg-[#1d74ff] hover:bg-[#0644c7] px-3.5 py-2 rounded-xl border border-white/30 text-white text-xs font-extrabold shadow-md transition flex items-center gap-1.5 cursor-pointer" title="تثبيت التطبيق على الكمبيوتر أو الهاتف">
+                <button type="button" id="guest-install-btn" onclick="installDesktopOrMobileApp()" class="bg-[#1d74ff] hover:bg-[#0644c7] px-3.5 py-2 rounded-xl border border-white/30 text-white text-xs font-extrabold shadow-md transition flex items-center gap-1.5 cursor-pointer">
                     <i class="fa-solid fa-desktop"></i>
                     <span data-i18n="installDesktopApp">تثبيت التطبيق</span>
                 </button>
 
-                <!-- Language Switcher: Both Arabic & English in crisp white text -->
                 <div class="flex items-center gap-2 bg-[#061d4d]/85 backdrop-blur-md px-3.5 py-2 rounded-xl border border-white/25 shadow-md">
                     <i class="fa-solid fa-globe text-white text-xs"></i>
                     <button type="button" onclick="changeLanguage('ar')" id="guest-lang-ar" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-[#1d74ff] text-white transition">عربي</button>
@@ -240,10 +232,8 @@
             </div>
         </header>
 
-        <!-- 3 Action Cards in Center (Sales card hidden until login) -->
         <main class="max-w-5xl w-full mx-auto px-4 sm:px-8 py-8 my-auto">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 items-stretch">
-                <!-- Card 1: Guest Staff / Login with ERPNext -->
                 <button type="button" onclick="openAuthModal(null)" class="guest-card h-full p-6 flex flex-col justify-between text-start cursor-pointer group">
                     <div class="space-y-4">
                         <div class="flex items-start justify-between gap-2">
@@ -264,7 +254,6 @@
                     </div>
                 </button>
 
-                <!-- Card 2: Barcode Print -->
                 <button type="button" onclick="handleBarcodePrintClick()" class="guest-card h-full p-6 flex flex-col justify-between text-start cursor-pointer group">
                     <div class="space-y-4">
                         <div class="flex items-start justify-between gap-2">
@@ -285,7 +274,6 @@
                     </div>
                 </button>
 
-                <!-- Card 3: Stock Check -->
                 <a href="./stock-check.html" class="guest-card h-full p-6 flex flex-col justify-between text-start group">
                     <div class="space-y-4">
                         <div class="flex items-start justify-between gap-2">
@@ -308,7 +296,6 @@
             </div>
         </main>
 
-        <!-- Bottom Tagline with high-contrast pill -->
         <footer class="w-full px-4 pb-5 text-center">
             <span class="inline-block bg-[#04183e]/75 backdrop-blur-xs border border-white/25 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold text-white tracking-wide shadow" data-i18n="tagline">
                 معاً لتجربة تجزئة أفضل
@@ -316,15 +303,11 @@
         </footer>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- 2. POST-LOGIN WORKSPACE (COLLAPSIBLE SIDEBAR + STRUCTURED SALES MENU) -->
-    <!-- ===================================================================== -->
+    <!-- 2. POST-LOGIN WORKSPACE -->
     <div id="authenticated-view" class="hidden flex-grow flex flex-col min-h-screen">
-        <!-- Top Header Bar -->
         <header class="navy-header text-white h-14 sm:h-16 sticky top-0 z-50 border-b border-blue-950 shadow-md">
             <div class="w-full h-full px-3.5 sm:px-6 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-                    <!-- Toggle Sidebar Button (Works on Desktop, Laptop, Tablet & Mobile) -->
                     <button type="button" onclick="toggleLeftSidebar()" aria-label="Toggle Menu" title="إظهار / إخفاء القائمة" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center text-white transition shrink-0 cursor-pointer">
                         <i class="fa-solid fa-bars text-base"></i>
                     </button>
@@ -341,14 +324,12 @@
                         <span id="header-branch-label">-</span>
                     </div>
 
-                    <!-- Force App Update Button -->
-                    <button type="button" id="check-updates-btn" onclick="checkForAppUpdates('check-updates-btn')" class="text-[11px] bg-emerald-500/35 hover:bg-emerald-500 text-white border border-emerald-400/50 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1.5 cursor-pointer" title="تحميل أحدث ملفات وتحديثات التطبيق">
+                    <button type="button" id="check-updates-btn" onclick="checkForAppUpdates('check-updates-btn')" class="text-[11px] bg-emerald-500/35 hover:bg-emerald-500 text-white border border-emerald-400/50 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-cloud-arrow-down text-[11px]" data-update-icon></i>
                         <span class="hidden sm:inline" data-i18n="updateAppBtn">تحديثات</span>
                     </button>
 
-                    <!-- Desktop / Mobile PWA Install Button -->
-                    <button type="button" id="install-app-btn" onclick="installDesktopOrMobileApp()" class="text-[11px] bg-blue-500/45 hover:bg-blue-500 text-white border border-blue-400/60 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1.5 cursor-pointer" title="تثبيت التطبيق على سطح المكتب أو الهاتف">
+                    <button type="button" id="install-app-btn" onclick="installDesktopOrMobileApp()" class="text-[11px] bg-blue-500/45 hover:bg-blue-500 text-white border border-blue-400/60 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-desktop text-[11px]"></i>
                         <span class="hidden sm:inline" data-i18n="installDesktopApp">تثبيت التطبيق</span>
                     </button>
@@ -374,13 +355,11 @@
             </div>
         </header>
 
-        <!-- Mobile/Tablet Backdrop for Left Sidebar -->
         <div id="left-sidebar-backdrop" onclick="closeMobileSidebar()" class="fixed inset-0 bg-slate-950/55 z-40 hidden lg:hidden"></div>
 
-        <!-- Body Container with Sidebar strictly on the LEFT (dir="ltr" on the layout row) -->
-        <div class="flex-grow flex w-full relative" dir="ltr">
-            <!-- Left Sidebar: Open by default on Desktop (>=1024px), Closed by default on Tablet/Mobile (<1024px) -->
-            <aside id="left-sidebar" dir="rtl" class="flex shrink-0 navy-sidebar text-white flex-col justify-between py-5 px-3.5 select-none shadow-xl lg:shadow-none">
+        <!-- تم جعل الاتجاه هنا يتوافق مع لغة الصفحة (RTL للعربية و LTR للإنجليزية) لتظهر القائمة في اليمين طبيعياً -->
+        <div class="flex-grow flex w-full relative" id="workspace-layout">
+            <aside id="left-sidebar" class="flex shrink-0 navy-sidebar text-white flex-col justify-between py-5 px-3.5 select-none shadow-xl lg:shadow-none">
                 <div class="space-y-1.5 overflow-y-auto pe-0.5">
                     <a href="./index.html" onclick="closeMobileSidebar()" aria-current="page" class="flex items-center gap-3.5 px-4 py-3 rounded-xl bg-[#1d74ff] text-white font-extrabold shadow-md transition text-sm">
                         <i class="fa-solid fa-house w-4 text-center"></i>
@@ -412,7 +391,6 @@
                         <span data-i18n="materialRequests">الطلبات</span>
                     </button>
 
-                    <!-- Sales Reports Section (Section Header + Sub-items) -->
                     <div class="pt-3 mt-2 border-t border-white/15">
                         <div class="px-3 pb-1.5 flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-blue-300/90">
                             <i class="fa-solid fa-chart-column text-xs text-cyan-300"></i>
@@ -420,19 +398,16 @@
                         </div>
 
                         <div class="space-y-1">
-                            <!-- Sub-item 1: Branch Daily Sales -> sales-analytics.html -->
                             <button type="button" onclick="closeMobileSidebar(); handleProtectedNav('./sales-analytics.html');" class="w-full flex items-center gap-3 ps-5 pe-3 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition text-start text-[13px] font-semibold">
                                 <i class="fa-solid fa-calendar-day w-4 text-center text-emerald-300 text-xs"></i>
                                 <span data-i18n="branchDailySalesMenu">مبيعات الفرع اليومية</span>
                             </button>
 
-                            <!-- Sub-item 2: Sales by Item Group -> sales-by-group.html -->
                             <button type="button" onclick="closeMobileSidebar(); handleProtectedNav('./sales-by-group.html');" class="w-full flex items-center gap-3 ps-5 pe-3 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition text-start text-[13px] font-semibold">
                                 <i class="fa-solid fa-layer-group w-4 text-center text-amber-300 text-xs"></i>
                                 <span data-i18n="salesByGroupMenu">المبيعات حسب المجموعة</span>
                             </button>
 
-                            <!-- Sub-item 3: Sales by Supplier -> sales-by-supplier.html -->
                             <button type="button" onclick="closeMobileSidebar(); handleProtectedNav('./sales-by-supplier.html');" class="w-full flex items-center gap-3 ps-5 pe-3 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition text-start text-[13px] font-semibold">
                                 <i class="fa-solid fa-truck-field w-4 text-center text-purple-300 text-xs"></i>
                                 <span data-i18n="salesBySupplierMenu">المبيعات حسب المورد</span>
@@ -449,9 +424,7 @@
                 </div>
             </aside>
 
-            <!-- Main Dashboard Content Area -->
             <main class="flex-grow min-w-0 p-4 sm:p-6 space-y-6 bg-[#eef4fb]" id="auth-main-content">
-                <!-- Banner -->
                 <section class="hero-auth-banner p-5 sm:p-7 text-white shadow-md">
                     <div class="max-w-xl space-y-1.5">
                         <h1 class="text-xl sm:text-3xl font-black tracking-tight" data-i18n="heroTitle">Almoosa Retail Hub</h1>
@@ -464,7 +437,6 @@
                     </div>
                 </section>
 
-                <!-- Branch Sales & Target KPIs -->
                 <section class="soft-panel p-4 sm:p-6 space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
                         <div>
@@ -539,7 +511,6 @@
                     </div>
                 </section>
 
-                <!-- Month Sales Analytics + Item Group Sales -->
                 <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
                     <div class="soft-panel p-4 sm:p-6 lg:col-span-6 flex flex-col justify-between space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
@@ -597,7 +568,7 @@
         </div>
     </div>
 
-    <!-- Desktop / Mobile App Installation Guide Modal (Fallback when browser prompt is not automatic) -->
+    <!-- Modals -->
     <div id="install-guide-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
             <div class="px-5 py-4 navy-header text-white flex justify-between items-center">
@@ -626,13 +597,11 @@
         </div>
     </div>
 
-    <!-- Toast Notification Banner -->
     <div id="app-toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#041536] text-white border border-blue-400/40 px-4 py-2.5 rounded-2xl shadow-xl text-xs font-extrabold flex items-center gap-2">
         <i class="fa-solid fa-circle-check text-emerald-400"></i>
         <span id="app-toast-msg">-</span>
     </div>
 
-    <!-- Barcode Modal -->
     <div id="barcode-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
             <div class="px-5 py-4 navy-header text-white flex justify-between items-center">
@@ -657,7 +626,6 @@
         </div>
     </div>
 
-    <!-- ERPNext Auth Modal -->
     <div id="auth-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
             <div class="px-5 py-4 navy-header text-white flex justify-between items-center">
@@ -961,7 +929,7 @@
                 monthlyTargetLabel: "ماہانہ ٹارگٹ",
                 targetAchieved: "حاصل شدہ ٹارگٹ",
                 targetProgressLabel: "ماہانہ برانچ ٹارگٹ پیشرفت",
-                monthAnalyticsTitle: "ماہانہ سیلز تجزیہ",
+                monthAnalyticsTitle: "ماہانه سیلز تجزیہ",
                 monthInvoices: "ماہانہ انوائسز",
                 monthQty: "فروخت شدہ مقدار",
                 bestDayLabel: "بہترین دن",
@@ -1783,6 +1751,8 @@
             const htmlRoot = document.getElementById('html-root');
             const langSelector = document.getElementById('lang-selector');
             const guestExtraSelect = document.getElementById('guest-lang-extra');
+            const workspaceLayout = document.getElementById('workspace-layout');
+
             if (langSelector) langSelector.value = currentLang;
             if (guestExtraSelect) {
                 guestExtraSelect.value = (currentLang === 'hi' || currentLang === 'ur') ? currentLang : 'ar';
@@ -1797,8 +1767,14 @@
                 guestArBtn.className = currentLang === 'ar' ? activeClass : inactiveClass;
             }
 
+            const isRtl = (currentLang === 'ar' || currentLang === 'ur');
             htmlRoot.setAttribute('lang', currentLang);
-            htmlRoot.setAttribute('dir', (currentLang === 'ar' || currentLang === 'ur') ? 'rtl' : 'ltr');
+            htmlRoot.setAttribute('dir', isRtl ? 'rtl' : 'ltr');
+            
+            // ضبط اتجاه مساحة العمل لكي تتوافق القائمة الجانبية مع اليمين في العربية
+            if (workspaceLayout) {
+                workspaceLayout.setAttribute('dir', isRtl ? 'rtl' : 'ltr');
+            }
 
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
@@ -1907,9 +1883,6 @@
             }
         }
 
-        // =====================================================================
-        // APP LIVE UPDATE & CACHE REFRESH LOGIC
-        // =====================================================================
         navigator.serviceWorker?.addEventListener('controllerchange', () => {
             if (refreshing) return;
             refreshing = true;
@@ -1946,7 +1919,6 @@
                     }
                 }
 
-                // Clear old CacheStorage entries if any remain
                 if ('caches' in window) {
                     const keys = await caches.keys();
                     await Promise.all(keys.map(k => caches.delete(k)));
@@ -1964,9 +1936,6 @@
             }
         }
 
-        // =====================================================================
-        // DESKTOP & MOBILE PWA INSTALLATION LOGIC
-        // =====================================================================
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredInstallPrompt = e;
@@ -1993,12 +1962,10 @@
                     deferredInstallPrompt = null;
                 }
             } else {
-                // Show clear instructions modal if browser hasn't fired prompt yet or on Safari/iOS
                 document.getElementById('install-guide-modal').classList.remove('hidden');
             }
         }
 
-        // Hide install button automatically if already running inside installed Desktop/Mobile standalone window
         if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
             document.addEventListener('DOMContentLoaded', () => {
                 ['install-app-btn', 'guest-install-btn'].forEach(id => {
@@ -2021,123 +1988,3 @@
     </script>
 </body>
 </html>
-
-manifest
- JSON 
-
-sw
-const CACHE_NAME = 'almoosa-retail-v3';
-const APP_SHELL_FILES = [
-  './',
-  './index.html',
-  './manifest.json',
-  './stock-check.html',
-  './branch-stock-check.html',
-  './pending-transfers.html',
-  './material-requests.html',
-  './sales-analytics.html',
-  './sales-by-group.html',
-  './sales-by-supplier.html'
-];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      for (const url of APP_SHELL_FILES) {
-        try {
-          const response = await fetch(new Request(url, { cache: 'reload' }));
-          if (response && response.ok) {
-            await cache.put(url, response);
-          }
-        } catch (err) {
-          // Skip optional pages if not yet created on server
-        }
-      }
-    })
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cache) => {
-          if (cache !== CACHE_NAME) {
-            return caches.delete(cache);
-          }
-        })
-      );
-    })
-  );
-  self.clients.claim();
-});
-
-// Listen for force update commands from index.html
-self.addEventListener('message', async (event) => {
-  if (!event.data) return;
-
-  if (event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
-
-  if (event.data.type === 'FORCE_REFRESH_CACHE') {
-    try {
-      const cache = await caches.open(CACHE_NAME);
-      const cachedRequests = await cache.keys();
-      const urlsToRefresh = new Set([
-        ...APP_SHELL_FILES,
-        ...cachedRequests.map((req) => req.url)
-      ]);
-
-      await Promise.all(
-        Array.from(urlsToRefresh).map(async (url) => {
-          try {
-            const freshResponse = await fetch(new Request(url, { cache: 'reload' }));
-            if (freshResponse && freshResponse.ok) {
-              await cache.put(url, freshResponse);
-            }
-          } catch (e) {}
-        })
-      );
-
-      if (event.ports && event.ports[0]) {
-        event.ports[0].postMessage({ status: 'UPDATED' });
-      }
-    } catch (error) {
-      if (event.ports && event.ports[0]) {
-        event.ports[0].postMessage({ status: 'ERROR' });
-      }
-    }
-  }
-});
-
-// Network-First for HTML/JS/JSON so updates arrive immediately, Cache fallback for offline
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-
-  const url = new URL(req.url);
-  // Bypass cache for ERPNext API calls
-  if (url.pathname.includes('/api/')) {
-    return;
-  }
-
-  event.respondWith(
-    fetch(req)
-      .then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200 && url.origin === self.location.origin) {
-          const responseClone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(req, responseClone);
-          });
-        }
-        return networkResponse;
-      })
-      .catch(() => {
-        return caches.match(req).then((cached) => {
-          return cached || caches.match('./index.html');
-        });
-      })
-  );
-});
