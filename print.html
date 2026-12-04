@@ -156,7 +156,7 @@
 
         .dcs-text {
             font-size: 0.7rem;
-            font-weight: 900;
+            font-weight: 400;
             letter-spacing: 0.5px;
             color: #000;
             text-transform: uppercase;
@@ -165,16 +165,29 @@
             text-overflow: ellipsis;
         }
 
-        .brand-text {
-            font-size: 0.95rem;
-            font-weight: 900;
-            color: #000;
+        .brand-name-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 8px;
             margin-top: 1px;
+        }
+
+        .brand-text {
+            font-size: 0.92rem;
+            font-weight: 400;
+            color: #000;
+            text-align: left;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex-shrink: 0;
+            max-width: 48%;
         }
 
         .model-no-box {
             font-size: 1.05rem;
-            font-weight: 900;
+            font-weight: 400;
             letter-spacing: -0.3px;
             color: #000;
             text-align: right;
@@ -185,11 +198,11 @@
         .item-name-row {
             text-align: right;
             font-size: 0.88rem;
-            font-weight: 900;
+            font-weight: 400;
             line-height: 1.25;
             color: #000;
-            margin-top: -10px;
-            padding-top: 1px;
+            min-width: 0;
+            flex: 1 1 auto;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -207,7 +220,7 @@
             display: flex;
             gap: 14px;
             font-size: 0.8rem;
-            font-weight: 800;
+            font-weight: 400;
             color: #000;
         }
 
@@ -271,8 +284,8 @@
             font-weight: 900;
             color: #000;
             line-height: 1;
-            margin-top: 2px;
-            margin-bottom: 1px;
+            margin-top: 0;
+            margin-bottom: 2px;
         }
 
         .mrp-currency-logo {
@@ -717,17 +730,19 @@
 
                     <div class="sticker-wrapper">
                         <div class="sticker-container" id="previewSticker">
-                            <!-- Top Row -->
+                            <!-- Top Row: DCS & Model No -->
                             <div class="sticker-top-row">
                                 <div class="dcs-brand-box">
                                     <div class="dcs-text" id="prevDCS">MENCLOPNT</div>
-                                    <div class="brand-text" id="prevBrand">COLIN'S كولينز</div>
                                 </div>
                                 <div class="model-no-box" id="prevModel">53023W1065219</div>
                             </div>
 
-                            <!-- Item Name Row -->
-                            <div class="item-name-row" id="prevName">COLN MEN PNT</div>
+                            <!-- Second Row: Brand & Item Name on same horizontal level -->
+                            <div class="brand-name-row">
+                                <div class="brand-text" id="prevBrand">COLIN'S كولينز</div>
+                                <div class="item-name-row" id="prevName">COLN MEN PNT</div>
+                            </div>
 
                             <!-- Color & Size Row -->
                             <div class="sticker-middle-row">
@@ -737,18 +752,9 @@
                                 </div>
                             </div>
 
-                            <!-- Bottom Row: Current Price (larger in white area) + Old Price with slash below & Barcode -->
+                            <!-- Bottom Row: Original Price (MRP slashed on top) + Current Price (RSP below) & Barcode -->
                             <div class="sticker-bottom-row">
                                 <div class="price-box">
-                                    <div class="price-main">
-                                        <svg class="currency-logo-svg" viewBox="0 0 100 100">
-                                            <path d="M 30,10 L 40,10 L 40,75 C 40,82 32,85 20,85 L 10,80 L 18,72 C 25,72 28,70 28,65 L 28,10 Z 
-                                                     M 58,10 L 68,10 L 68,60 L 92,48 L 92,60 L 68,72 L 68,85 L 58,85 L 58,10 Z 
-                                                     M 20,40 L 92,20 L 92,32 L 20,52 Z 
-                                                     M 20,60 L 92,40 L 92,52 L 20,72 Z" />
-                                        </svg>
-                                        <span class="price-num" id="prevPrice">129</span>
-                                    </div>
                                     <div class="mrp-strike-box" id="prevMrpBox">
                                         <svg class="currency-logo-svg mrp-currency-logo" viewBox="0 0 100 100">
                                             <path d="M 30,10 L 40,10 L 40,75 C 40,82 32,85 20,85 L 10,80 L 18,72 C 25,72 28,70 28,65 L 28,10 Z 
@@ -757,6 +763,15 @@
                                                      M 20,60 L 92,40 L 92,52 L 20,72 Z" />
                                         </svg>
                                         <span class="mrp-strike-val" id="prevMrp">159</span>
+                                    </div>
+                                    <div class="price-main">
+                                        <svg class="currency-logo-svg" viewBox="0 0 100 100">
+                                            <path d="M 30,10 L 40,10 L 40,75 C 40,82 32,85 20,85 L 10,80 L 18,72 C 25,72 28,70 28,65 L 28,10 Z 
+                                                     M 58,10 L 68,10 L 68,60 L 92,48 L 92,60 L 68,72 L 68,85 L 58,85 L 58,10 Z 
+                                                     M 20,40 L 92,20 L 92,32 L 20,52 Z 
+                                                     M 20,60 L 92,40 L 92,52 L 20,72 Z" />
+                                        </svg>
+                                        <span class="price-num" id="prevPrice">129</span>
                                     </div>
                                     <div class="vat-sub">Price Include VAT</div>
                                 </div>
@@ -820,6 +835,9 @@
     </div>
 
     <script>
+        const PRINTER_DARKNESS = 25;
+        const ZPL_DARKNESS_CMD = `~SD${PRINTER_DARKNESS}^MD${PRINTER_DARKNESS}`;
+        const TSPL_DENSITY_CMD = `DENSITY ${PRINTER_DARKNESS}`;
         const SERVER_URL = "https://87-237-225-155.nip.io";
         const API_KEY = "6f039a5a6130b79";
         const API_SECRET = "9e6d920a8fda252";
@@ -2256,22 +2274,24 @@
                             <div class="top-row">
                                 <div class="left-info">
                                     <div class="dcs-text">${escapeHtml(item.dcs)}</div>
-                                    <div class="brand-text">${escapeHtml(normalizeBrandDisplay(item.brand))}</div>
                                 </div>
                                 <div class="model-text">${escapeHtml(item.model_no)}</div>
                             </div>
-                            <div class="item-name">${escapeHtml(item.item_name)}</div>
+                            <div class="brand-name-row">
+                                <div class="brand-text">${escapeHtml(normalizeBrandDisplay(item.brand))}</div>
+                                <div class="item-name">${escapeHtml(item.item_name)}</div>
+                            </div>
                             <div class="size-color-row">
                                 <span>Color: ${escapeHtml(item.color)}</span>
                                 <span>Size: ${escapeHtml(item.size)}</span>
                             </div>
                             <div class="bottom-row">
                                 <div class="price-box">
+                                    ${compareMrpHtml}
                                     <div class="price-main">
                                         <img class="riyal-icon" src="${riyalPng}" alt="SAR">
                                         <span class="${priceNumClass}">${escapeHtml(item.price)}</span>
                                     </div>
-                                    ${compareMrpHtml}
                                     <div class="vat-text">Price Include VAT</div>
                                 </div>
                                 <div class="barcode-box">
@@ -2288,6 +2308,9 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
+<meta name="printer-darkness" content="25">
+<meta name="zpl-darkness" content="~SD25">
+<meta name="tspl-density" content="DENSITY 25">
 <style>
     @page {
         size: 50mm 25.3mm;
@@ -2333,10 +2356,33 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        background: #ffffff;
+        background: #ffffff !important;
         color: #000000;
-        -webkit-text-stroke: 0.14pt #000000;
-        text-shadow: 0 0 0 #000000;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+    /* Top titles, Color & Size: NOT Bold (normal weight, clean sharp text) */
+    .sticker-card .dcs-text,
+    .sticker-card .brand-text,
+    .sticker-card .model-text,
+    .sticker-card .item-name,
+    .sticker-card .size-color-row,
+    .sticker-card .vat-text {
+        color: #000000 !important;
+        font-weight: 400 !important;
+        -webkit-text-stroke: 0 !important;
+        text-shadow: none !important;
+    }
+    /* Prices & barcode number: Darkness 25 */
+    .sticker-card .mrp-strike,
+    .sticker-card .price-num,
+    .sticker-card .barcode-num {
+        color: #000000 !important;
+        font-weight: 900 !important;
+        -webkit-text-stroke: 0.22pt #000000;
+        text-shadow: 0.04mm 0 0 #000000;
+    }
+    .sticker-card .price-num {
+        -webkit-text-stroke: 0.32pt #000000;
     }
     .top-row {
         display: flex;
@@ -2353,22 +2399,35 @@
     }
     .dcs-text {
         font-size: 5.6pt;
-        font-weight: 900;
+        font-weight: 400;
         text-transform: uppercase;
         color: #000000;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
+    .brand-name-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 1.2mm;
+        margin-top: 0.1mm;
+        line-height: 1.1;
+    }
     .brand-text {
-        font-size: 7.2pt;
-        font-weight: 900;
+        font-size: 7.0pt;
+        font-weight: 400;
         color: #000000;
-        margin-top: 0.15mm;
+        text-align: left;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        flex-shrink: 0;
+        max-width: 48%;
     }
     .model-text {
         font-size: 7.6pt;
-        font-weight: 900;
+        font-weight: 400;
         color: #000000;
         text-align: right;
         flex-shrink: 0;
@@ -2376,10 +2435,11 @@
     .item-name {
         text-align: right;
         font-size: 6.8pt;
-        font-weight: 900;
+        font-weight: 400;
         color: #000000;
-        line-height: 1.15;
-        margin-top: -1.1mm;
+        line-height: 1.1;
+        min-width: 0;
+        flex: 1 1 auto;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -2389,7 +2449,7 @@
         justify-content: flex-end;
         gap: 2.5mm;
         font-size: 6.3pt;
-        font-weight: 900;
+        font-weight: 400;
         color: #000000;
         line-height: 1.1;
         margin-top: -0.4mm;
@@ -2412,8 +2472,8 @@
         font-weight: 900;
         color: #000000;
         line-height: 0.92;
-        margin-top: 0.2mm;
-        margin-bottom: 0.1mm;
+        margin-top: 0;
+        margin-bottom: 0.4mm;
     }
     .mrp-riyal-icon {
         width: 2.7mm;
@@ -2456,7 +2516,7 @@
         width: 3.8mm;
         height: 3.8mm;
         display: block;
-        filter: contrast(250%);
+        filter: contrast(210%);
     }
     .price-num {
         font-size: 15.5pt;
@@ -2468,7 +2528,7 @@
     }
     .vat-text {
         font-size: 4.7pt;
-        font-weight: 900;
+        font-weight: 400;
         color: #000000;
         margin-top: 0.25mm;
     }
@@ -2482,7 +2542,7 @@
         height: 6.8mm;
         display: block;
         image-rendering: pixelated;
-        filter: contrast(250%) brightness(85%);
+        filter: contrast(210%) brightness(90%);
     }
     .barcode-num {
         font-size: 8.5pt;
