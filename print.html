@@ -1,0 +1,2519 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Almoosa Retail Hub - طباعة الباركود</title>
+
+    <!-- PWA & Desktop/Mobile App Settings -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#06142e">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3081/3081559.png">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3081/3081559.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- SheetJS & JsBarcode -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Cairo', 'Inter', 'Noto Sans Devanagari', 'Noto Nastaliq Urdu', sans-serif;
+            background-color: #eef4fb;
+            color: #091526;
+            overflow-x: hidden;
+        }
+        html[lang="ur"] body { font-family: 'Noto Nastaliq Urdu', 'Cairo', sans-serif; }
+        html[lang="hi"] body { font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; }
+
+        .navy-header {
+            background: linear-gradient(90deg, #041536 0%, #09275e 100%);
+        }
+        .navy-sidebar {
+            background: linear-gradient(180deg, #05183b 0%, #0b2b69 100%);
+        }
+
+        .action-blue {
+            background: linear-gradient(135deg, #1d74ff 0%, #0644c7 100%);
+            box-shadow: 0 12px 24px -6px rgba(6, 68, 199, 0.45);
+        }
+        .action-emerald {
+            background: linear-gradient(135deg, #18c97a 0%, #07943b 100%);
+            box-shadow: 0 10px 20px -6px rgba(7, 148, 59, 0.4);
+        }
+
+        .soft-panel {
+            background: #ffffff;
+            border: 1px solid #d5e2f2;
+            border-radius: 18px;
+            box-shadow: 0 8px 24px rgba(9, 21, 38, 0.06);
+        }
+
+        #left-sidebar {
+            transition: transform 0.25s ease, width 0.25s ease, padding 0.25s ease, opacity 0.2s ease;
+            overflow: hidden;
+        }
+        @media (min-width: 1024px) {
+            #left-sidebar {
+                width: 16rem;
+            }
+            #left-sidebar.sidebar-collapsed {
+                width: 0 !important;
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+                opacity: 0;
+                pointer-events: none;
+            }
+        }
+        @media (max-width: 1023px) {
+            #left-sidebar {
+                position: fixed;
+                top: 3.5rem;
+                bottom: 0;
+                right: 0;
+                width: 16.5rem;
+                z-index: 45;
+                transform: translateX(100%);
+            }
+            html[dir="ltr"] #left-sidebar {
+                right: auto;
+                left: 0;
+                transform: translateX(-100%);
+            }
+            #left-sidebar.sidebar-open {
+                transform: translateX(0);
+            }
+        }
+
+        .drop-zone {
+            border: 2px dashed #93c5fd;
+            border-radius: 14px;
+            padding: 1.25rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            background: #f8fbff;
+            transition: all 0.2s;
+        }
+        .drop-zone:hover {
+            background: #eff6ff;
+            border-color: #1d74ff;
+        }
+
+        /* ========================================================= */
+        /*   STICKER DESIGN WITH EXACT LOGO SYMBOL                   */
+        /* ========================================================= */
+        .sticker-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #e2e8f0;
+            padding: 1.75rem 1rem;
+            border-radius: 14px;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.06);
+            overflow-x: auto;
+        }
+
+        .sticker-container {
+            width: 330px;
+            min-width: 330px;
+            height: 200px;
+            background: #ffffff;
+            border: 2.5px solid #000000;
+            border-radius: 10px;
+            padding: 10px 14px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            font-family: 'Inter', 'Cairo', sans-serif;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            color: #000;
+            direction: ltr;
+        }
+
+        .sticker-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+
+
+        .dcs-brand-box {
+            text-align: left;
+            line-height: 1.15;
+            min-width: 0;
+            flex: 1 1 auto;
+            overflow: hidden;
+        }
+
+        .dcs-text {
+            font-size: 0.7rem;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            color: #000;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .brand-text {
+            font-size: 0.95rem;
+            font-weight: 900;
+            color: #000;
+            margin-top: 1px;
+        }
+
+        .model-no-box {
+            font-size: 1.05rem;
+            font-weight: 900;
+            letter-spacing: -0.3px;
+            color: #000;
+            text-align: right;
+            flex-shrink: 0;
+            margin-left: 6px;
+        }
+
+        .item-name-row {
+            text-align: right;
+            font-size: 0.88rem;
+            font-weight: 900;
+            color: #000;
+            margin-top: -2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sticker-middle-row {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 1px;
+        }
+
+        .size-color-inline {
+            display: flex;
+            gap: 14px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #000;
+        }
+
+        .sticker-bottom-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 2px;
+        }
+
+        .price-box {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            margin-bottom: 2px;
+        }
+
+        .currency-logo-svg {
+            width: 34px;
+            height: 34px;
+            fill: #000;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .price-main {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 16px;
+            min-height: 38px;
+        }
+
+        .sticker-container.compare-mode .price-main {
+            margin-bottom: 1px;
+            gap: 5px;
+        }
+
+        .price-num {
+            font-size: 2.35rem;
+            font-weight: 900;
+            color: #000;
+            letter-spacing: -0.5px;
+        }
+
+        .vat-sub {
+            font-size: 0.6rem;
+            font-weight: 800;
+            color: #000;
+            margin-top: 2px;
+            letter-spacing: -0.2px;
+        }
+
+        .mrp-strike-box {
+            display: none;
+            align-items: center;
+            gap: 3px;
+            font-weight: 900;
+            color: #000;
+            line-height: 1;
+            margin-top: 2px;
+            margin-bottom: 1px;
+        }
+
+        .mrp-currency-logo {
+            width: 19px;
+            height: 19px;
+            flex-shrink: 0;
+        }
+
+        .mrp-strike-val {
+            position: relative;
+            display: inline-block;
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #000;
+            padding: 0 2px;
+        }
+
+        .mrp-strike-val::after {
+            content: "";
+            position: absolute;
+            left: -2px;
+            right: -2px;
+            top: 50%;
+            height: 2.5px;
+            background: #000000;
+            transform: rotate(-16deg);
+            transform-origin: center;
+        }
+
+        .sticker-container.compare-mode .mrp-strike-box {
+            display: flex;
+        }
+
+
+
+        .sticker-container.compare-mode .price-main .currency-logo-svg {
+            width: 34px;
+            height: 34px;
+        }
+
+        .sticker-container.compare-mode .price-num {
+            font-size: 2.35rem;
+        }
+
+        .barcode-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .barcode-box svg {
+            height: 48px !important;
+            width: 162px !important;
+        }
+
+        .barcode-number {
+            font-size: 1.18rem;
+            font-weight: 900;
+            letter-spacing: 2.2px;
+            margin-top: -3px;
+            color: #000;
+        }
+
+        #printFrame {
+            position: fixed;
+            right: 0;
+            bottom: 0;
+            width: 50mm;
+            height: 25.3mm;
+            border: 0;
+            opacity: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Header (Matches index.html) -->
+    <header class="navy-header text-white h-14 sm:h-16 sticky top-0 z-50 border-b border-blue-950 shadow-md">
+        <div class="w-full h-full px-3.5 sm:px-6 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+                <button type="button" onclick="toggleLeftSidebar()" aria-label="Toggle Menu" title="إظهار / إخفاء القائمة" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center text-white transition shrink-0 cursor-pointer">
+                    <i class="fa-solid fa-bars text-base"></i>
+                </button>
+
+                <a href="./index.html" class="flex items-center gap-2.5 min-w-0 hover:opacity-90 transition">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0 font-black text-base">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <span class="font-extrabold text-sm sm:text-lg tracking-tight text-white truncate" data-i18n="heroTitle">Almoosa Retail Hub</span>
+                </a>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <div id="header-branch-pill" class="hidden md:flex items-center gap-2 bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold">
+                    <i class="fa-solid fa-shop text-blue-200"></i>
+                    <span id="header-branch-label" data-i18n="guestModeBadge">دخول مباشر</span>
+                </div>
+
+                <a href="./index.html" class="text-[11px] bg-white/10 hover:bg-white/20 text-white border border-white/20 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-house text-[11px]"></i>
+                    <span class="hidden sm:inline" data-i18n="navHome">الشاشة الرئيسية</span>
+                </a>
+
+                <select id="lang-selector" onchange="changeLanguage(this.value)" class="bg-[#112f63] hover:bg-[#194185] text-white border border-white/25 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold cursor-pointer focus:outline-none">
+                    <option value="ar">العربية</option>
+                    <option value="en">EN</option>
+                    <option value="hi">हिन्दी</option>
+                    <option value="ur">اردو</option>
+                </select>
+
+                <button type="button" onclick="handleProfileClick()" class="flex items-center gap-2 ps-1 pe-2 py-1 rounded-full hover:bg-white/10 transition cursor-pointer">
+                    <span id="header-avatar-initials" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1d74ff] text-white font-extrabold text-xs sm:text-sm flex items-center justify-center shadow">
+                        <i class="fa-solid fa-user text-xs"></i>
+                    </span>
+                    <div class="hidden sm:block text-start leading-tight">
+                        <div class="text-[10px] text-blue-200 font-semibold" id="header-welcome-sub" data-i18n="guestStaff">زائر (غير مسجل)</div>
+                        <div id="header-user-name" class="text-xs font-extrabold text-white truncate max-w-[130px]" data-i18n="tapToSignIn">تسجيل الدخول</div>
+                    </div>
+                    <i class="fa-solid fa-chevron-down text-[10px] text-blue-200 hidden sm:inline"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 3-Tab Sub-Header Navigation -->
+    <nav aria-label="Barcode Print Modes" class="bg-white border-b border-slate-200 sticky top-14 sm:top-16 z-40 shadow-xs">
+        <div class="w-full px-3.5 sm:px-6 flex items-center gap-2 overflow-x-auto py-2 no-scrollbar">
+            <button type="button" id="tab-btn-item" onclick="switchPrintTab('item')" class="print-mode-tab active-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition shrink-0 cursor-pointer bg-[#1d74ff] text-white shadow-sm">
+                <i class="fa-solid fa-barcode"></i>
+                <span data-i18n="tabItemPrint">طباعة الصنف</span>
+            </button>
+
+            <button type="button" id="tab-btn-stock-entry" onclick="switchPrintTab('stock-entry')" class="print-mode-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition shrink-0 cursor-pointer bg-slate-100 hover:bg-blue-50 text-slate-700">
+                <i class="fa-solid fa-boxes-packing text-[#1d74ff]"></i>
+                <span data-i18n="tabStockEntryPrint">طباعة تحويل أو استلام</span>
+            </button>
+
+            <button type="button" id="tab-btn-price-compare" onclick="switchPrintTab('price-comparison')" class="print-mode-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition shrink-0 cursor-pointer bg-slate-100 hover:bg-blue-50 text-slate-700">
+                <i class="fa-solid fa-tags text-[#07943b]"></i>
+                <span data-i18n="tabPriceComparePrint">طباعة مقارنات الأسعار</span>
+            </button>
+        </div>
+    </nav>
+
+    <div id="left-sidebar-backdrop" onclick="closeMobileSidebar()" class="fixed inset-0 bg-slate-950/55 z-40 hidden lg:hidden"></div>
+
+    <!-- Workspace Layout (Matches index.html Sidebar & Main Content) -->
+    <div class="flex-grow flex w-full relative" id="workspace-layout">
+        <aside id="left-sidebar" class="sidebar-collapsed flex shrink-0 navy-sidebar text-white flex-col justify-between py-5 px-3.5 select-none shadow-xl lg:shadow-none">
+            <div class="space-y-1.5 overflow-y-auto pe-0.5">
+                <a href="./index.html" onclick="closeMobileSidebar()" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition text-sm font-semibold">
+                    <i class="fa-solid fa-house w-4 text-center text-blue-300"></i>
+                    <span data-i18n="navHome">الشاشة الرئيسية</span>
+                </a>
+
+                <a href="./stock-check.html" onclick="closeMobileSidebar()" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition text-sm font-semibold">
+                    <i class="fa-solid fa-barcode w-4 text-center text-blue-300"></i>
+                    <span data-i18n="stockCheck">فحص المخزون</span>
+                </a>
+
+                <a href="./print.html" onclick="closeMobileSidebar()" aria-current="page" class="flex items-center gap-3.5 px-4 py-3 rounded-xl bg-[#1d74ff] text-white font-extrabold shadow-md transition text-sm">
+                    <i class="fa-solid fa-print w-4 text-center"></i>
+                    <span data-i18n="barcodePrint">طباعة باركود</span>
+                </a>
+
+                <button type="button" onclick="closeMobileSidebar(); handleProtectedNav('./branch-stock-check.html');" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition text-start text-sm font-semibold">
+                    <i class="fa-solid fa-boxes-stacked w-4 text-center text-blue-300"></i>
+                    <span data-i18n="branchStockCheck">مخزون الفرع</span>
+                </button>
+
+                <button type="button" onclick="closeMobileSidebar(); handleProtectedNav('./pending-transfers.html');" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition text-start text-sm font-semibold">
+                    <i class="fa-solid fa-boxes-packing w-4 text-center text-blue-300"></i>
+                    <span data-i18n="pendingTransfers">التحويلات</span>
+                </button>
+
+                <button type="button" onclick="closeMobileSidebar(); handleProtectedNav('./material-requests.html');" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition text-start text-sm font-semibold">
+                    <i class="fa-solid fa-clipboard-check w-4 text-center text-blue-300"></i>
+                    <span data-i18n="materialRequests">الطلبات</span>
+                </button>
+
+                <div class="pt-3 mt-2 border-t border-white/15">
+                    <div class="px-3 pb-1.5 flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-blue-300/90">
+                        <i class="fa-solid fa-chart-column text-xs text-cyan-300"></i>
+                        <span data-i18n="salesReportsHeading">تقارير المبيعات</span>
+                    </div>
+
+                    <div class="space-y-1">
+                        <button type="button" onclick="closeMobileSidebar(); handleProtectedNav('./sales-analytics.html');" class="w-full flex items-center gap-3 ps-5 pe-3 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition text-start text-[13px] font-semibold">
+                            <i class="fa-solid fa-calendar-day w-4 text-center text-emerald-300 text-xs"></i>
+                            <span data-i18n="branchDailySalesMenu">مبيعات الفرع اليومية</span>
+                        </button>
+
+                        <button type="button" onclick="closeMobileSidebar(); handleProtectedNav('./sales-by-group.html');" class="w-full flex items-center gap-3 ps-5 pe-3 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition text-start text-[13px] font-semibold">
+                            <i class="fa-solid fa-layer-group w-4 text-center text-amber-300 text-xs"></i>
+                            <span data-i18n="salesByGroupMenu">المبيعات حسب المجموعة</span>
+                        </button>
+
+                        <button type="button" onclick="closeMobileSidebar(); handleProtectedNav('./sales-by-supplier.html');" class="w-full flex items-center gap-3 ps-5 pe-3 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition text-start text-[13px] font-semibold">
+                            <i class="fa-solid fa-truck-field w-4 text-center text-purple-300 text-xs"></i>
+                            <span data-i18n="salesBySupplierMenu">المبيعات حسب المورد</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-white/10">
+                <button type="button" id="sidebar-auth-btn" onclick="closeMobileSidebar(); handleSidebarAuthAction();" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white text-sm font-semibold transition">
+                    <i class="fa-solid fa-right-to-bracket w-4 text-center" id="sidebar-auth-icon"></i>
+                    <span id="sidebar-auth-label" data-i18n="loginBtn">تسجيل الدخول</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-grow min-w-0 p-4 sm:p-6 space-y-5 bg-[#eef4fb]">
+
+            <!-- Page Title Banner -->
+            <div class="soft-panel p-4 sm:px-6 sm:py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#18c97a] to-[#07943b] text-white flex items-center justify-center text-xl shadow">
+                        <i class="fa-solid fa-barcode"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-xl font-black text-slate-900" data-i18n="pageTitle">الموسى التجارية - طباعة الباركود (رمز الريال الشعار)</h1>
+                        <p class="text-xs font-bold text-slate-500" data-i18n="pageSubtitle">جلب بيانات الأصناف والأسعار من ERPNext وطباعة الملصقات</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="clear-or-delete-selected-btn" onclick="handleClearOrDeleteSelected()" class="px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span id="clear-or-delete-selected-label" data-i18n="clearListBtn">مسح القائمة</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3-Column Barcode Tool Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+                <!-- Panel 1: Dynamic Input Control (Switches by Active Tab) -->
+                <div class="soft-panel p-4 sm:p-5 lg:col-span-4 space-y-4">
+
+                    <!-- TAB 1 CONTENT: Item Print with Explicit RSP / MRP Price List Selector -->
+                    <div id="tab-panel-item" class="space-y-4">
+                        <div class="font-black text-sm sm:text-base text-slate-900 flex items-center gap-2 pb-2.5 border-b border-slate-100">
+                            <i class="fa-solid fa-database text-[#1d74ff]"></i>
+                            <span data-i18n="fetchErpHeading">جلب أصناف ERPNext</span>
+                        </div>
+
+                        <!-- Price List Selector: Dropdown (RSP vs MRP) + Auto-Clear List on Change -->
+                        <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-3 space-y-2">
+                            <label for="selectedItemPriceList" class="block text-xs font-extrabold text-slate-800" data-i18n="priceListChoiceLabel">قائمة الأسعار المطلوبة (اختر RSP أو MRP):</label>
+                            <select id="selectedItemPriceList" onchange="handleItemPriceListChange(this.value)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer transition">
+                                <option value="RSP">RSP (سعر البيع)</option>
+                                <option value="MRP">MRP (السعر الأصلي)</option>
+                            </select>
+                            <p class="text-[11px] font-semibold text-slate-600" id="priceListModeHint">السعر المختار حالياً: <strong>RSP</strong> — يظهر كالسعر الأساسي للملصق.</p>
+                        </div>
+
+                        <div class="space-y-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                            <div>
+                                <label class="block text-xs font-extrabold text-slate-700 mb-1.5" data-i18n="itemCodeLabel">رقم الصنف (Item Code):</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="manualItemNum" data-i18n-placeholder="itemCodePlaceholder" placeholder="مثال: 302654" class="flex-1 min-w-0 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 transition" onkeypress="if(event.key === 'Enter') fetchAndAddItem()">
+                                    <button type="button" onclick="fetchAndAddItem()" class="action-emerald hover:opacity-95 text-white font-extrabold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shrink-0 cursor-pointer transition">
+                                        <i class="fa-solid fa-cloud-arrow-down"></i>
+                                        <span data-i18n="fetchBtn">جلب</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="border-slate-100">
+
+                        <div class="drop-zone" onclick="document.getElementById('excelFile').click()">
+                            <i class="fa-solid fa-file-excel text-2xl text-[#07943b] mb-1.5"></i>
+                            <p class="text-xs sm:text-sm font-black text-slate-900" data-i18n="uploadExcelTitle">رفع ملف Excel (Bulk Items)</p>
+                            <p class="text-[11px] font-semibold text-slate-500 mt-0.5" data-i18n="uploadExcelHint">يحتوي على عمود Item Number</p>
+                            <input type="file" id="excelFile" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleExcelFile(event)">
+                        </div>
+
+                        <button type="button" onclick="downloadTemplate()" class="w-full py-2 px-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-download text-[#1d74ff]"></i>
+                            <span data-i18n="downloadTemplateBtn">تحميل قالب Excel تجريبي</span>
+                        </button>
+                    </div>
+
+                    <!-- TAB 2 CONTENT: Stock Entry Transfer / Receipt Search (LIKE) -->
+                    <div id="tab-panel-stock-entry" class="hidden space-y-3.5">
+                        <div class="font-black text-sm sm:text-base text-slate-900 flex items-center gap-2 pb-2.5 border-b border-slate-100">
+                            <i class="fa-solid fa-boxes-packing text-[#1d74ff]"></i>
+                            <span data-i18n="stockEntrySearchHeading">بحث حركة مخزون (Stock Entry)</span>
+                        </div>
+
+                        <div class="bg-blue-50/70 border border-blue-200/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                            <label class="text-[11px] font-extrabold text-slate-700 shrink-0" data-i18n="rspListLabel">قائمة أسعار RSP:</label>
+                            <input type="text" id="rspPriceList" value="RSP" placeholder="RSP" class="w-28 px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs font-extrabold text-center focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                        </div>
+
+                        <div class="space-y-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                            <label class="block text-xs font-extrabold text-slate-700" data-i18n="stockEntryInputLabel">رقم التحويل أو الاستلام (بحث LIKE):</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="stockEntrySearchInput" dir="ltr" data-i18n-placeholder="stockEntryPlaceholder" placeholder="MAT-STE-2026-00123 أو 00123" class="flex-1 min-w-0 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 transition" oninput="debouncedSearchStockEntries()" onkeypress="if(event.key === 'Enter') searchStockEntries()">
+                                <button type="button" onclick="searchStockEntries()" class="action-blue hover:opacity-95 text-white font-extrabold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 shrink-0 cursor-pointer transition">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <span data-i18n="searchBtn">بحث</span>
+                                </button>
+                            </div>
+                            <p class="text-[11px] font-semibold text-slate-500" data-i18n="stockEntryHint">اكتب جزء من الرقم ليظهر لك السندات المطابقة، ثم اضغط على السند لتحميل أصنافه.</p>
+                        </div>
+
+                        <!-- Selected Stock Entry Badge -->
+                        <div id="selectedStockEntryBanner" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-black text-emerald-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                                    <span id="selectedStockEntryName" dir="ltr">-</span>
+                                </span>
+                                <span id="selectedStockEntryType" class="text-[10px] font-extrabold bg-white text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full">-</span>
+                            </div>
+                            <div id="selectedStockEntryRoute" class="text-[11px] font-bold text-emerald-700 truncate">-</div>
+                        </div>
+
+                        <!-- Search Results List -->
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between text-[11px] font-extrabold text-slate-500 px-1">
+                                <span data-i18n="matchingDocsLabel">السندات المطابقة:</span>
+                                <span id="stockEntryResultsCount">0</span>
+                            </div>
+                            <div id="stockEntryResultsList" class="max-h-[280px] overflow-y-auto space-y-2 border border-slate-200 rounded-xl p-2 bg-slate-50/70">
+                                <div class="text-center text-slate-400 font-bold text-xs py-8" data-i18n="typeToSearchStockEntry">أدخل رقم Stock Entry للبحث...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3 CONTENT: Price Comparison (MRP with strikethrough + RSP/SRP) -->
+                    <div id="tab-panel-price-compare" class="hidden space-y-4">
+                        <div class="font-black text-sm sm:text-base text-slate-900 flex items-center gap-2 pb-2.5 border-b border-slate-100">
+                            <i class="fa-solid fa-tags text-[#07943b]"></i>
+                            <span data-i18n="priceCompareHeading">طباعة مقارنات الأسعار (MRP + RSP)</span>
+                        </div>
+
+                        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl px-3 py-2 text-[11px] font-bold text-emerald-900 leading-relaxed" data-i18n="priceCompareNote">
+                            يتم عرض <strong>MRP</strong> مشطوباً بخط (<s>MRP</s>) وبجواره سعر <strong>RSP</strong> النهائي في الملصق والطباعة.
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                            <div>
+                                <label class="block text-[10px] font-extrabold text-slate-600 mb-1">MRP Price List:</label>
+                                <input type="text" id="mrpPriceListInput" value="MRP" class="w-full px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs font-extrabold text-center focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-extrabold text-slate-600 mb-1">RSP / SRP Price List:</label>
+                                <input type="text" id="srpPriceListInput" value="RSP" class="w-full px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs font-extrabold text-center focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+
+                        <div class="space-y-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                            <div>
+                                <label class="block text-xs font-extrabold text-slate-700 mb-1.5" data-i18n="itemCodeLabel">رقم الصنف (Item Code):</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="compareItemNum" data-i18n-placeholder="itemCodePlaceholder" placeholder="مثال: 302654" class="flex-1 min-w-0 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 transition" onkeypress="if(event.key === 'Enter') fetchAndAddCompareItem()">
+                                    <button type="button" onclick="fetchAndAddCompareItem()" class="action-emerald hover:opacity-95 text-white font-extrabold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shrink-0 cursor-pointer transition">
+                                        <i class="fa-solid fa-plus"></i>
+                                        <span data-i18n="fetchBtn">جلب</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="border-slate-100">
+
+                        <div class="drop-zone" onclick="document.getElementById('compareExcelFile').click()">
+                            <i class="fa-solid fa-file-excel text-2xl text-[#07943b] mb-1.5"></i>
+                            <p class="text-xs sm:text-sm font-black text-slate-900" data-i18n="uploadCompareExcelTitle">رفع ملف Excel لمقارنة الأسعار</p>
+                            <p class="text-[11px] font-semibold text-slate-500 mt-0.5" data-i18n="uploadCompareExcelHint">العمود الأول: Item Number كما هو، والعمود الثاني: عدد النسخ (Qty)</p>
+                            <input type="file" id="compareExcelFile" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleCompareExcelFile(event)">
+                        </div>
+
+                        <button type="button" onclick="downloadCompareTemplate()" class="w-full py-2 px-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-extrabold transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-download text-[#07943b]"></i>
+                            <span data-i18n="downloadCompareTemplateBtn">تحميل قالب Excel مقارنة الأسعار</span>
+                        </button>
+                    </div>
+
+                    <!-- Global Loading Indicator -->
+                    <div id="loadingStatus" class="hidden text-xs text-[#0644c7] bg-blue-50 border border-blue-200 rounded-xl px-3 py-2.5 font-extrabold flex items-center gap-2">
+                        <i class="fa-solid fa-spinner fa-spin"></i>
+                        <span id="loadingStatusText" data-i18n="fetchingData">جاري جلب البيانات من ERPNext...</span>
+                    </div>
+
+                    <!-- Shared Bulk Print Action -->
+                    <button type="button" onclick="printSelectedItems()" class="w-full action-blue hover:opacity-95 text-white font-extrabold py-3 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition">
+                        <i class="fa-solid fa-print"></i>
+                        <span data-i18n="printSelectedBtn">طباعة العناصر المحددة (Bulk)</span>
+                    </button>
+                </div>
+
+                <!-- Panel 2: Table List -->
+                <div class="soft-panel p-4 sm:p-5 lg:col-span-4 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                        <div class="font-black text-sm sm:text-base text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-[#ff9500]"></i>
+                            <span data-i18n="readyItemsHeading">الأصناف الجاهزة للطباعة</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="setAllQuantitiesToOne()" title="ضبط عدد النسخ = 1 لجميع الأصناف" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-2 py-1 rounded-lg font-extrabold cursor-pointer transition">
+                                <span data-i18n="setQtyOneBtn">1 للكل</span>
+                            </button>
+                            <span id="itemCount" class="text-[11px] bg-blue-50 text-[#0644c7] border border-blue-200 px-2.5 py-1 rounded-full font-extrabold">0 صنف</span>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto overflow-y-auto max-h-[520px] border border-slate-200 rounded-xl">
+                        <table class="w-full border-collapse text-xs text-start">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 font-extrabold border-b border-slate-200 sticky top-0 z-10">
+                                    <th class="p-2"><input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)" checked class="rounded cursor-pointer"></th>
+                                    <th class="p-2">Item Code</th>
+                                    <th class="p-2">Item Name</th>
+                                    <th class="p-2">RSP</th>
+                                    <th class="p-2 text-center" data-i18n="qtyCol">النسخ</th>
+                                    <th class="p-2 text-center" data-i18n="actionsCol">التحكم</th>
+                                </tr>
+                            </thead>
+                            <tbody id="itemsTableBody" class="divide-y divide-slate-200">
+                                <tr>
+                                    <td colspan="6" class="text-center text-slate-400 font-bold py-10" data-i18n="noItemsMsg">لا توجد أصناف مضافة.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Panel 3: Live Preview -->
+                <div class="soft-panel p-4 sm:p-5 lg:col-span-4 space-y-4">
+                    <div class="font-black text-sm sm:text-base text-slate-900 flex items-center gap-2 pb-3 border-b border-slate-100">
+                        <i class="fa-solid fa-eye text-[#07943b]"></i>
+                        <span data-i18n="livePreviewHeading">معاينة الملصق المباشرة</span>
+                    </div>
+
+                    <div class="sticker-wrapper">
+                        <div class="sticker-container" id="previewSticker">
+                            <!-- Top Row -->
+                            <div class="sticker-top-row">
+                                <div class="dcs-brand-box">
+                                    <div class="dcs-text" id="prevDCS">MENCLOPNT</div>
+                                    <div class="brand-text" id="prevBrand">COLIN'S كولينز</div>
+                                </div>
+                                <div class="model-no-box" id="prevModel">53023W1065219</div>
+                            </div>
+
+                            <!-- Item Name Row -->
+                            <div class="item-name-row" id="prevName">COLN MEN PNT</div>
+
+                            <!-- Color & Size Row -->
+                            <div class="sticker-middle-row">
+                                <div class="size-color-inline">
+                                    <div>Color: <span id="prevColor">BLACK</span></div>
+                                    <div>Size: <span id="prevSize">XS</span></div>
+                                </div>
+                            </div>
+
+                            <!-- Bottom Row: Current Price (larger in white area) + Old Price with slash below & Barcode -->
+                            <div class="sticker-bottom-row">
+                                <div class="price-box">
+                                    <div class="price-main">
+                                        <svg class="currency-logo-svg" viewBox="0 0 100 100">
+                                            <path d="M 30,10 L 40,10 L 40,75 C 40,82 32,85 20,85 L 10,80 L 18,72 C 25,72 28,70 28,65 L 28,10 Z 
+                                                     M 58,10 L 68,10 L 68,60 L 92,48 L 92,60 L 68,72 L 68,85 L 58,85 L 58,10 Z 
+                                                     M 20,40 L 92,20 L 92,32 L 20,52 Z 
+                                                     M 20,60 L 92,40 L 92,52 L 20,72 Z" />
+                                        </svg>
+                                        <span class="price-num" id="prevPrice">129</span>
+                                    </div>
+                                    <div class="mrp-strike-box" id="prevMrpBox">
+                                        <svg class="currency-logo-svg mrp-currency-logo" viewBox="0 0 100 100">
+                                            <path d="M 30,10 L 40,10 L 40,75 C 40,82 32,85 20,85 L 10,80 L 18,72 C 25,72 28,70 28,65 L 28,10 Z 
+                                                     M 58,10 L 68,10 L 68,60 L 92,48 L 92,60 L 68,72 L 68,85 L 58,85 L 58,10 Z 
+                                                     M 20,40 L 92,20 L 92,32 L 20,52 Z 
+                                                     M 20,60 L 92,40 L 92,52 L 20,72 Z" />
+                                        </svg>
+                                        <span class="mrp-strike-val" id="prevMrp">159</span>
+                                    </div>
+                                    <div class="vat-sub">Price Include VAT</div>
+                                </div>
+
+                                <div class="barcode-box">
+                                    <svg id="barcodeSvg"></svg>
+                                    <div class="barcode-number" id="prevBarcodeNum">302654</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="printCurrentPreview()" class="w-full action-blue hover:opacity-95 text-white font-extrabold py-3 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition">
+                        <i class="fa-solid fa-print"></i>
+                        <span data-i18n="printSinglePreviewBtn">طباعة هذا الملصق فقط</span>
+                    </button>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <iframe id="printFrame" title="Barcode Print Frame"></iframe>
+
+    <!-- Toast Notification -->
+    <div id="app-toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#041536] text-white border border-blue-400/40 px-4 py-2.5 rounded-2xl shadow-xl text-xs font-extrabold flex items-center gap-2">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="app-toast-msg">-</span>
+    </div>
+
+    <!-- ERPNext Login Modal (For protected sidebar links if accessed as guest) -->
+    <div id="auth-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="px-5 py-4 navy-header text-white flex justify-between items-center">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-[#1d74ff] text-white flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <h3 class="font-extrabold text-sm" data-i18n="authTitle">مصادقة ERPNext</h3>
+                </div>
+                <button type="button" onclick="closeAuthModal()" class="text-blue-200 hover:text-white w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+            <form onsubmit="handleERPNextLogin(event)" class="p-5 space-y-4">
+                <div id="auth-error-msg" class="hidden p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-semibold"></div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="emailLabel">البريد الإلكتروني:</label>
+                    <input type="text" id="login-email" required data-i18n-placeholder="emailPlaceholder" placeholder="مثال: 001a@almoosa.com.sa" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="passwordLabel">كلمة المرور:</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 transition">
+                </div>
+                <div class="pt-2 flex gap-2.5">
+                    <button type="submit" id="login-btn" class="flex-1 action-blue hover:opacity-95 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 transition" data-i18n="loginBtn">تسجيل الدخول</button>
+                    <button type="button" onclick="closeAuthModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-bold transition" data-i18n="cancel">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const SERVER_URL = "https://87-237-225-155.nip.io";
+        const API_KEY = "6f039a5a6130b79";
+        const API_SECRET = "9e6d920a8fda252";
+        const authHeaders = { "Authorization": `token ${API_KEY}:${API_SECRET}`, "Content-Type": "application/json" };
+
+        const BRANCH_MAP = {
+            "001": { code: "001", name: "001 - Almoosa Outlet Unaizah" },
+            "002": { code: "002", name: "002 - Almoosa Unaizah Men" },
+            "004": { code: "004", name: "004 - Almousa - Alrass" },
+            "005": { code: "005", name: "005 - Jeddah - Colins" },
+            "006": { code: "006", name: "006 - Almousa Hufuf" },
+            "007": { code: "007", name: "007 - Almousa Buraidah Al Khubaib" },
+            "011": { code: "011", name: "011 - Almousa Hail" },
+            "015": { code: "015", name: "015 - Jeddah - Almoosa Almahmal" },
+            "019": { code: "019", name: "019 - Geel Alnaka" },
+            "028": { code: "028", name: "028 - Buraidah North" },
+            "031": { code: "031", name: "031 - Al Mousa Tabuk" },
+            "032": { code: "032", name: "032 - ONLINE POS" },
+            "034": { code: "034", name: "034 - Lacaly Jeddah" },
+            "035": { code: "035", name: "035 - Lacaly Hail" },
+            "036": { code: "036", name: "036 - Lacaly Dareen Mall" },
+            "037": { code: "037", name: "037 - Lacaly AlMahmal" }
+        };
+
+        const translations = {
+            ar: {
+                heroTitle: "Almoosa Retail Hub",
+                welcomeLabel: "مرحباً،",
+                guestStaff: "زائر (غير مسجل)",
+                tapToSignIn: "تسجيل الدخول",
+                guestModeBadge: "دخول مباشر",
+                navHome: "الشاشة الرئيسية",
+                stockCheck: "فحص المخزون",
+                barcodePrint: "طباعة باركود",
+                branchStockCheck: "مخزون الفرع",
+                pendingTransfers: "التحويلات",
+                materialRequests: "الطلبات",
+                salesReportsHeading: "تقارير المبيعات",
+                branchDailySalesMenu: "مبيعات الفرع اليومية",
+                salesByGroupMenu: "المبيعات حسب المجموعة",
+                salesBySupplierMenu: "المبيعات حسب المورد",
+                logout: "تسجيل الخروج",
+                loginBtn: "تسجيل الدخول",
+                verifyingBtn: "جاري التحقق...",
+                authTitle: "مصادقة ERPNext",
+                emailLabel: "البريد الإلكتروني:",
+                emailPlaceholder: "مثال: 001a@almoosa.com.sa",
+                passwordLabel: "كلمة المرور:",
+                invalidCreds: "بيانات الدخول غير صحيحة",
+                connError: "خطأ في الاتصال بالخادم",
+                cancel: "إلغاء",
+                pageTitle: "الموسى التجارية - طباعة الباركود (رمز الريال الشعار)",
+                pageSubtitle: "جلب بيانات الأصناف والأسعار من ERPNext وطباعة الملصقات",
+                clearListBtn: "مسح القائمة",
+                deleteSelectedBtn: "مسح المحدد",
+                fetchErpHeading: "جلب أصناف ERPNext",
+                itemCodeLabel: "رقم الصنف (Item Code):",
+                itemCodePlaceholder: "مثال: 302654",
+                fetchBtn: "جلب",
+                rspListLabel: "قائمة أسعار RSP:",
+                fetchingData: "جاري جلب البيانات من ERPNext...",
+                uploadExcelTitle: "رفع ملف Excel (Bulk Items)",
+                uploadExcelHint: "يحتوي على عمود Item Number",
+                downloadTemplateBtn: "تحميل قالب Excel تجريبي",
+                printSelectedBtn: "طباعة العناصر المحددة (Bulk)",
+                readyItemsHeading: "الأصناف الجاهزة للطباعة",
+                actionsCol: "التحكم",
+                noItemsMsg: "لا توجد أصناف مضافة.",
+                livePreviewHeading: "معاينة الملصق المباشرة",
+                printSinglePreviewBtn: "طباعة هذا الملصق فقط",
+                itemUnitWord: "صنف",
+                priceListChoiceLabel: "قائمة الأسعار المطلوبة (اختر RSP أو MRP):",
+                priceCompareHeading: "طباعة مقارنات الأسعار (MRP + RSP)",
+                priceCompareNote: "يتم عرض MRP مشطوباً بخط وبجواره سعر RSP النهائي في الملصق والطباعة.",
+                uploadCompareExcelTitle: "رفع ملف Excel لمقارنة الأسعار",
+                uploadCompareExcelHint: "العمود الأول: Item Number كما هو، والعمود الثاني: عدد النسخ (Qty)",
+                downloadCompareTemplateBtn: "تحميل قالب Excel مقارنة الأسعار",
+                tabItemPrint: "طباعة الصنف",
+                tabStockEntryPrint: "طباعة تحويل أو استلام",
+                tabPriceComparePrint: "طباعة مقارنات الأسعار",
+                stockEntrySearchHeading: "بحث حركة مخزون (Stock Entry)",
+                stockEntryInputLabel: "رقم التحويل أو الاستلام (بحث LIKE):",
+                stockEntryPlaceholder: "مثال: 00123 أو MAT-STE",
+                searchBtn: "بحث",
+                stockEntryHint: "اكتب جزء من الرقم ليظهر لك السندات المطابقة، ثم اضغط على السند لتحميل أصنافه.",
+                matchingDocsLabel: "السندات المطابقة:",
+                typeToSearchStockEntry: "أدخل رقم Stock Entry للبحث...",
+                purchaseReceiptHeading: "بحث استلام مشتريات (Purchase Receipt)",
+                purchaseReceiptInputLabel: "رقم سند الاستلام (بحث LIKE):",
+                purchaseReceiptHint: "ابحث برقم سند استلام المشتريات واضغط عليه لتحميل أصنافه جاهزة للطباعة.",
+                typeToSearchPurchaseReceipt: "أدخل رقم Purchase Receipt للبحث...",
+                qtyCol: "النسخ",
+                setQtyOneBtn: "1 للكل"
+            },
+            en: {
+                heroTitle: "Almoosa Retail Hub",
+                welcomeLabel: "Welcome,",
+                guestStaff: "Guest Staff",
+                tapToSignIn: "Sign In",
+                guestModeBadge: "Direct Access",
+                navHome: "Main Screen",
+                stockCheck: "Stock Check",
+                barcodePrint: "Barcode Print",
+                branchStockCheck: "Branch Stock",
+                pendingTransfers: "Pending Transfers",
+                materialRequests: "Material Requests",
+                salesReportsHeading: "Sales Reports",
+                branchDailySalesMenu: "Branch Daily Sales",
+                salesByGroupMenu: "Sales by Group",
+                salesBySupplierMenu: "Sales by Supplier",
+                logout: "Logout",
+                loginBtn: "Login",
+                verifyingBtn: "Verifying...",
+                authTitle: "ERPNext Authentication",
+                emailLabel: "ERPNext Email:",
+                emailPlaceholder: "e.g. 001a@almoosa.com.sa",
+                passwordLabel: "Password:",
+                invalidCreds: "Invalid credentials",
+                connError: "Connection Error",
+                cancel: "Cancel",
+                pageTitle: "Almoosa Trading - Barcode Print (SAR Symbol)",
+                pageSubtitle: "Fetch item details & RSP prices from ERPNext and print labels",
+                clearListBtn: "Clear List",
+                deleteSelectedBtn: "Delete Selected",
+                fetchErpHeading: "Fetch ERPNext Items",
+                itemCodeLabel: "Item Code:",
+                itemCodePlaceholder: "e.g. 302654",
+                fetchBtn: "Fetch",
+                rspListLabel: "RSP Price List:",
+                fetchingData: "Fetching data from ERPNext...",
+                uploadExcelTitle: "Upload Excel File (Bulk Items)",
+                uploadExcelHint: "Must contain 'Item Number' column",
+                downloadTemplateBtn: "Download Sample Excel Template",
+                printSelectedBtn: "Print Selected Items (Bulk)",
+                readyItemsHeading: "Items Ready to Print",
+                actionsCol: "Actions",
+                noItemsMsg: "No items added yet.",
+                livePreviewHeading: "Live Label Preview",
+                printSinglePreviewBtn: "Print This Label Only",
+                itemUnitWord: "items",
+                priceListChoiceLabel: "Price List to Print (Choose RSP or MRP):",
+                priceCompareHeading: "Price Comparison Print (MRP + RSP)",
+                priceCompareNote: "Displays strikethrough MRP alongside final RSP price on the label and print output.",
+                uploadCompareExcelTitle: "Upload Excel for Price Comparison",
+                uploadCompareExcelHint: "Col 1: exact Item Number, Col 2: number of copies (Qty)",
+                downloadCompareTemplateBtn: "Download Price Comparison Template",
+                tabItemPrint: "Item Print",
+                tabStockEntryPrint: "Transfer / Receipt Print",
+                tabPriceComparePrint: "Price Comparison Print",
+                stockEntrySearchHeading: "Search Stock Entry",
+                stockEntryInputLabel: "Stock Entry No. (LIKE Search):",
+                stockEntryPlaceholder: "e.g. 00123 or MAT-STE",
+                searchBtn: "Search",
+                stockEntryHint: "Type part of the Stock Entry number, then click a document to load its items.",
+                matchingDocsLabel: "Matching Documents:",
+                typeToSearchStockEntry: "Enter Stock Entry number to search...",
+                purchaseReceiptHeading: "Search Purchase Receipt",
+                purchaseReceiptInputLabel: "Purchase Receipt No. (LIKE Search):",
+                purchaseReceiptHint: "Search by Purchase Receipt number and click to load its items.",
+                typeToSearchPurchaseReceipt: "Enter Purchase Receipt number to search...",
+                qtyCol: "Copies",
+                setQtyOneBtn: "1 for All"
+            },
+            hi: {
+                heroTitle: "अलमूसा रिटेल हब",
+                welcomeLabel: "स्वागत है,",
+                guestStaff: "अतिथि कर्मचारी",
+                tapToSignIn: "लॉगिन",
+                guestModeBadge: "सीधी पहुंच",
+                navHome: "मुख्य स्क्रीन",
+                stockCheck: "स्टॉक जांच",
+                barcodePrint: "बारकोड प्रिंट",
+                branchStockCheck: "शाखा स्टॉक",
+                pendingTransfers: "लंबित स्थानांतरण",
+                materialRequests: "सामग्री अनुरोध",
+                salesReportsHeading: "बिक्री रिपोर्ट",
+                branchDailySalesMenu: "शाखा की दैनिक बिक्री",
+                salesByGroupMenu: "ग्रुप के अनुसार बिक्री",
+                salesBySupplierMenu: "सप्लायर के अनुसार बिक्री",
+                logout: "लॉग आउट",
+                loginBtn: "लॉगिन",
+                verifyingBtn: "सत्यापित हो रहा है...",
+                authTitle: "ERPNext प्रमाणीकरण",
+                emailLabel: "ERPNext ईमेल:",
+                emailPlaceholder: "उदा. 001a@almoosa.com.sa",
+                passwordLabel: "पासवर्ड:",
+                invalidCreds: "अमान्य विवरण",
+                connError: "कनेक्शन त्रुटि",
+                cancel: "रद्द करें",
+                pageTitle: "अलमूसा ट्रेडिंग - बारकोड प्रिंट",
+                pageSubtitle: "ERPNext से आइटम डेटा प्राप्त करें और लेबल प्रिंट करें",
+                clearListBtn: "सूची साफ़ करें",
+                deleteSelectedBtn: "चयनित हटाएं",
+                fetchErpHeading: "ERPNext आइटम लाएं",
+                itemCodeLabel: "आइटम कोड (Item Code):",
+                itemCodePlaceholder: "उदा. 302654",
+                fetchBtn: "लाएं",
+                rspListLabel: "RSP मूल्य सूची:",
+                fetchingData: "ERPNext से डेटा लोड हो रहा है...",
+                uploadExcelTitle: "Excel फ़ाइल अपलोड करें",
+                uploadExcelHint: "Item Number कॉलम होना चाहिए",
+                downloadTemplateBtn: "नमूना Excel टेम्पलेट डाउनलोड करें",
+                printSelectedBtn: "चयनित आइटम प्रिंट करें (Bulk)",
+                readyItemsHeading: "प्रिंट के लिए तैयार आइटम",
+                actionsCol: "नियंत्रण",
+                noItemsMsg: "कोई आइटम नहीं जोड़ा गया।",
+                livePreviewHeading: "लाइव लेबल पूर्वावलोकन",
+                printSinglePreviewBtn: "केवल यह लेबल प्रिंट करें",
+                itemUnitWord: "आइटम"
+            },
+            ur: {
+                heroTitle: "الموسیٰ ریٹیل ہب",
+                welcomeLabel: "خوش آمدید،",
+                guestStaff: "مہمان اسٹاف",
+                tapToSignIn: "لاگ ان",
+                guestModeBadge: "براہ راست رسائی",
+                navHome: "مین اسکرین",
+                stockCheck: "اسٹاک چیک",
+                barcodePrint: "بارکوڈ پرنٹ",
+                branchStockCheck: "برانچ اسٹاک",
+                pendingTransfers: "زیر التوا منتقلی",
+                materialRequests: "مٹیریل کی درخواستیں",
+                salesReportsHeading: "سیلز رپورٹس",
+                branchDailySalesMenu: "برانچ کی یومیہ سیلز",
+                salesByGroupMenu: "گروپ کے مطابق سیلز",
+                salesBySupplierMenu: "سپلائر کے مطابق سیلز",
+                logout: "لاگ آؤٹ",
+                loginBtn: "لاگ ان",
+                verifyingBtn: "تصدیق جاری ہے...",
+                authTitle: "ERPNext توثیق",
+                emailLabel: "ERPNext ای میل:",
+                emailPlaceholder: "مثال: 001a@almoosa.com.sa",
+                passwordLabel: "پاس ورڈ:",
+                invalidCreds: "غلط لاگ ان تفصیلات",
+                connError: "کنکشن میں خرابی",
+                cancel: "منسوخ کریں",
+                pageTitle: "الموسیٰ ٹریڈنگ - بارکوڈ پرنٹ",
+                pageSubtitle: "ERPNext سے آئٹم ڈیٹا حاصل کریں اور لیبل پرنٹ کریں",
+                clearListBtn: "فہرست صاف کریں",
+                deleteSelectedBtn: "منتخب حذف کریں",
+                fetchErpHeading: "ERPNext آئٹمز حاصل کریں",
+                itemCodeLabel: "آئٹم کوڈ (Item Code):",
+                itemCodePlaceholder: "مثال: 302654",
+                fetchBtn: "حاصل کریں",
+                rspListLabel: "RSP پرائس لسٹ:",
+                fetchingData: "ERPNext سے ڈیٹا لوڈ ہو رہا ہے...",
+                uploadExcelTitle: "Excel فائل اپ لوڈ کریں",
+                uploadExcelHint: "Item Number کالم ہونا ضروری ہے",
+                downloadTemplateBtn: "نمونہ Excel ٹیمپلیٹ ڈاؤن لوڈ کریں",
+                printSelectedBtn: "منتخب آئٹمز پرنٹ کریں (Bulk)",
+                readyItemsHeading: "پرنٹ کے لیے تیار آئٹمز",
+                actionsCol: "کنٹرول",
+                noItemsMsg: "کوئی آئٹم شامل نہیں کیا گیا۔",
+                livePreviewHeading: "لائیو لیبل پیش نظارہ",
+                printSinglePreviewBtn: "صرف یہ لیبل پرنٹ کریں",
+                itemUnitWord: "آئٹم"
+            }
+        };
+
+        let currentLang = localStorage.getItem('app_lang') || 'ar';
+        let isAuthenticated = false;
+        let pendingRedirectUrl = null;
+
+        let itemList = [];
+        let currentPreviewIndex = 0;
+
+        const LOGO_SVG = `<svg class="currency-logo-svg" viewBox="0 0 100 100"><path d="M 30,10 L 40,10 L 40,75 C 40,82 32,85 20,85 L 10,80 L 18,72 C 25,72 28,70 28,65 L 28,10 Z M 58,10 L 68,10 L 68,60 L 92,48 L 92,60 L 68,72 L 68,85 L 58,85 L 58,10 Z M 20,40 L 92,20 L 92,32 L 20,52 Z M 20,60 L 92,40 L 92,52 L 20,72 Z" /></svg>`;
+
+        function t(key) {
+            return translations[currentLang]?.[key] ?? translations.ar[key] ?? translations.en[key] ?? key;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('app-toast');
+            const msgEl = document.getElementById('app-toast-msg');
+            if (!toast || !msgEl) return;
+            msgEl.innerText = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        function isDesktopScreen() {
+            return window.innerWidth >= 1024;
+        }
+
+        let printSidebarDesktopExpanded = false;
+
+        function initSidebarResponsiveState() {
+            const sidebar = document.getElementById('left-sidebar');
+            const backdrop = document.getElementById('left-sidebar-backdrop');
+            if (!sidebar) return;
+
+            if (isDesktopScreen()) {
+                sidebar.classList.remove('sidebar-open');
+                if (backdrop) backdrop.classList.add('hidden');
+                if (printSidebarDesktopExpanded) {
+                    sidebar.classList.remove('sidebar-collapsed');
+                } else {
+                    sidebar.classList.add('sidebar-collapsed');
+                }
+            } else {
+                sidebar.classList.remove('sidebar-collapsed');
+                sidebar.classList.remove('sidebar-open');
+                if (backdrop) backdrop.classList.add('hidden');
+            }
+        }
+
+        function toggleLeftSidebar() {
+            const sidebar = document.getElementById('left-sidebar');
+            const backdrop = document.getElementById('left-sidebar-backdrop');
+            if (!sidebar) return;
+
+            if (isDesktopScreen()) {
+                const isCollapsed = sidebar.classList.toggle('sidebar-collapsed');
+                printSidebarDesktopExpanded = !isCollapsed;
+            } else {
+                const isOpen = sidebar.classList.toggle('sidebar-open');
+                if (backdrop) backdrop.classList.toggle('hidden', !isOpen);
+            }
+        }
+
+        function closeMobileSidebar() {
+            if (isDesktopScreen()) return;
+            const sidebar = document.getElementById('left-sidebar');
+            const backdrop = document.getElementById('left-sidebar-backdrop');
+            if (sidebar) sidebar.classList.remove('sidebar-open');
+            if (backdrop) backdrop.classList.add('hidden');
+        }
+
+        function getBranchInfo(email) {
+            if (!email) return { code: "001", name: "001 - Almoosa Outlet Unaizah" };
+            const clean = email.trim().toLowerCase();
+            for (const code in BRANCH_MAP) {
+                if (clean.startsWith(code) || clean.includes(code)) {
+                    return BRANCH_MAP[code];
+                }
+            }
+            const prefix3 = clean.substring(0, 3);
+            if (BRANCH_MAP[prefix3]) return BRANCH_MAP[prefix3];
+            return { code: "001", name: email };
+        }
+
+        function getInitials(name) {
+            if (!name) return "AT";
+            const parts = name.trim().split(/\s+/);
+            if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+            return name.slice(0, 2).toUpperCase();
+        }
+
+        function openAuthModal(redirectUrl = null) {
+            pendingRedirectUrl = redirectUrl;
+            document.getElementById('auth-error-msg').classList.add('hidden');
+            document.getElementById('auth-modal').classList.remove('hidden');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+            pendingRedirectUrl = null;
+        }
+
+        function handleProtectedNav(targetUrl) {
+            if (!isAuthenticated) {
+                openAuthModal(targetUrl);
+            } else {
+                window.location.href = targetUrl;
+            }
+        }
+
+        function handleProfileClick() {
+            if (!isAuthenticated) {
+                openAuthModal(null);
+            } else if (confirm(currentLang === 'ar' ? 'هل تريد تسجيل الخروج؟' : 'Do you want to logout?')) {
+                handleLogout();
+            }
+        }
+
+        function handleSidebarAuthAction() {
+            if (!isAuthenticated) {
+                openAuthModal(null);
+            } else {
+                handleLogout();
+            }
+        }
+
+        function updateUserUI(fullName, emailOrBranch) {
+            const branchLabel = document.getElementById('header-branch-label');
+            const welcomeSub = document.getElementById('header-welcome-sub');
+            const userNameEl = document.getElementById('header-user-name');
+            const avatarEl = document.getElementById('header-avatar-initials');
+            const sidebarAuthIcon = document.getElementById('sidebar-auth-icon');
+            const sidebarAuthLabel = document.getElementById('sidebar-auth-label');
+
+            if (isAuthenticated && fullName) {
+                const branchObj = getBranchInfo(emailOrBranch || fullName);
+                if (branchLabel) branchLabel.innerText = branchObj.name;
+                if (welcomeSub) welcomeSub.innerText = t('welcomeLabel');
+                if (userNameEl) userNameEl.innerText = fullName;
+                if (avatarEl) avatarEl.innerText = getInitials(fullName);
+                if (sidebarAuthIcon) sidebarAuthIcon.className = "fa-solid fa-right-from-bracket w-4 text-center";
+                if (sidebarAuthLabel) sidebarAuthLabel.innerText = t('logout');
+            } else {
+                if (branchLabel) branchLabel.innerText = t('guestModeBadge');
+                if (welcomeSub) welcomeSub.innerText = t('guestStaff');
+                if (userNameEl) userNameEl.innerText = t('tapToSignIn');
+                if (avatarEl) avatarEl.innerHTML = '<i class="fa-solid fa-user text-xs"></i>';
+                if (sidebarAuthIcon) sidebarAuthIcon.className = "fa-solid fa-right-to-bracket w-4 text-center";
+                if (sidebarAuthLabel) sidebarAuthLabel.innerText = t('loginBtn');
+            }
+        }
+
+        async function handleERPNextLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const btn = document.getElementById('login-btn');
+            const err = document.getElementById('auth-error-msg');
+
+            err.classList.add('hidden');
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${t('verifyingBtn')}`;
+
+            try {
+                const res = await fetch(`${SERVER_URL}/api/method/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ usr: email, pwd: password })
+                });
+
+                if (res.ok) {
+                    isAuthenticated = true;
+                    let fullName = email;
+                    try {
+                        const userRes = await fetch(`${SERVER_URL}/api/resource/User/${email}`, { method: "GET", headers: authHeaders });
+                        if (userRes.ok) {
+                            const userData = await userRes.json();
+                            if (userData.data && userData.data.full_name) {
+                                fullName = userData.data.full_name;
+                            }
+                        }
+                    } catch (fetchErr) {}
+
+                    const branchObj = getBranchInfo(email);
+                    localStorage.setItem('erp_user_email', email);
+                    localStorage.setItem('erp_user_fullname', fullName);
+                    localStorage.setItem('erp_user_branch', branchObj.name);
+
+                    updateUserUI(fullName, email);
+                    const nextUrl = pendingRedirectUrl;
+                    closeAuthModal();
+
+                    if (nextUrl) {
+                        window.location.href = nextUrl;
+                    } else {
+                        showToast(currentLang === 'ar' ? 'تم تسجيل الدخول بنجاح' : 'Logged in successfully');
+                    }
+                } else {
+                    err.innerText = t('invalidCreds');
+                    err.classList.remove('hidden');
+                }
+            } catch (connErr) {
+                err.innerText = t('connError');
+                err.classList.remove('hidden');
+            } finally {
+                btn.innerHTML = t('loginBtn');
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('erp_user_email');
+            localStorage.removeItem('erp_user_fullname');
+            localStorage.removeItem('erp_user_branch');
+            isAuthenticated = false;
+            updateUserUI(null, null);
+            showToast(currentLang === 'ar' ? 'تم تسجيل الخروج' : 'Logged out');
+        }
+
+        function checkSavedSession() {
+            const savedEmail = localStorage.getItem('erp_user_email');
+            const savedFullName = localStorage.getItem('erp_user_fullname');
+            if (savedEmail) {
+                isAuthenticated = true;
+                updateUserUI(savedFullName || savedEmail, savedEmail);
+            } else {
+                isAuthenticated = false;
+                updateUserUI(null, null);
+            }
+        }
+
+        function changeLanguage(langCode) {
+            if (!langCode || !translations[langCode]) return;
+            currentLang = langCode;
+            localStorage.setItem('app_lang', currentLang);
+            applyLanguage();
+        }
+
+        function applyLanguage() {
+            const htmlRoot = document.getElementById('html-root');
+            const langSelector = document.getElementById('lang-selector');
+            const workspaceLayout = document.getElementById('workspace-layout');
+
+            if (langSelector) langSelector.value = currentLang;
+
+            const isRtl = (currentLang === 'ar' || currentLang === 'ur');
+            htmlRoot.setAttribute('lang', currentLang);
+            htmlRoot.setAttribute('dir', isRtl ? 'rtl' : 'ltr');
+            if (workspaceLayout) {
+                workspaceLayout.setAttribute('dir', isRtl ? 'rtl' : 'ltr');
+            }
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[currentLang]?.[key]) {
+                    el.innerText = translations[currentLang][key];
+                }
+            });
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (translations[currentLang]?.[key]) {
+                    el.setAttribute('placeholder', translations[currentLang][key]);
+                }
+            });
+
+            const savedFullName = localStorage.getItem('erp_user_fullname') || localStorage.getItem('erp_user_email');
+            const savedEmail = localStorage.getItem('erp_user_email');
+            updateUserUI(savedFullName, savedEmail);
+            renderTable();
+            syncClearButtonState();
+        }
+
+        // =========================================================
+        //   3-TAB NAVIGATION, PRICE LIST SELECTOR & PRICE COMPARISON
+        // =========================================================
+        let activePrintTab = 'item';
+        let stockEntrySearchTimer = null;
+
+        function clearItemsSilent() {
+            itemList = [];
+            currentPreviewIndex = 0;
+            const seBanner = document.getElementById('selectedStockEntryBanner');
+            if (seBanner) seBanner.classList.add('hidden');
+            renderTable();
+            updatePreview(0);
+            syncClearButtonState();
+        }
+
+        function switchPrintTab(tabName) {
+            activePrintTab = tabName;
+
+            // Automatically clear list when switching to any tab as requested
+            clearItemsSilent();
+
+            const tabs = [
+                { id: 'item', btn: 'tab-btn-item', panel: 'tab-panel-item' },
+                { id: 'stock-entry', btn: 'tab-btn-stock-entry', panel: 'tab-panel-stock-entry' },
+                { id: 'price-comparison', btn: 'tab-btn-price-compare', panel: 'tab-panel-price-compare' }
+            ];
+
+            tabs.forEach(tObj => {
+                const btnEl = document.getElementById(tObj.btn);
+                const panelEl = document.getElementById(tObj.panel);
+                if (!btnEl || !panelEl) return;
+
+                if (tObj.id === tabName) {
+                    btnEl.classList.remove('bg-slate-100', 'hover:bg-blue-50', 'text-slate-700');
+                    btnEl.classList.add('bg-[#1d74ff]', 'text-white', 'shadow-sm');
+                    panelEl.classList.remove('hidden');
+                } else {
+                    btnEl.classList.remove('bg-[#1d74ff]', 'text-white', 'shadow-sm');
+                    btnEl.classList.add('bg-slate-100', 'hover:bg-blue-50', 'text-slate-700');
+                    panelEl.classList.add('hidden');
+                }
+            });
+
+            if (tabName === 'stock-entry') {
+                const inp = document.getElementById('stockEntrySearchInput');
+                if (inp) {
+                    inp.focus();
+                    if (!inp.value.trim()) searchStockEntries();
+                }
+            } else if (tabName === 'item') {
+                document.getElementById('manualItemNum')?.focus();
+            } else if (tabName === 'price-comparison') {
+                document.getElementById('compareItemNum')?.focus();
+            }
+        }
+
+        function handleItemPriceListChange(listType) {
+            const normalized = (String(listType || 'RSP').toUpperCase() === 'MRP') ? 'MRP' : 'RSP';
+            const selectEl = document.getElementById('selectedItemPriceList');
+            if (selectEl) selectEl.value = normalized;
+
+            // Automatically clear the list when switching between RSP and MRP
+            clearItemsSilent();
+
+            const hintEl = document.getElementById('priceListModeHint');
+            if (hintEl) {
+                hintEl.innerHTML = currentLang === 'ar'
+                    ? `السعر المختار حالياً: <strong>${normalized}</strong> — يظهر كالسعر الأصلي للملصق.`
+                    : `Selected price list: <strong>${normalized}</strong> — shown as main label price.`;
+            }
+        }
+
+        function setLoadingState(isLoading, customMsg = null) {
+            const statusEl = document.getElementById('loadingStatus');
+            const statusText = document.getElementById('loadingStatusText');
+            if (!statusEl) return;
+            if (isLoading) {
+                if (statusText) statusText.innerText = customMsg || t('fetchingData');
+                statusEl.classList.remove('hidden');
+            } else {
+                statusEl.classList.add('hidden');
+            }
+        }
+
+        async function fetchPriceListRate(itemCode, priceListName) {
+            if (!priceListName) return null;
+            const priceUrl = `${SERVER_URL}/api/resource/Item Price?filters=${encodeURIComponent(JSON.stringify([["item_code","=",itemCode],["price_list","=",priceListName]]))}&fields=${encodeURIComponent(JSON.stringify(["price_list_rate"]))}`;
+            try {
+                const res = await fetch(priceUrl, {
+                    headers: { 'Authorization': `token ${API_KEY}:${API_SECRET}` }
+                });
+                if (res.ok) {
+                    const json = await res.json();
+                    if (json.data && json.data.length > 0) {
+                        return json.data[0].price_list_rate;
+                    }
+                }
+            } catch (e) {
+                console.warn(`Error fetching price list ${priceListName}`);
+            }
+            return null;
+        }
+
+        async function fetchPriceListsBatch(itemCodes, priceLists) {
+            // Returns { [priceListName]: { [itemCode]: rate } }
+            const result = {};
+            const validLists = [...new Set((priceLists || []).map(p => String(p).trim()).filter(Boolean))];
+            validLists.forEach(pl => { result[pl] = {}; });
+
+            if (!itemCodes || itemCodes.length === 0 || validLists.length === 0) return result;
+            const uniqueCodes = [...new Set(itemCodes.map(c => String(c).trim()).filter(Boolean))];
+
+            try {
+                const filters = JSON.stringify([["item_code", "in", uniqueCodes], ["price_list", "in", validLists]]);
+                const fields = JSON.stringify(["item_code", "price_list", "price_list_rate"]);
+                const priceUrl = `${SERVER_URL}/api/resource/Item Price?filters=${encodeURIComponent(filters)}&fields=${encodeURIComponent(fields)}&limit_page_length=1000`;
+                const res = await fetch(priceUrl, {
+                    headers: { 'Authorization': `token ${API_KEY}:${API_SECRET}` }
+                });
+                if (res.ok) {
+                    const json = await res.json();
+                    if (json.data && Array.isArray(json.data)) {
+                        json.data.forEach(row => {
+                            if (!result[row.price_list]) result[row.price_list] = {};
+                            result[row.price_list][row.item_code] = row.price_list_rate;
+                        });
+                    }
+                }
+            } catch (e) {
+                console.warn("Batch multi-pricelist fetch fallback", e);
+            }
+            return result;
+        }
+
+        async function fetchItemFromERP(itemCode, options = {}) {
+            const {
+                mode = 'single', // 'single' | 'compare'
+                selectedPriceList = 'RSP',
+                mrpListName = 'MRP',
+                srpListName = 'RSP',
+                preloadedRates = null, // { [listName]: { [code]: rate } }
+                defaultQty = 1,
+                overrideMrp = null,
+                overrideRsp = null
+            } = options;
+
+            const url = `${SERVER_URL}/api/resource/Item/${encodeURIComponent(itemCode)}`;
+
+            try {
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: authHeaders
+                });
+
+                if (!response.ok) {
+                    throw new Error(`تعذر العثور على الصنف (${response.status})`);
+                }
+
+                const data = await response.json();
+                const doc = data.data;
+
+                let colorVal = 'BLACK';
+                let sizeVal = 'XS';
+
+                if (doc.attributes && Array.isArray(doc.attributes)) {
+                    doc.attributes.forEach(attr => {
+                        const attrName = (attr.attribute || '').toLowerCase();
+                        if (attrName.includes('color') || attrName.includes('لون')) {
+                            colorVal = attr.attribute_value;
+                        }
+                        if (attrName.includes('size') || attrName.includes('حجم') || attrName.includes('مقاس')) {
+                            sizeVal = attr.attribute_value;
+                        }
+                    });
+                }
+
+                const baseItem = {
+                    item_number: doc.item_code || itemCode,
+                    item_name: doc.item_name || doc.item_code,
+                    model_no: doc.custom_model_no || doc.model_no || doc.item_code,
+                    dcs: doc.custom_dcs || '',
+                    brand: doc.brand || doc.custom_brand || "COLIN'S كولينز",
+                    size: sizeVal,
+                    color: colorVal,
+                    qty: Math.max(1, Math.round(Number(defaultQty) || 1))
+                };
+
+                if (mode === 'compare') {
+                    let mrpVal = (overrideMrp !== null && overrideMrp !== undefined && overrideMrp !== '')
+                        ? overrideMrp
+                        : (preloadedRates?.[mrpListName]?.[itemCode] ?? await fetchPriceListRate(itemCode, mrpListName));
+
+                    let rspVal = (overrideRsp !== null && overrideRsp !== undefined && overrideRsp !== '')
+                        ? overrideRsp
+                        : (preloadedRates?.[srpListName]?.[itemCode] ?? await fetchPriceListRate(itemCode, srpListName));
+
+                    if (mrpVal === null || mrpVal === undefined) {
+                        mrpVal = doc.custom_mrp || doc.mrp || doc.standard_rate || 0;
+                    }
+                    if (rspVal === null || rspVal === undefined) {
+                        rspVal = doc.custom_rsp || doc.rsp || doc.standard_rate || mrpVal || 0;
+                    }
+
+                    return {
+                        ...baseItem,
+                        isComparison: true,
+                        mrp: mrpVal,
+                        price: rspVal
+                    };
+                } else {
+                    const activeList = (String(selectedPriceList || 'RSP').toUpperCase() === 'MRP') ? 'MRP' : (selectedPriceList || 'RSP');
+                    let chosenPrice = preloadedRates?.[activeList]?.[itemCode] ?? await fetchPriceListRate(itemCode, activeList);
+
+                    if (chosenPrice === null || chosenPrice === undefined) {
+                        if (activeList === 'MRP') {
+                            chosenPrice = doc.custom_mrp || doc.mrp || doc.standard_rate || 0;
+                        } else {
+                            chosenPrice = doc.custom_rsp || doc.rsp || doc.standard_rate || 0;
+                        }
+                    }
+
+                    return {
+                        ...baseItem,
+                        isComparison: false,
+                        priceListUsed: activeList,
+                        price: chosenPrice
+                    };
+                }
+            } catch (error) {
+                console.warn(`خطأ أثناء جلب الصنف ${itemCode}: ${error.message}`);
+                return null;
+            }
+        }
+
+        async function fetchItemsBatchFromERP(entries, options = {}) {
+            if (!entries || entries.length === 0) return [];
+            const codes = entries.map(e => e.item_code);
+            const listsToFetch = options.mode === 'compare'
+                ? [options.mrpListName || 'MRP', options.srpListName || 'RSP']
+                : [options.selectedPriceList || 'RSP'];
+
+            const preloadedRates = await fetchPriceListsBatch(codes, listsToFetch);
+            const results = [];
+            const chunkSize = 6;
+
+            for (let i = 0; i < entries.length; i += chunkSize) {
+                const chunk = entries.slice(i, i + chunkSize);
+                const chunkResults = await Promise.all(
+                    chunk.map(entry => fetchItemFromERP(entry.item_code, {
+                        ...options,
+                        preloadedRates,
+                        defaultQty: entry.qty,
+                        overrideMrp: entry.mrp,
+                        overrideRsp: entry.rsp
+                    }))
+                );
+                chunkResults.forEach(item => {
+                    if (item) results.push(item);
+                });
+            }
+            return results;
+        }
+
+        async function fetchAndAddItem() {
+            const input = document.getElementById('manualItemNum');
+            const itemCode = input.value.trim();
+            if (!itemCode) return;
+
+            const chosenList = document.getElementById('selectedItemPriceList')?.value || 'RSP';
+            setLoadingState(true);
+            const itemData = await fetchItemFromERP(itemCode, {
+                mode: 'single',
+                selectedPriceList: chosenList,
+                defaultQty: 1
+            });
+            setLoadingState(false);
+
+            if (itemData) {
+                itemList.push(itemData);
+                renderTable();
+                updatePreview(itemList.length - 1);
+                input.value = '';
+                showToast(currentLang === 'ar'
+                    ? `تمت إضافة الصنف ${itemData.item_number} (${chosenList})`
+                    : `Added item ${itemData.item_number} (${chosenList})`);
+            } else {
+                alert(currentLang === 'ar' ? `تعذر العثور على الصنف ${itemCode}` : `Could not find item ${itemCode}`);
+            }
+        }
+
+        // =========================================================
+        //   TAB 2: STOCK ENTRY LIKE SEARCH & LOAD ITEMS
+        // =========================================================
+        function debouncedSearchStockEntries() {
+            clearTimeout(stockEntrySearchTimer);
+            stockEntrySearchTimer = setTimeout(() => {
+                searchStockEntries();
+            }, 300);
+        }
+
+        async function searchStockEntries() {
+            const query = (document.getElementById('stockEntrySearchInput')?.value || '').trim();
+            const listEl = document.getElementById('stockEntryResultsList');
+            const countEl = document.getElementById('stockEntryResultsCount');
+            if (!listEl) return;
+
+            listEl.innerHTML = `<div class="text-center text-[#1d74ff] font-bold text-xs py-6"><i class="fa-solid fa-spinner fa-spin me-1"></i> ${currentLang === 'ar' ? 'جاري البحث...' : 'Searching...'}</div>`;
+
+            try {
+                const filters = query ? [["name", "like", `%${query}%`]] : [];
+                const fields = ["name", "stock_entry_type", "purpose", "from_warehouse", "to_warehouse", "posting_date", "docstatus"];
+                const url = `${SERVER_URL}/api/resource/Stock Entry?filters=${encodeURIComponent(JSON.stringify(filters))}&fields=${encodeURIComponent(JSON.stringify(fields))}&order_by=${encodeURIComponent("modified desc")}&limit_page_length=25`;
+
+                const res = await fetch(url, { method: 'GET', headers: authHeaders });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+                const json = await res.json();
+                const rows = json.data || [];
+                if (countEl) countEl.innerText = rows.length;
+
+                if (rows.length === 0) {
+                    listEl.innerHTML = `<div class="text-center text-slate-400 font-bold text-xs py-8">${currentLang === 'ar' ? 'لا توجد نتائج مطابقة' : 'No matching Stock Entries'}</div>`;
+                    return;
+                }
+
+                listEl.innerHTML = rows.map(row => {
+                    const statusBadge = row.docstatus === 1
+                        ? `<span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">Submitted</span>`
+                        : row.docstatus === 2
+                            ? `<span class="text-[10px] font-extrabold bg-rose-100 text-rose-800 px-1.5 py-0.5 rounded">Cancelled</span>`
+                            : `<span class="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">Draft</span>`;
+
+                    const routeParts = [];
+                    if (row.from_warehouse) routeParts.push(`من: ${row.from_warehouse}`);
+                    if (row.to_warehouse) routeParts.push(`إلى: ${row.to_warehouse}`);
+                    const routeText = routeParts.join('  →  ') || (row.purpose || '');
+
+                    return `
+                        <button type="button" onclick="selectStockEntry('${escapeHtml(row.name)}')" class="w-full text-start bg-white hover:bg-blue-50 border border-slate-200 hover:border-[#1d74ff] rounded-xl p-2.5 transition cursor-pointer shadow-2xs space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-black text-xs text-slate-900" dir="ltr">${escapeHtml(row.name)}</span>
+                                ${statusBadge}
+                            </div>
+                            <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-600">
+                                <span class="truncate">${escapeHtml(row.stock_entry_type || row.purpose || '')}</span>
+                                <span class="text-slate-400 shrink-0" dir="ltr">${escapeHtml(row.posting_date || '')}</span>
+                            </div>
+                            ${routeText ? `<div class="text-[10px] font-semibold text-slate-500 truncate">${escapeHtml(routeText)}</div>` : ''}
+                        </button>
+                    `;
+                }).join('');
+            } catch (err) {
+                listEl.innerHTML = `<div class="text-center text-rose-600 font-bold text-xs py-6">${currentLang === 'ar' ? 'تعذر البحث في Stock Entry' : 'Failed to search Stock Entries'}</div>`;
+            }
+        }
+
+        async function selectStockEntry(stockEntryName) {
+            if (!stockEntryName) return;
+            setLoadingState(true, currentLang === 'ar' ? `جاري تحميل أصناف ${stockEntryName}...` : `Loading items for ${stockEntryName}...`);
+
+            try {
+                const url = `${SERVER_URL}/api/resource/Stock Entry/${encodeURIComponent(stockEntryName)}`;
+                const res = await fetch(url, { method: 'GET', headers: authHeaders });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+                const json = await res.json();
+                const doc = json.data;
+                const docItems = Array.isArray(doc.items) ? doc.items : [];
+
+                if (docItems.length === 0) {
+                    setLoadingState(false);
+                    alert(currentLang === 'ar' ? 'هذا السند لا يحتوي على أي أصناف.' : 'This Stock Entry has no items.');
+                    return;
+                }
+
+                const aggregatedMap = new Map();
+                docItems.forEach(row => {
+                    const code = String(row.item_code || '').trim();
+                    if (!code) return;
+                    const q = Math.max(1, Math.round(Number(row.qty) || 1));
+                    aggregatedMap.set(code, (aggregatedMap.get(code) || 0) + q);
+                });
+
+                const entries = Array.from(aggregatedMap.entries()).map(([item_code, qty]) => ({ item_code, qty }));
+                const rspList = document.getElementById('rspPriceList')?.value.trim() || 'RSP';
+                const loadedItems = await fetchItemsBatchFromERP(entries, {
+                    mode: 'single',
+                    selectedPriceList: rspList
+                });
+
+                itemList = loadedItems;
+                currentPreviewIndex = 0;
+                renderTable();
+                if (itemList.length > 0) {
+                    updatePreview(0);
+                }
+
+                const banner = document.getElementById('selectedStockEntryBanner');
+                if (banner) {
+                    document.getElementById('selectedStockEntryName').innerText = doc.name;
+                    document.getElementById('selectedStockEntryType').innerText = doc.stock_entry_type || doc.purpose || 'Stock Entry';
+                    const routeStr = [doc.from_warehouse ? `من: ${doc.from_warehouse}` : '', doc.to_warehouse ? `إلى: ${doc.to_warehouse}` : ''].filter(Boolean).join(' → ');
+                    document.getElementById('selectedStockEntryRoute').innerText = routeStr || (doc.posting_date || '');
+                    banner.classList.remove('hidden');
+                }
+
+                showToast(currentLang === 'ar'
+                    ? `تم تحميل ${loadedItems.length} صنف من ${doc.name}`
+                    : `Loaded ${loadedItems.length} items from ${doc.name}`);
+            } catch (err) {
+                alert(currentLang === 'ar' ? `خطأ في تحميل السند: ${err.message}` : `Error loading Stock Entry: ${err.message}`);
+            } finally {
+                setLoadingState(false);
+            }
+        }
+
+        // =========================================================
+        //   TAB 3: PRICE COMPARISON (MRP STRIKETHROUGH + RSP/SRP)
+        // =========================================================
+        async function fetchAndAddCompareItem() {
+            const input = document.getElementById('compareItemNum');
+            const itemCode = input.value.trim();
+            if (!itemCode) return;
+
+            const mrpListName = document.getElementById('mrpPriceListInput')?.value.trim() || 'MRP';
+            const srpListName = document.getElementById('srpPriceListInput')?.value.trim() || 'RSP';
+
+            setLoadingState(true);
+            const itemData = await fetchItemFromERP(itemCode, {
+                mode: 'compare',
+                mrpListName,
+                srpListName,
+                defaultQty: 1
+            });
+            setLoadingState(false);
+
+            if (itemData) {
+                itemList.push(itemData);
+                renderTable();
+                updatePreview(itemList.length - 1);
+                input.value = '';
+                showToast(currentLang === 'ar'
+                    ? `تمت إضافة مقارنة الأسعار للصنف ${itemData.item_number}`
+                    : `Added price comparison for ${itemData.item_number}`);
+            } else {
+                alert(currentLang === 'ar' ? `تعذر العثور على الصنف ${itemCode}` : `Could not find item ${itemCode}`);
+            }
+        }
+
+
+        function extractItemAndQtyFromSheet(workbook) {
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            const entries = [];
+
+            const jsonData = XLSX.utils.sheet_to_json(firstSheet, { defval: '', raw: false });
+            if (Array.isArray(jsonData) && jsonData.length > 0) {
+                for (let row of jsonData) {
+                    const keys = Object.keys(row);
+                    if (keys.length === 0) continue;
+
+                    const matchedCodeKey = keys.find(k => {
+                        const norm = String(k).trim().toLowerCase().replace(/[\s_-]+/g, ' ');
+                        return ['item number', 'itemnumber', 'item code', 'itemcode', 'item', 'barcode', 'رقم الصنف', 'الصنف', 'كود الصنف'].includes(norm);
+                    });
+                    const rawCode = matchedCodeKey !== undefined ? row[matchedCodeKey] : row[keys[0]];
+                    const itemCode = String(rawCode ?? '').trim();
+                    if (!itemCode) continue;
+
+                    const matchedQtyKey = keys.find(k => {
+                        const norm = String(k).trim().toLowerCase().replace(/[\s_-]+/g, ' ');
+                        return ['qty', 'quantity', 'copies', 'copy', 'count', 'النسخ', 'عدد النسخ', 'الكمية', 'العدد'].includes(norm);
+                    });
+                    // Prefer explicit qty column if found; otherwise use the second column if available
+                    const secondKey = keys.length > 1 ? keys[1] : null;
+                    const rawQty = matchedQtyKey !== undefined
+                        ? row[matchedQtyKey]
+                        : (secondKey !== null && secondKey !== matchedCodeKey ? row[secondKey] : 1);
+
+                    const qtyNum = parseInt(String(rawQty ?? '1').trim(), 10);
+                    const qty = (!Number.isNaN(qtyNum) && qtyNum > 0) ? Math.min(999, qtyNum) : 1;
+
+                    const mrpKey = keys.find(k => String(k).trim().toLowerCase() === 'mrp');
+                    const rspKey = keys.find(k => ['rsp', 'srp'].includes(String(k).trim().toLowerCase()));
+
+                    entries.push({
+                        item_code: itemCode,
+                        qty: qty,
+                        mrp: mrpKey !== undefined && String(row[mrpKey]).trim() !== '' ? String(row[mrpKey]).trim() : null,
+                        rsp: rspKey !== undefined && String(row[rspKey]).trim() !== '' ? String(row[rspKey]).trim() : null
+                    });
+                }
+            }
+
+            if (entries.length === 0) {
+                const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, raw: false, defval: '' });
+                for (let i = 0; i < rows.length; i++) {
+                    const r = rows[i];
+                    if (!Array.isArray(r) || r.length === 0) continue;
+                    const c0 = String(r[0] ?? '').trim();
+                    const c1 = String(r[1] ?? '').trim();
+                    if (!c0) continue;
+                    const lowerC0 = c0.toLowerCase();
+                    if (i === 0 && (lowerC0.includes('item') || c0.includes('الصنف') || c0.includes('كود'))) {
+                        continue;
+                    }
+                    const qtyNum = parseInt(c1, 10);
+                    const qty = (!Number.isNaN(qtyNum) && qtyNum > 0) ? Math.min(999, qtyNum) : 1;
+                    entries.push({
+                        item_code: c0,
+                        qty: qty,
+                        mrp: null,
+                        rsp: null
+                    });
+                }
+            }
+
+            return entries;
+        }
+
+        async function handleCompareExcelFile(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const mrpListName = document.getElementById('mrpPriceListInput')?.value.trim() || 'MRP';
+            const srpListName = document.getElementById('srpPriceListInput')?.value.trim() || 'RSP';
+
+            const reader = new FileReader();
+            reader.onload = async function(evt) {
+                const data = new Uint8Array(evt.target.result);
+                const workbook = XLSX.read(data, { type: 'array', raw: false });
+                const entries = extractItemAndQtyFromSheet(workbook);
+
+                setLoadingState(true);
+                const loadedItems = await fetchItemsBatchFromERP(entries, {
+                    mode: 'compare',
+                    mrpListName,
+                    srpListName
+                });
+                setLoadingState(false);
+
+                itemList = loadedItems;
+                currentPreviewIndex = 0;
+                renderTable();
+                if (itemList.length > 0) updatePreview(0);
+                else updatePreview(0);
+                e.target.value = '';
+                showToast(currentLang === 'ar'
+                    ? `تم جلب ${loadedItems.length} صنف لمقارنة الأسعار`
+                    : `Loaded ${loadedItems.length} comparison items`);
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function downloadCompareTemplate() {
+            const templateData = [{ 'Item Number': '302654', 'Qty': 1 }];
+            const ws = XLSX.utils.json_to_sheet(templateData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "PriceComparison");
+            XLSX.writeFile(wb, "Price_Comparison_Template.xlsx");
+        }
+
+        async function handleExcelFile(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const chosenList = document.getElementById('selectedItemPriceList')?.value || 'RSP';
+
+            const reader = new FileReader();
+            reader.onload = async function(evt) {
+                const data = new Uint8Array(evt.target.result);
+                const workbook = XLSX.read(data, { type: 'array', raw: false });
+                const entries = extractItemAndQtyFromSheet(workbook);
+
+                setLoadingState(true);
+                const loadedItems = await fetchItemsBatchFromERP(entries, {
+                    mode: 'single',
+                    selectedPriceList: chosenList
+                });
+                setLoadingState(false);
+
+                itemList = loadedItems;
+                currentPreviewIndex = 0;
+                renderTable();
+                if (itemList.length > 0) updatePreview(0);
+                else updatePreview(0);
+                e.target.value = '';
+                showToast(currentLang === 'ar' ? `تم جلب ${loadedItems.length} صنف من الملف` : `Fetched ${loadedItems.length} items from Excel`);
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function updateItemQty(index, val) {
+            if (!itemList[index]) return;
+            const parsed = Math.max(1, Math.min(999, parseInt(val, 10) || 1));
+            itemList[index].qty = parsed;
+        }
+
+        function setAllQuantitiesToOne() {
+            itemList.forEach(item => { item.qty = 1; });
+            renderTable();
+            showToast(currentLang === 'ar' ? 'تم ضبط عدد النسخ إلى 1 للجميع' : 'Set all label quantities to 1');
+        }
+
+        function removeItem(index) {
+            itemList.splice(index, 1);
+            if (currentPreviewIndex >= itemList.length) {
+                currentPreviewIndex = Math.max(0, itemList.length - 1);
+            }
+            renderTable();
+            if (itemList.length > 0) {
+                updatePreview(currentPreviewIndex);
+            } else {
+                updatePreview(0);
+            }
+        }
+
+        function syncClearButtonState() {
+            const labelEl = document.getElementById('clear-or-delete-selected-label');
+            if (!labelEl) return;
+            const checkedCount = document.querySelectorAll('.item-checkbox:checked').length;
+            if (itemList.length > 0 && checkedCount > 0) {
+                labelEl.setAttribute('data-i18n', 'deleteSelectedBtn');
+                labelEl.innerText = `${t('deleteSelectedBtn')} (${checkedCount})`;
+            } else {
+                labelEl.setAttribute('data-i18n', 'clearListBtn');
+                labelEl.innerText = t('clearListBtn');
+            }
+        }
+
+        function handleClearOrDeleteSelected() {
+            const checkedBoxes = Array.from(document.querySelectorAll('.item-checkbox:checked'));
+            if (itemList.length > 0 && checkedBoxes.length > 0) {
+                const indicesToRemove = new Set(
+                    checkedBoxes
+                        .map(cb => parseInt(cb.getAttribute('data-index'), 10))
+                        .filter(idx => !Number.isNaN(idx) && idx >= 0 && idx < itemList.length)
+                );
+                itemList = itemList.filter((_, idx) => !indicesToRemove.has(idx));
+                if (currentPreviewIndex >= itemList.length) {
+                    currentPreviewIndex = Math.max(0, itemList.length - 1);
+                }
+                renderTable();
+                updatePreview(itemList.length > 0 ? currentPreviewIndex : 0);
+                showToast(currentLang === 'ar'
+                    ? `تم مسح ${indicesToRemove.size} صنف محدد`
+                    : `Deleted ${indicesToRemove.size} selected item(s)`);
+                return;
+            }
+            clearItemsSilent();
+        }
+
+        function clearAllItems() {
+            clearItemsSilent();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('itemsTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            document.getElementById('itemCount').innerText = `${itemList.length} ${t('itemUnitWord')}`;
+
+            if (itemList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-slate-400 font-bold py-10">${t('noItemsMsg')}</td></tr>`;
+                const selectAllEl = document.getElementById('selectAll');
+                if (selectAllEl) selectAllEl.checked = false;
+                syncClearButtonState();
+                return;
+            }
+
+            itemList.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-blue-50/50 transition";
+                const qtyVal = Math.max(1, parseInt(item.qty, 10) || 1);
+                const priceDisplay = item.isComparison
+                    ? `<span class="line-through text-slate-400 text-[10px] me-1">${escapeHtml(item.mrp)}</span><span class="font-black text-[#07943b]">${escapeHtml(item.price)}</span>`
+                    : `<span class="font-black text-[#07943b]">${escapeHtml(item.price)}</span>`;
+
+                tr.innerHTML = `
+                    <td class="p-2"><input type="checkbox" class="item-checkbox rounded cursor-pointer" data-index="${index}" checked onchange="handleRowCheckboxChange()"></td>
+                    <td class="p-2 font-black text-slate-900">${escapeHtml(item.item_number)}</td>
+                    <td class="p-2 font-semibold text-slate-700 max-w-[120px] truncate" title="${escapeHtml(item.item_name)}">${escapeHtml(item.item_name)}</td>
+                    <td class="p-2">${priceDisplay}</td>
+                    <td class="p-2 text-center">
+                        <input type="number" min="1" max="999" value="${qtyVal}" onchange="updateItemQty(${index}, this.value)" class="w-12 px-1 py-1 text-center bg-slate-50 border border-slate-300 rounded-lg text-xs font-extrabold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </td>
+                    <td class="p-2">
+                        <div class="flex items-center justify-center gap-1">
+                            <button type="button" onclick="updatePreview(${index})" title="معاينة" class="w-7 h-7 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 flex items-center justify-center cursor-pointer transition">
+                                <i class="fa-solid fa-eye text-[11px]"></i>
+                            </button>
+                            <button type="button" onclick="printSingleItem(${index})" title="طباعة" class="w-7 h-7 rounded-lg bg-[#1d74ff] hover:bg-[#0644c7] text-white flex items-center justify-center cursor-pointer transition">
+                                <i class="fa-solid fa-print text-[11px]"></i>
+                            </button>
+                            <button type="button" onclick="removeItem(${index})" title="حذف" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center cursor-pointer transition">
+                                <i class="fa-solid fa-xmark text-[11px]"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const allBoxes = Array.from(document.querySelectorAll('.item-checkbox'));
+            const checkedBoxes = allBoxes.filter(cb => cb.checked);
+            const selectAllEl = document.getElementById('selectAll');
+            if (selectAllEl) {
+                selectAllEl.checked = allBoxes.length > 0 && checkedBoxes.length === allBoxes.length;
+                selectAllEl.indeterminate = checkedBoxes.length > 0 && checkedBoxes.length < allBoxes.length;
+            }
+            syncClearButtonState();
+        }
+
+        function updatePreview(index) {
+            const stickerEl = document.getElementById('previewSticker');
+            if (!itemList[index]) {
+                document.getElementById('prevModel').innerText = '-';
+                document.getElementById('prevDCS').innerText = '-';
+                document.getElementById('prevBrand').innerText = '-';
+                document.getElementById('prevName').innerText = '-';
+                document.getElementById('prevSize').innerText = '-';
+                document.getElementById('prevColor').innerText = '-';
+                document.getElementById('prevPrice').innerText = '0';
+                document.getElementById('prevMrp').innerText = '0';
+                document.getElementById('prevBarcodeNum').innerText = '-';
+                if (stickerEl) stickerEl.classList.remove('compare-mode');
+                return;
+            }
+
+            currentPreviewIndex = index;
+            const item = itemList[index];
+
+            document.getElementById('prevModel').innerText = item.model_no;
+            document.getElementById('prevDCS').innerText = item.dcs;
+            document.getElementById('prevBrand').innerText = item.brand;
+            document.getElementById('prevName').innerText = item.item_name;
+            document.getElementById('prevSize').innerText = item.size;
+            document.getElementById('prevColor').innerText = item.color;
+            document.getElementById('prevPrice').innerText = item.price;
+            document.getElementById('prevBarcodeNum').innerText = item.item_number;
+
+            if (stickerEl) {
+                if (item.isComparison) {
+                    stickerEl.classList.add('compare-mode');
+                    document.getElementById('prevMrp').innerText = item.mrp ?? '';
+                } else {
+                    stickerEl.classList.remove('compare-mode');
+                }
+            }
+
+            JsBarcode("#barcodeSvg", item.item_number, {
+                format: "CODE128",
+                displayValue: false,
+                height: 48,
+                margin: 0
+            });
+        }
+
+        function handleRowCheckboxChange() {
+            const allBoxes = Array.from(document.querySelectorAll('.item-checkbox'));
+            const checkedBoxes = allBoxes.filter(cb => cb.checked);
+            const selectAllEl = document.getElementById('selectAll');
+            if (selectAllEl) {
+                selectAllEl.checked = allBoxes.length > 0 && checkedBoxes.length === allBoxes.length;
+                selectAllEl.indeterminate = checkedBoxes.length > 0 && checkedBoxes.length < allBoxes.length;
+            }
+            syncClearButtonState();
+        }
+
+        function toggleSelectAll(master) {
+            const checkboxes = document.querySelectorAll('.item-checkbox');
+            checkboxes.forEach(cb => cb.checked = master.checked);
+            master.indeterminate = false;
+            syncClearButtonState();
+        }
+
+        function downloadTemplate() {
+            const templateData = [{ 'Item Number': '302654', 'Qty': 1 }];
+            const ws = XLSX.utils.json_to_sheet(templateData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "ItemCodes");
+            XLSX.writeFile(wb, "ERPNext_ItemNumbers.xlsx");
+        }
+
+        function getRiyalSymbolDataUrl() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 120;
+            canvas.height = 120;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#000000';
+            const path = new Path2D(
+                "M 30,10 L 40,10 L 40,75 C 40,82 32,85 20,85 L 10,80 L 18,72 C 25,72 28,70 28,65 L 28,10 Z " +
+                "M 58,10 L 68,10 L 68,60 L 92,48 L 92,60 L 68,72 L 68,85 L 58,85 L 58,10 Z " +
+                "M 20,40 L 92,20 L 92,32 L 20,52 Z " +
+                "M 20,60 L 92,40 L 92,52 L 20,72 Z"
+            );
+            ctx.fill(path);
+            return canvas.toDataURL('image/png');
+        }
+
+        function getBarcodeDataUrl(codeText) {
+            const canvas = document.createElement('canvas');
+            JsBarcode(canvas, String(codeText), {
+                format: "CODE128",
+                displayValue: false,
+                width: 3,
+                height: 70,
+                margin: 0,
+                background: "#ffffff",
+                lineColor: "#000000"
+            });
+            return canvas.toDataURL('image/png');
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function removePrintedIndices(indicesSet) {
+            if (!indicesSet || indicesSet.size === 0) return;
+            itemList = itemList.filter((_, idx) => !indicesSet.has(idx));
+            if (currentPreviewIndex >= itemList.length) {
+                currentPreviewIndex = Math.max(0, itemList.length - 1);
+            }
+            renderTable();
+            updatePreview(currentPreviewIndex);
+            showToast(currentLang === 'ar'
+                ? 'تم إرسال الطباعة وإزالة الأصناف المطبوعة من القائمة'
+                : 'Sent to print and removed printed items from list');
+        }
+
+        function printSingleItem(index) {
+            const item = itemList[index];
+            if (!item) return;
+            printLabelsInFrame([item], () => {
+                removePrintedIndices(new Set([index]));
+            });
+        }
+
+        function printCurrentPreview() {
+            if (!itemList[currentPreviewIndex]) {
+                alert(currentLang === 'ar' ? 'لا يوجد صنف للمعاينة والطباعة.' : 'No item available to print.');
+                return;
+            }
+            printSingleItem(currentPreviewIndex);
+        }
+
+        function printSelectedItems() {
+            const checkboxes = document.querySelectorAll('.item-checkbox:checked');
+            const labelsToPrint = [];
+            const printedIndices = new Set();
+
+            checkboxes.forEach(cb => {
+                const idx = parseInt(cb.getAttribute('data-index'), 10);
+                const item = itemList[idx];
+                if (item) {
+                    printedIndices.add(idx);
+                    const copies = Math.max(1, parseInt(item.qty, 10) || 1);
+                    for (let c = 0; c < copies; c++) {
+                        labelsToPrint.push(item);
+                    }
+                }
+            });
+
+            if (labelsToPrint.length === 0) {
+                alert(currentLang === 'ar' ? 'الرجاء اختيار صنف واحد على الأقل للطباعة.' : 'Please select at least one item to print.');
+                return;
+            }
+
+            printLabelsInFrame(labelsToPrint, () => {
+                removePrintedIndices(printedIndices);
+            });
+        }
+
+        function printLabelsInFrame(items, onAfterPrint = null) {
+            const frame = document.getElementById('printFrame');
+            if (!frame) return;
+
+            const riyalPng = getRiyalSymbolDataUrl();
+            const stickersHtml = items.map(item => {
+                const barcodePng = getBarcodeDataUrl(item.item_number);
+                const compareMrpHtml = item.isComparison
+                    ? `<div class="mrp-line"><img class="mrp-riyal-icon" src="${riyalPng}" alt="SAR"><span class="mrp-strike">${escapeHtml(item.mrp)}</span></div>`
+                    : '';
+                const priceNumClass = item.isComparison ? 'price-num compare-rsp' : 'price-num';
+                const compareCardClass = item.isComparison ? 'sticker-card has-compare' : 'sticker-card';
+
+                return `
+                    <div class="label-page">
+                        <div class="${compareCardClass}">
+                            <div class="top-row">
+                                <div class="left-info">
+                                    <div class="dcs-text">${escapeHtml(item.dcs)}</div>
+                                    <div class="brand-text">${escapeHtml(item.brand)}</div>
+                                </div>
+                                <div class="model-text">${escapeHtml(item.model_no)}</div>
+                            </div>
+                            <div class="item-name">${escapeHtml(item.item_name)}</div>
+                            <div class="size-color-row">
+                                <span>Color: ${escapeHtml(item.color)}</span>
+                                <span>Size: ${escapeHtml(item.size)}</span>
+                            </div>
+                            <div class="bottom-row">
+                                <div class="price-box">
+                                    <div class="price-main">
+                                        <img class="riyal-icon" src="${riyalPng}" alt="SAR">
+                                        <span class="${priceNumClass}">${escapeHtml(item.price)}</span>
+                                    </div>
+                                    ${compareMrpHtml}
+                                    <div class="vat-text">Price Include VAT</div>
+                                </div>
+                                <div class="barcode-box">
+                                    <img class="barcode-img" src="${barcodePng}" alt="${escapeHtml(item.item_number)}">
+                                    <div class="barcode-num">${escapeHtml(item.item_number)}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const docHtml = `<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<style>
+    @page {
+        size: 50mm 25.3mm;
+        margin: 0;
+    }
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+    html, body {
+        width: 50mm;
+        background: #ffffff;
+        color: #000000;
+        font-family: Arial, Helvetica, sans-serif;
+        direction: ltr;
+    }
+    .label-page {
+        width: 50mm;
+        height: 25.3mm;
+        padding: 0.6mm;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+    .label-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+    }
+    .sticker-card {
+        width: 48.8mm;
+        height: 24.1mm;
+        border: 0.35mm solid #000000;
+        border-radius: 1.4mm;
+        padding: 1mm 1.5mm;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: #ffffff;
+    }
+    .top-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        line-height: 1.05;
+    }
+    .left-info {
+        text-align: left;
+        min-width: 0;
+        flex: 1 1 auto;
+        overflow: hidden;
+        margin-right: 1mm;
+    }
+    .dcs-text {
+        font-size: 5.5pt;
+        font-weight: 900;
+        text-transform: uppercase;
+        color: #000000;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .brand-text {
+        font-size: 7pt;
+        font-weight: 900;
+        color: #000000;
+        margin-top: 0.2mm;
+    }
+    .model-text {
+        font-size: 7.5pt;
+        font-weight: 900;
+        color: #000000;
+        text-align: right;
+        flex-shrink: 0;
+    }
+    .item-name {
+        text-align: right;
+        font-size: 6.8pt;
+        font-weight: 900;
+        color: #000000;
+        line-height: 1.05;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .size-color-row {
+        display: flex;
+        justify-content: flex-end;
+        gap: 2.5mm;
+        font-size: 6.2pt;
+        font-weight: 800;
+        color: #000000;
+        line-height: 1.05;
+    }
+    .bottom-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+    }
+    .price-box {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        text-align: right;
+    }
+    .mrp-line {
+        display: flex;
+        align-items: center;
+        gap: 0.5mm;
+        font-weight: 900;
+        color: #000000;
+        line-height: 0.92;
+        margin-top: 0.2mm;
+        margin-bottom: 0.1mm;
+    }
+    .mrp-riyal-icon {
+        width: 2.7mm;
+        height: 2.7mm;
+        display: block;
+        flex-shrink: 0;
+    }
+    .mrp-strike {
+        position: relative;
+        display: inline-block;
+        font-size: 9.2pt;
+        font-weight: 900;
+        color: #000000;
+        padding: 0 0.35mm;
+    }
+    .mrp-strike::after {
+        content: "";
+        position: absolute;
+        left: -0.35mm;
+        right: -0.35mm;
+        top: 50%;
+        height: 0.35mm;
+        background: #000000;
+        transform: rotate(-16deg);
+        transform-origin: center;
+    }
+    .price-main {
+        display: flex;
+        align-items: center;
+        gap: 0.8mm;
+        line-height: 0.92;
+        min-height: 5.5mm;
+        margin-bottom: 2.2mm;
+    }
+
+    .sticker-card.has-compare .price-main {
+        margin-bottom: 0;
+    }
+    .riyal-icon {
+        width: 3.8mm;
+        height: 3.8mm;
+        display: block;
+    }
+    .price-num {
+        font-size: 15.5pt;
+        font-weight: 900;
+        color: #000000;
+    }
+    .price-num.compare-rsp {
+        font-size: 15.5pt;
+    }
+    .vat-text {
+        font-size: 4.6pt;
+        font-weight: 800;
+        color: #000000;
+        margin-top: 0.3mm;
+    }
+    .barcode-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .barcode-img {
+        width: 24.5mm;
+        height: 6.8mm;
+        display: block;
+        image-rendering: pixelated;
+    }
+    .barcode-num {
+        font-size: 8.5pt;
+        font-weight: 900;
+        letter-spacing: 1.2px;
+        line-height: 1;
+        margin-top: 0.3mm;
+        color: #000000;
+    }
+</style>
+</head>
+<body>${stickersHtml}</body>
+</html>`;
+
+            const frameDoc = frame.contentWindow.document;
+            frameDoc.open();
+            frameDoc.write(docHtml);
+            frameDoc.close();
+
+            setTimeout(() => {
+                frame.contentWindow.focus();
+                frame.contentWindow.print();
+                if (typeof onAfterPrint === 'function') {
+                    setTimeout(onAfterPrint, 300);
+                }
+            }, 150);
+        }
+
+        window.addEventListener('resize', initSidebarResponsiveState);
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initSidebarResponsiveState();
+            checkSavedSession();
+            applyLanguage();
+
+            itemList = [{
+                item_number: '302654',
+                model_no: '53023W1065219',
+                item_name: 'COLN MEN PNT',
+                dcs: 'MENCLOPNT',
+                brand: "COLIN'S كولينز",
+                size: 'XS',
+                color: 'BLACK',
+                price: '129',
+                qty: 1
+            }];
+            renderTable();
+            updatePreview(0);
+            syncClearButtonState();
+        });
+    </script>
+</body>
+</html>
