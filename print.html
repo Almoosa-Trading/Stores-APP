@@ -342,8 +342,8 @@
         }
 
         .barcode-number {
-            font-size: 1.18rem;
-            font-weight: 900;
+            font-size: 1.12rem;
+            font-weight: 400;
             letter-spacing: 2.2px;
             margin-top: -3px;
             color: #000;
@@ -548,11 +548,22 @@
 
                         <div class="space-y-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
                             <div>
-                                <label class="block text-xs font-extrabold text-slate-700 mb-1.5" data-i18n="itemCodeLabel">رقم الصنف (Item Code):</label>
+                                <label class="block text-xs font-extrabold text-slate-700 mb-1.5" data-i18n="itemCodeLabel">رقم الصنف أو الباركود (Item Code / Barcode):</label>
                                 <div class="flex gap-2">
-                                    <input type="text" id="manualItemNum" data-i18n-placeholder="itemCodePlaceholder" placeholder="مثال: 302654" class="flex-1 min-w-0 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 transition" onkeypress="if(event.key === 'Enter') fetchAndAddItem()">
+                                    <input type="text" id="manualItemNum" data-i18n-placeholder="itemCodePlaceholder" placeholder="أدخل رقم الصنف أو امسح الباركود..." class="flex-1 min-w-0 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 transition" onkeypress="if(event.key === 'Enter') fetchAndAddItem()">
                                     <button type="button" onclick="fetchAndAddItem()" class="action-emerald hover:opacity-95 text-white font-extrabold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shrink-0 cursor-pointer transition">
                                         <i class="fa-solid fa-cloud-arrow-down"></i>
+                                        <span data-i18n="fetchBtn">جلب</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="pt-2 border-t border-slate-200/80">
+                                <label class="block text-xs font-extrabold text-slate-700 mb-1.5" data-i18n="modelNoLabel">البحث برقم الموديل (Model No):</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="manualModelNum" data-i18n-placeholder="modelNoPlaceholder" placeholder="مثال: 53023W1065219" class="flex-1 min-w-0 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 transition" onkeypress="if(event.key === 'Enter') fetchAndAddByModel()">
+                                    <button type="button" onclick="fetchAndAddByModel()" class="action-blue hover:opacity-95 text-white font-extrabold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shrink-0 cursor-pointer transition">
+                                        <i class="fa-solid fa-magnifying-glass"></i>
                                         <span data-i18n="fetchBtn">جلب</span>
                                     </button>
                                 </div>
@@ -646,11 +657,22 @@
 
                         <div class="space-y-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
                             <div>
-                                <label class="block text-xs font-extrabold text-slate-700 mb-1.5" data-i18n="itemCodeLabel">رقم الصنف (Item Code):</label>
+                                <label class="block text-xs font-extrabold text-slate-700 mb-1.5" data-i18n="itemCodeLabel">رقم الصنف أو الباركود (Item Code / Barcode):</label>
                                 <div class="flex gap-2">
-                                    <input type="text" id="compareItemNum" data-i18n-placeholder="itemCodePlaceholder" placeholder="مثال: 302654" class="flex-1 min-w-0 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 transition" onkeypress="if(event.key === 'Enter') fetchAndAddCompareItem()">
+                                    <input type="text" id="compareItemNum" data-i18n-placeholder="itemCodePlaceholder" placeholder="أدخل رقم الصنف أو امسح الباركود..." class="flex-1 min-w-0 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 transition" onkeypress="if(event.key === 'Enter') fetchAndAddCompareItem()">
                                     <button type="button" onclick="fetchAndAddCompareItem()" class="action-emerald hover:opacity-95 text-white font-extrabold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shrink-0 cursor-pointer transition">
                                         <i class="fa-solid fa-plus"></i>
+                                        <span data-i18n="fetchBtn">جلب</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="pt-2 border-t border-slate-200/80">
+                                <label class="block text-xs font-extrabold text-slate-700 mb-1.5" data-i18n="modelNoLabel">البحث برقم الموديل (Model No):</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="compareModelNum" data-i18n-placeholder="modelNoPlaceholder" placeholder="مثال: 53023W1065219" class="flex-1 min-w-0 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 transition" onkeypress="if(event.key === 'Enter') fetchAndAddCompareByModel()">
+                                    <button type="button" onclick="fetchAndAddCompareByModel()" class="action-blue hover:opacity-95 text-white font-extrabold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 shrink-0 cursor-pointer transition">
+                                        <i class="fa-solid fa-magnifying-glass"></i>
                                         <span data-i18n="fetchBtn">جلب</span>
                                     </button>
                                 </div>
@@ -707,6 +729,8 @@
                                     <th class="p-2"><input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)" checked class="rounded cursor-pointer"></th>
                                     <th class="p-2">Item Code</th>
                                     <th class="p-2">Item Name</th>
+                                    <th class="p-2" data-i18n="colorCol">اللون</th>
+                                    <th class="p-2 text-center" data-i18n="sizeCol">المقاس</th>
                                     <th class="p-2">RSP</th>
                                     <th class="p-2 text-center" data-i18n="qtyCol">النسخ</th>
                                     <th class="p-2 text-center" data-i18n="actionsCol">التحكم</th>
@@ -714,7 +738,7 @@
                             </thead>
                             <tbody id="itemsTableBody" class="divide-y divide-slate-200">
                                 <tr>
-                                    <td colspan="6" class="text-center text-slate-400 font-bold py-10" data-i18n="noItemsMsg">لا توجد أصناف مضافة.</td>
+                                    <td colspan="8" class="text-center text-slate-400 font-bold py-10" data-i18n="noItemsMsg">لا توجد أصناف مضافة.</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -800,6 +824,75 @@
     <div id="app-toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#041536] text-white border border-blue-400/40 px-4 py-2.5 rounded-2xl shadow-xl text-xs font-extrabold flex items-center gap-2">
         <i class="fa-solid fa-circle-check text-emerald-400"></i>
         <span id="app-toast-msg">-</span>
+    </div>
+
+    <!-- Model Variants Selection Modal -->
+    <div id="model-select-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="px-5 py-4 navy-header text-white flex justify-between items-center shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-[#1d74ff] text-white flex items-center justify-center text-sm shrink-0">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="font-extrabold text-sm sm:text-base truncate" id="model-modal-title">اختيار المقاسات والألوان للموديل</h3>
+                        <p class="text-[11px] text-blue-200 font-bold truncate" id="model-modal-subtitle">-</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModelSelectModal()" class="text-blue-200 hover:text-white w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center transition cursor-pointer shrink-0">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+
+            <!-- Filter by Color & Quick Actions -->
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2 flex-wrap" id="model-color-filters">
+                    <!-- Dynamic color filter pills -->
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="toggleAllModelVariants(true)" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#0644c7] border border-blue-200 text-xs font-extrabold cursor-pointer transition">
+                        <span id="model-select-all-label">تحديد الكل</span>
+                    </button>
+                    <button type="button" onclick="toggleAllModelVariants(false)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-extrabold cursor-pointer transition">
+                        <span id="model-unselect-all-label">إلغاء الكل</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Variants Table -->
+            <div class="overflow-y-auto flex-1 p-3 sm:p-4">
+                <table class="w-full border-collapse text-xs text-start">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 font-extrabold border-b border-slate-200 sticky top-0 z-10">
+                            <th class="p-2.5 w-10 text-center"><input type="checkbox" id="modelModalMasterCheck" onchange="toggleAllModelVariants(this.checked)" class="rounded cursor-pointer"></th>
+                            <th class="p-2.5">Item Code</th>
+                            <th class="p-2.5">Item Name</th>
+                            <th class="p-2.5" id="model-th-color">اللون</th>
+                            <th class="p-2.5 text-center" id="model-th-size">المقاس</th>
+                            <th class="p-2.5">Price</th>
+                            <th class="p-2.5 text-center" id="model-th-qty">النسخ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modelModalTableBody" class="divide-y divide-slate-200"></tbody>
+                </table>
+            </div>
+
+            <!-- Footer Actions -->
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <div class="text-xs font-extrabold text-slate-700" id="model-selected-summary">
+                    تم اختيار <span class="text-[#0644c7] font-black" id="model-selected-count">0</span> صنف
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeModelSelectModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-extrabold transition cursor-pointer">
+                        <span id="model-cancel-btn-label">إلغاء</span>
+                    </button>
+                    <button type="button" onclick="confirmAddSelectedModelVariants()" class="action-emerald hover:opacity-95 text-white font-extrabold px-5 py-2 rounded-xl text-xs flex items-center gap-1.5 transition cursor-pointer">
+                        <i class="fa-solid fa-check"></i>
+                        <span id="model-confirm-btn-label">إضافة المحدد للطباعة</span>
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- ERPNext Login Modal (For protected sidebar links if accessed as guest) -->
@@ -894,8 +987,10 @@
                 clearListBtn: "مسح القائمة",
                 deleteSelectedBtn: "مسح المحدد",
                 fetchErpHeading: "جلب أصناف ERPNext",
-                itemCodeLabel: "رقم الصنف (Item Code):",
-                itemCodePlaceholder: "مثال: 302654",
+                itemCodeLabel: "رقم الصنف أو الباركود (Item Code / Barcode):",
+                modelNoLabel: "البحث برقم الموديل (Model No):",
+                modelNoPlaceholder: "مثال: 53023W1065219",
+                itemCodePlaceholder: "أدخل رقم الصنف أو امسح الباركود...",
                 fetchBtn: "جلب",
                 rspListLabel: "قائمة أسعار RSP:",
                 fetchingData: "جاري جلب البيانات من ERPNext...",
@@ -929,6 +1024,8 @@
                 purchaseReceiptInputLabel: "رقم سند الاستلام (بحث LIKE):",
                 purchaseReceiptHint: "ابحث برقم سند استلام المشتريات واضغط عليه لتحميل أصنافه جاهزة للطباعة.",
                 typeToSearchPurchaseReceipt: "أدخل رقم Purchase Receipt للبحث...",
+                colorCol: "اللون",
+                sizeCol: "المقاس",
                 qtyCol: "النسخ",
                 setQtyOneBtn: "1 للكل"
             },
@@ -963,8 +1060,10 @@
                 clearListBtn: "Clear List",
                 deleteSelectedBtn: "Delete Selected",
                 fetchErpHeading: "Fetch ERPNext Items",
-                itemCodeLabel: "Item Code:",
-                itemCodePlaceholder: "e.g. 302654",
+                itemCodeLabel: "Item Code or Barcode:",
+                modelNoLabel: "Search by Model No:",
+                modelNoPlaceholder: "e.g. 53023W1065219",
+                itemCodePlaceholder: "Enter Item Code or scan Barcode...",
                 fetchBtn: "Fetch",
                 rspListLabel: "RSP Price List:",
                 fetchingData: "Fetching data from ERPNext...",
@@ -998,6 +1097,8 @@
                 purchaseReceiptInputLabel: "Purchase Receipt No. (LIKE Search):",
                 purchaseReceiptHint: "Search by Purchase Receipt number and click to load its items.",
                 typeToSearchPurchaseReceipt: "Enter Purchase Receipt number to search...",
+                colorCol: "Color",
+                sizeCol: "Size",
                 qtyCol: "Copies",
                 setQtyOneBtn: "1 for All"
             },
@@ -1080,7 +1181,7 @@
                 deleteSelectedBtn: "منتخب حذف کریں",
                 fetchErpHeading: "ERPNext آئٹمز حاصل کریں",
                 itemCodeLabel: "آئٹم کوڈ (Item Code):",
-                itemCodePlaceholder: "مثال: 302654",
+                itemCodePlaceholder: "أدخل رقم الصنف أو امسح الباركود...",
                 fetchBtn: "حاصل کریں",
                 rspListLabel: "RSP پرائس لسٹ:",
                 fetchingData: "ERPNext سے ڈیٹا لوڈ ہو رہا ہے...",
@@ -1511,6 +1612,102 @@
             return result;
         }
 
+        async function resolveBarcodeToItemCode(inputCode) {
+            const cleanCode = String(inputCode || '').trim();
+            if (!cleanCode) return null;
+
+            // 1. Query parent doctype `Item` with child-table filter `["Item Barcode", "barcode", "=", cleanCode]`
+            try {
+                const childFilters = JSON.stringify([['Item Barcode', 'barcode', '=', cleanCode]]);
+                const fields = JSON.stringify(['name', 'item_code']);
+                const itemUrl = `${SERVER_URL}/api/resource/Item?filters=${encodeURIComponent(childFilters)}&fields=${encodeURIComponent(fields)}&limit_page_length=1`;
+                const res = await fetch(itemUrl, { method: 'GET', headers: authHeaders });
+                if (res.ok) {
+                    const json = await res.json();
+                    if (json.data && json.data.length > 0) {
+                        return json.data[0].item_code || json.data[0].name;
+                    }
+                }
+            } catch (e) {
+                console.warn('Item child-table barcode filter lookup failed:', e);
+            }
+
+            // 2. Try ERPNext built-in barcode scanner / item code resolver endpoint
+            try {
+                const scanRes = await fetch(`${SERVER_URL}/api/method/erpnext.stock.utils.scan_barcode?search_value=${encodeURIComponent(cleanCode)}`, {
+                    method: 'GET',
+                    headers: authHeaders
+                });
+                if (scanRes.ok) {
+                    const scanJson = await scanRes.json();
+                    if (scanJson.message && scanJson.message.item_code) {
+                        return scanJson.message.item_code;
+                    }
+                }
+            } catch (e) {
+                console.warn('erpnext.stock.utils.scan_barcode failed:', e);
+            }
+
+            // 3. Fallback: frappe.client.get_list on Item Barcode with parenttype='Item'
+            try {
+                const res = await fetch(`${SERVER_URL}/api/method/frappe.client.get_list`, {
+                    method: 'POST',
+                    headers: authHeaders,
+                    body: JSON.stringify({
+                        doctype: 'Item Barcode',
+                        filters: [
+                            ['barcode', '=', cleanCode],
+                            ['parenttype', '=', 'Item']
+                        ],
+                        fields: ['parent'],
+                        limit_page_length: 1
+                    })
+                });
+                if (res.ok) {
+                    const json = await res.json();
+                    if (json.message && json.message.length > 0 && json.message[0].parent) {
+                        return json.message[0].parent;
+                    }
+                }
+            } catch (e) {
+                console.warn('Item Barcode child table lookup failed:', e);
+            }
+
+            // 4. Fallback: check Item fields (custom_barcode / barcode)
+            try {
+                const orFilters = JSON.stringify([
+                    ['custom_barcode', '=', cleanCode],
+                    ['barcode', '=', cleanCode]
+                ]);
+                const fields = JSON.stringify(['name', 'item_code']);
+                const itemUrl = `${SERVER_URL}/api/resource/Item?or_filters=${encodeURIComponent(orFilters)}&fields=${encodeURIComponent(fields)}&limit_page_length=1`;
+                const res = await fetch(itemUrl, { method: 'GET', headers: authHeaders });
+                if (res.ok) {
+                    const json = await res.json();
+                    if (json.data && json.data.length > 0) {
+                        return json.data[0].item_code || json.data[0].name;
+                    }
+                }
+            } catch (e) {
+                console.warn('Item barcode field lookup failed:', e);
+            }
+
+            return null;
+        }
+
+        function isMrpEqualToRsp(mrpVal, rspVal) {
+            const mStr = String(mrpVal ?? '').trim();
+            const rStr = String(rspVal ?? '').trim();
+            if (!mStr || !rStr) return false;
+            if (mStr === rStr) return true;
+            const mNum = parseFloat(mStr);
+            const rNum = parseFloat(rStr);
+            if (!Number.isNaN(mNum) && !Number.isNaN(rNum)) {
+                return Math.abs(mNum - rNum) < 0.0001;
+            }
+            return false;
+        }
+
         async function fetchItemFromERP(itemCode, options = {}) {
             const {
                 mode = 'single', // 'single' | 'compare'
@@ -1523,13 +1720,27 @@
                 overrideRsp = null
             } = options;
 
-            const url = `${SERVER_URL}/api/resource/Item/${encodeURIComponent(itemCode)}`;
+            let resolvedCode = String(itemCode || '').trim();
+            let url = `${SERVER_URL}/api/resource/Item/${encodeURIComponent(resolvedCode)}`;
 
             try {
-                const response = await fetch(url, {
+                let response = await fetch(url, {
                     method: 'GET',
                     headers: authHeaders
                 });
+
+                // If not found directly by Item Code, try resolving as Barcode -> Item Code
+                if (!response.ok) {
+                    const mappedItemCode = await resolveBarcodeToItemCode(resolvedCode);
+                    if (mappedItemCode && mappedItemCode !== resolvedCode) {
+                        resolvedCode = mappedItemCode;
+                        url = `${SERVER_URL}/api/resource/Item/${encodeURIComponent(resolvedCode)}`;
+                        response = await fetch(url, {
+                            method: 'GET',
+                            headers: authHeaders
+                        });
+                    }
+                }
 
                 if (!response.ok) {
                     throw new Error(`تعذر العثور على الصنف (${response.status})`);
@@ -1537,6 +1748,7 @@
 
                 const data = await response.json();
                 const doc = data.data;
+                const finalCode = doc.item_code || resolvedCode;
 
                 let colorVal = 'BLACK';
                 let sizeVal = 'XS';
@@ -1554,7 +1766,7 @@
                 }
 
                 const baseItem = {
-                    item_number: doc.item_code || itemCode,
+                    item_number: finalCode,
                     item_name: doc.item_name || doc.item_code,
                     model_no: doc.custom_model_no || doc.model_no || doc.item_code,
                     dcs: doc.custom_dcs || '',
@@ -1567,11 +1779,11 @@
                 if (mode === 'compare') {
                     let mrpVal = (overrideMrp !== null && overrideMrp !== undefined && overrideMrp !== '')
                         ? overrideMrp
-                        : (preloadedRates?.[mrpListName]?.[itemCode] ?? await fetchPriceListRate(itemCode, mrpListName));
+                        : (preloadedRates?.[mrpListName]?.[finalCode] ?? await fetchPriceListRate(finalCode, mrpListName));
 
                     let rspVal = (overrideRsp !== null && overrideRsp !== undefined && overrideRsp !== '')
                         ? overrideRsp
-                        : (preloadedRates?.[srpListName]?.[itemCode] ?? await fetchPriceListRate(itemCode, srpListName));
+                        : (preloadedRates?.[srpListName]?.[finalCode] ?? await fetchPriceListRate(finalCode, srpListName));
 
                     if (mrpVal === null || mrpVal === undefined) {
                         mrpVal = doc.custom_mrp || doc.mrp || doc.standard_rate || 0;
@@ -1580,15 +1792,17 @@
                         rspVal = doc.custom_rsp || doc.rsp || doc.standard_rate || mrpVal || 0;
                     }
 
+                    const showComparison = !isMrpEqualToRsp(mrpVal, rspVal);
+
                     return {
                         ...baseItem,
-                        isComparison: true,
+                        isComparison: showComparison,
                         mrp: mrpVal,
                         price: rspVal
                     };
                 } else {
                     const activeList = (String(selectedPriceList || 'RSP').toUpperCase() === 'MRP') ? 'MRP' : (selectedPriceList || 'RSP');
-                    let chosenPrice = preloadedRates?.[activeList]?.[itemCode] ?? await fetchPriceListRate(itemCode, activeList);
+                    let chosenPrice = preloadedRates?.[activeList]?.[finalCode] ?? await fetchPriceListRate(finalCode, activeList);
 
                     if (chosenPrice === null || chosenPrice === undefined) {
                         if (activeList === 'MRP') {
@@ -1663,7 +1877,293 @@
                     ? `تمت إضافة الصنف ${itemData.item_number} (${chosenList})`
                     : `Added item ${itemData.item_number} (${chosenList})`);
             } else {
-                alert(currentLang === 'ar' ? `تعذر العثور على الصنف ${itemCode}` : `Could not find item ${itemCode}`);
+                alert(currentLang === 'ar' ? `تعذر العثور على الصنف أو الباركود ${itemCode}` : `Could not find item or barcode ${itemCode}`);
+            }
+        }
+
+        async function searchItemCodesByModelNo(modelQuery) {
+            const cleanModel = String(modelQuery || '').trim();
+            if (!cleanModel) return [];
+
+            const fields = JSON.stringify(['name', 'item_code']);
+            // Try exact match first on custom_model_no or model_no
+            for (const fieldName of ['custom_model_no', 'model_no']) {
+                try {
+                    const exactFilters = JSON.stringify([[fieldName, '=', cleanModel]]);
+                    const url = `${SERVER_URL}/api/resource/Item?filters=${encodeURIComponent(exactFilters)}&fields=${encodeURIComponent(fields)}&limit_page_length=50`;
+                    const res = await fetch(url, { method: 'GET', headers: authHeaders });
+                    if (res.ok) {
+                        const json = await res.json();
+                        if (json.data && json.data.length > 0) {
+                            return json.data.map(r => r.item_code || r.name).filter(Boolean);
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            // Fallback: partial LIKE search on custom_model_no or model_no
+            for (const fieldName of ['custom_model_no', 'model_no']) {
+                try {
+                    const likeFilters = JSON.stringify([[fieldName, 'like', `%${cleanModel}%`]]);
+                    const url = `${SERVER_URL}/api/resource/Item?filters=${encodeURIComponent(likeFilters)}&fields=${encodeURIComponent(fields)}&limit_page_length=50`;
+                    const res = await fetch(url, { method: 'GET', headers: authHeaders });
+                    if (res.ok) {
+                        const json = await res.json();
+                        if (json.data && json.data.length > 0) {
+                            return json.data.map(r => r.item_code || r.name).filter(Boolean);
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            return [];
+        }
+
+        let modelModalVariants = [];
+        let modelModalActiveColor = 'ALL';
+        let modelModalSourceInputId = null;
+
+        function openModelSelectModal(modelNo, variants, sourceInputId) {
+            modelModalVariants = variants.map(v => ({
+                ...v,
+                _selected: false,
+                qty: 1
+            }));
+            modelModalActiveColor = 'ALL';
+            modelModalSourceInputId = sourceInputId;
+
+            const titleEl = document.getElementById('model-modal-title');
+            const subEl = document.getElementById('model-modal-subtitle');
+            const selAllEl = document.getElementById('model-select-all-label');
+            const unselAllEl = document.getElementById('model-unselect-all-label');
+            const thColorEl = document.getElementById('model-th-color');
+            const thSizeEl = document.getElementById('model-th-size');
+            const thQtyEl = document.getElementById('model-th-qty');
+            const cancelBtnEl = document.getElementById('model-cancel-btn-label');
+            const confirmBtnEl = document.getElementById('model-confirm-btn-label');
+
+            if (titleEl) titleEl.innerText = currentLang === 'ar' ? `اختيار المقاسات والألوان - موديل ${modelNo}` : `Select Sizes & Colors - Model ${modelNo}`;
+            if (subEl) subEl.innerText = currentLang === 'ar'
+                ? `تم العثور على ${variants.length} صنف — حدد المقاسات والألوان التي تريد طباعتها`
+                : `Found ${variants.length} variant(s) — select the sizes & colors to print`;
+            if (selAllEl) selAllEl.innerText = currentLang === 'ar' ? 'تحديد الكل' : 'Select All';
+            if (unselAllEl) unselAllEl.innerText = currentLang === 'ar' ? 'إلغاء الكل' : 'Unselect All';
+            if (thColorEl) thColorEl.innerText = t('colorCol');
+            if (thSizeEl) thSizeEl.innerText = t('sizeCol');
+            if (thQtyEl) thQtyEl.innerText = t('qtyCol');
+            if (cancelBtnEl) cancelBtnEl.innerText = t('cancel');
+            if (confirmBtnEl) confirmBtnEl.innerText = currentLang === 'ar' ? 'إضافة المحدد للطباعة' : 'Add Selected to Print';
+
+            renderModelColorFilters();
+            renderModelModalTable();
+            document.getElementById('model-select-modal').classList.remove('hidden');
+        }
+
+        function closeModelSelectModal() {
+            document.getElementById('model-select-modal')?.classList.add('hidden');
+            modelModalVariants = [];
+        }
+
+        function renderModelColorFilters() {
+            const container = document.getElementById('model-color-filters');
+            if (!container) return;
+
+            const colors = [...new Set(modelModalVariants.map(v => String(v.color || '-').trim()).filter(Boolean))];
+            if (colors.length <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+
+            const allLabel = currentLang === 'ar' ? `الكل (${modelModalVariants.length})` : `All (${modelModalVariants.length})`;
+            let htmlBtns = `<button type="button" onclick="filterModelModalByColor('ALL')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold cursor-pointer transition ${modelModalActiveColor === 'ALL' ? 'bg-[#1d74ff] text-white' : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100'}">${allLabel}</button>`;
+
+            colors.forEach(c => {
+                const count = modelModalVariants.filter(v => String(v.color || '-').trim() === c).length;
+                const activeCls = modelModalActiveColor === c
+                    ? 'bg-[#1d74ff] text-white'
+                    : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100';
+                htmlBtns += `<button type="button" onclick="filterModelModalByColor('${escapeHtml(c)}')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold cursor-pointer transition ${activeCls}">${escapeHtml(c)} (${count})</button>`;
+            });
+
+            container.innerHTML = htmlBtns;
+        }
+
+        function filterModelModalByColor(colorVal) {
+            modelModalActiveColor = colorVal;
+            renderModelColorFilters();
+            renderModelModalTable();
+        }
+
+        function renderModelModalTable() {
+            const tbody = document.getElementById('modelModalTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            const visibleEntries = modelModalVariants
+                .map((item, idx) => ({ item, idx }))
+                .filter(({ item }) => modelModalActiveColor === 'ALL' || String(item.color || '-').trim() === modelModalActiveColor);
+
+            visibleEntries.forEach(({ item, idx }) => {
+                const tr = document.createElement('tr');
+                tr.className = item._selected ? 'bg-blue-50/70 transition' : 'hover:bg-slate-50 transition';
+
+                const priceHtml = item.isComparison
+                    ? `<span class="line-through text-slate-400 text-[10px] me-1">${escapeHtml(item.mrp)}</span><span class="font-black text-[#07943b]">${escapeHtml(item.price)}</span>`
+                    : `<span class="font-black text-[#07943b]">${escapeHtml(item.price)}</span>`;
+
+                tr.innerHTML = `
+                    <td class="p-2.5 text-center">
+                        <input type="checkbox" ${item._selected ? 'checked' : ''} onchange="toggleSingleModelVariant(${idx}, this.checked)" class="rounded cursor-pointer">
+                    </td>
+                    <td class="p-2.5 font-normal text-slate-900 whitespace-nowrap cursor-pointer" onclick="toggleSingleModelVariant(${idx}, !modelModalVariants[${idx}]._selected)">${escapeHtml(item.item_number)}</td>
+                    <td class="p-2.5 font-semibold text-slate-700 max-w-[160px] truncate cursor-pointer" onclick="toggleSingleModelVariant(${idx}, !modelModalVariants[${idx}]._selected)" title="${escapeHtml(item.item_name)}">${escapeHtml(item.item_name)}</td>
+                    <td class="p-2.5 whitespace-nowrap cursor-pointer" onclick="toggleSingleModelVariant(${idx}, !modelModalVariants[${idx}]._selected)">
+                        <span class="inline-block px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800">${escapeHtml(item.color || '-')}</span>
+                    </td>
+                    <td class="p-2.5 text-center whitespace-nowrap cursor-pointer" onclick="toggleSingleModelVariant(${idx}, !modelModalVariants[${idx}]._selected)">
+                        <span class="inline-block px-2 py-0.5 rounded bg-blue-50 border border-blue-200 text-xs font-extrabold text-[#0644c7]">${escapeHtml(item.size || '-')}</span>
+                    </td>
+                    <td class="p-2.5 whitespace-nowrap">${priceHtml}</td>
+                    <td class="p-2.5 text-center">
+                        <input type="number" min="1" max="999" value="${item.qty || 1}" onchange="updateModelVariantQty(${idx}, this.value)" class="w-14 px-1.5 py-1 text-center bg-white border border-slate-300 rounded-lg text-xs font-extrabold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            updateModelModalSelectionCounter();
+        }
+
+        function toggleSingleModelVariant(idx, checked) {
+            if (!modelModalVariants[idx]) return;
+            modelModalVariants[idx]._selected = !!checked;
+            renderModelModalTable();
+        }
+
+        function toggleAllModelVariants(checked) {
+            modelModalVariants.forEach(item => {
+                if (modelModalActiveColor === 'ALL' || String(item.color || '-').trim() === modelModalActiveColor) {
+                    item._selected = !!checked;
+                }
+            });
+            renderModelModalTable();
+        }
+
+        function updateModelVariantQty(idx, val) {
+            if (!modelModalVariants[idx]) return;
+            const parsed = Math.max(1, Math.min(999, parseInt(val, 10) || 1));
+            modelModalVariants[idx].qty = parsed;
+            if (!modelModalVariants[idx]._selected) {
+                modelModalVariants[idx]._selected = true;
+                renderModelModalTable();
+            }
+        }
+
+        function updateModelModalSelectionCounter() {
+            const selectedCount = modelModalVariants.filter(v => v._selected).length;
+            const countEl = document.getElementById('model-selected-count');
+            const summaryEl = document.getElementById('model-selected-summary');
+            const masterCheck = document.getElementById('modelModalMasterCheck');
+
+            if (summaryEl) {
+                summaryEl.innerHTML = currentLang === 'ar'
+                    ? `تم اختيار <span class="text-[#0644c7] font-black">${selectedCount}</span> من ${modelModalVariants.length} صنف`
+                    : `Selected <span class="text-[#0644c7] font-black">${selectedCount}</span> of ${modelModalVariants.length} variant(s)`;
+            } else if (countEl) {
+                countEl.innerText = selectedCount;
+            }
+
+            if (masterCheck) {
+                const visible = modelModalVariants.filter(item => modelModalActiveColor === 'ALL' || String(item.color || '-').trim() === modelModalActiveColor);
+                const visibleSelected = visible.filter(v => v._selected).length;
+                masterCheck.checked = visible.length > 0 && visibleSelected === visible.length;
+                masterCheck.indeterminate = visibleSelected > 0 && visibleSelected < visible.length;
+            }
+        }
+
+        function confirmAddSelectedModelVariants() {
+            const chosen = modelModalVariants
+                .filter(v => v._selected)
+                .map(({ _selected, ...cleanItem }) => cleanItem);
+
+            if (chosen.length === 0) {
+                alert(currentLang === 'ar' ? 'الرجاء تحديد مقاس/لون واحد على الأقل.' : 'Please select at least one size/color.');
+                return;
+            }
+
+            itemList.push(...chosen);
+            renderTable();
+            updatePreview(itemList.length - 1);
+
+            if (modelModalSourceInputId) {
+                const inp = document.getElementById(modelModalSourceInputId);
+                if (inp) inp.value = '';
+            }
+
+            closeModelSelectModal();
+            showToast(currentLang === 'ar'
+                ? `تمت إضافة ${chosen.length} صنف محدد للطباعة`
+                : `Added ${chosen.length} selected variant(s) to print list`);
+        }
+
+        async function fetchAndAddByModel() {
+            const input = document.getElementById('manualModelNum');
+            const modelNo = input ? input.value.trim() : '';
+            if (!modelNo) return;
+
+            const chosenList = document.getElementById('selectedItemPriceList')?.value || 'RSP';
+            setLoadingState(true, currentLang === 'ar' ? `جاري البحث برقم الموديل ${modelNo}...` : `Searching model ${modelNo}...`);
+            const matchedCodes = await searchItemCodesByModelNo(modelNo);
+
+            if (matchedCodes.length === 0) {
+                setLoadingState(false);
+                alert(currentLang === 'ar' ? `لا توجد أصناف مطابقة للموديل ${modelNo}` : `No items found for model ${modelNo}`);
+                return;
+            }
+
+            const entries = matchedCodes.map(code => ({ item_code: code, qty: 1 }));
+            const fetchedItems = await fetchItemsBatchFromERP(entries, {
+                mode: 'single',
+                selectedPriceList: chosenList
+            });
+            setLoadingState(false);
+
+            if (fetchedItems.length > 0) {
+                openModelSelectModal(modelNo, fetchedItems, 'manualModelNum');
+            } else {
+                alert(currentLang === 'ar' ? `تعذر جلب بيانات الموديل ${modelNo}` : `Failed to load items for model ${modelNo}`);
+            }
+        }
+
+        async function fetchAndAddCompareByModel() {
+            const input = document.getElementById('compareModelNum');
+            const modelNo = input ? input.value.trim() : '';
+            if (!modelNo) return;
+
+            const mrpListName = document.getElementById('mrpPriceListInput')?.value.trim() || 'MRP';
+            const srpListName = document.getElementById('srpPriceListInput')?.value.trim() || 'RSP';
+
+            setLoadingState(true, currentLang === 'ar' ? `جاري البحث برقم الموديل ${modelNo}...` : `Searching model ${modelNo}...`);
+            const matchedCodes = await searchItemCodesByModelNo(modelNo);
+
+            if (matchedCodes.length === 0) {
+                setLoadingState(false);
+                alert(currentLang === 'ar' ? `لا توجد أصناف مطابقة للموديل ${modelNo}` : `No items found for model ${modelNo}`);
+                return;
+            }
+
+            const entries = matchedCodes.map(code => ({ item_code: code, qty: 1 }));
+            const fetchedItems = await fetchItemsBatchFromERP(entries, {
+                mode: 'compare',
+                mrpListName,
+                srpListName
+            });
+            setLoadingState(false);
+
+            if (fetchedItems.length > 0) {
+                openModelSelectModal(modelNo, fetchedItems, 'compareModelNum');
+            } else {
+                alert(currentLang === 'ar' ? `تعذر جلب بيانات الموديل ${modelNo}` : `Failed to load items for model ${modelNo}`);
             }
         }
 
@@ -2040,7 +2540,7 @@
             document.getElementById('itemCount').innerText = `${itemList.length} ${t('itemUnitWord')}`;
 
             if (itemList.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-slate-400 font-bold py-10">${t('noItemsMsg')}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center text-slate-400 font-bold py-10">${t('noItemsMsg')}</td></tr>`;
                 const selectAllEl = document.getElementById('selectAll');
                 if (selectAllEl) selectAllEl.checked = false;
                 syncClearButtonState();
@@ -2051,15 +2551,18 @@
                 const tr = document.createElement('tr');
                 tr.className = "hover:bg-blue-50/50 transition";
                 const qtyVal = Math.max(1, parseInt(item.qty, 10) || 1);
-                const priceDisplay = item.isComparison
+                const hasDistinctCompare = item.isComparison && !isMrpEqualToRsp(item.mrp, item.price);
+                const priceDisplay = hasDistinctCompare
                     ? `<span class="line-through text-slate-400 text-[10px] me-1">${escapeHtml(item.mrp)}</span><span class="font-black text-[#07943b]">${escapeHtml(item.price)}</span>`
                     : `<span class="font-black text-[#07943b]">${escapeHtml(item.price)}</span>`;
 
                 tr.innerHTML = `
                     <td class="p-2"><input type="checkbox" class="item-checkbox rounded cursor-pointer" data-index="${index}" checked onchange="handleRowCheckboxChange()"></td>
-                    <td class="p-2 font-black text-slate-900">${escapeHtml(item.item_number)}</td>
-                    <td class="p-2 font-semibold text-slate-700 max-w-[120px] truncate" title="${escapeHtml(item.item_name)}">${escapeHtml(item.item_name)}</td>
-                    <td class="p-2">${priceDisplay}</td>
+                    <td class="p-2 font-normal text-slate-900 whitespace-nowrap">${escapeHtml(item.item_number)}</td>
+                    <td class="p-2 font-semibold text-slate-700 max-w-[115px] truncate" title="${escapeHtml(item.item_name)}">${escapeHtml(item.item_name)}</td>
+                    <td class="p-2 whitespace-nowrap"><span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-800">${escapeHtml(item.color || '-')}</span></td>
+                    <td class="p-2 text-center whitespace-nowrap"><span class="inline-block px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200 text-[11px] font-extrabold text-[#0644c7]">${escapeHtml(item.size || '-')}</span></td>
+                    <td class="p-2 whitespace-nowrap">${priceDisplay}</td>
                     <td class="p-2 text-center">
                         <input type="number" min="1" max="999" value="${qtyVal}" onchange="updateItemQty(${index}, this.value)" class="w-12 px-1 py-1 text-center bg-slate-50 border border-slate-300 rounded-lg text-xs font-extrabold focus:outline-none focus:ring-2 focus:ring-blue-500">
                     </td>
@@ -2119,7 +2622,7 @@
             document.getElementById('prevBarcodeNum').innerText = item.item_number;
 
             if (stickerEl) {
-                if (item.isComparison) {
+                if (item.isComparison && !isMrpEqualToRsp(item.mrp, item.price)) {
                     stickerEl.classList.add('compare-mode');
                     document.getElementById('prevMrp').innerText = item.mrp ?? '';
                 } else {
@@ -2262,11 +2765,12 @@
             const riyalPng = getRiyalSymbolDataUrl();
             const stickersHtml = items.map(item => {
                 const barcodePng = getBarcodeDataUrl(item.item_number);
-                const compareMrpHtml = item.isComparison
+                const showMrpCompare = item.isComparison && !isMrpEqualToRsp(item.mrp, item.price);
+                const compareMrpHtml = showMrpCompare
                     ? `<div class="mrp-line"><img class="mrp-riyal-icon" src="${riyalPng}" alt="SAR"><span class="mrp-strike">${escapeHtml(item.mrp)}</span></div>`
                     : '';
-                const priceNumClass = item.isComparison ? 'price-num compare-rsp' : 'price-num';
-                const compareCardClass = item.isComparison ? 'sticker-card has-compare' : 'sticker-card';
+                const priceNumClass = showMrpCompare ? 'price-num compare-rsp' : 'price-num';
+                const compareCardClass = showMrpCompare ? 'sticker-card has-compare' : 'sticker-card';
 
                 return `
                     <div class="label-page">
@@ -2360,22 +2864,22 @@
         color: #000000;
         font-family: Arial, Helvetica, sans-serif;
     }
-    /* Top titles, Color & Size: NOT Bold (normal weight, clean sharp text) */
+    /* Top titles, Color, Size & Item Number: NOT Bold (normal weight, clean sharp text) */
     .sticker-card .dcs-text,
     .sticker-card .brand-text,
     .sticker-card .model-text,
     .sticker-card .item-name,
     .sticker-card .size-color-row,
-    .sticker-card .vat-text {
+    .sticker-card .vat-text,
+    .sticker-card .barcode-num {
         color: #000000 !important;
         font-weight: 400 !important;
         -webkit-text-stroke: 0 !important;
         text-shadow: none !important;
     }
-    /* Prices & barcode number: Darkness 25 */
+    /* Prices: Darkness 25 */
     .sticker-card .mrp-strike,
-    .sticker-card .price-num,
-    .sticker-card .barcode-num {
+    .sticker-card .price-num {
         color: #000000 !important;
         font-weight: 900 !important;
         -webkit-text-stroke: 0.22pt #000000;
@@ -2545,8 +3049,8 @@
         filter: contrast(210%) brightness(90%);
     }
     .barcode-num {
-        font-size: 8.5pt;
-        font-weight: 900;
+        font-size: 8.2pt;
+        font-weight: 400;
         letter-spacing: 1.2px;
         line-height: 1;
         margin-top: 0.3mm;
