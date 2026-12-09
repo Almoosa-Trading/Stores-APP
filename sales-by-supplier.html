@@ -2431,7 +2431,8 @@
         method: 'POST',
         headers: {
           'Authorization': `token ${CONFIG.apiKey}:${CONFIG.apiSecret}`,
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
         },
         body: JSON.stringify(payload)
       });
@@ -2451,30 +2452,107 @@
       return out;
     }
 
+    function getBranchSearchVariants(branchCode) {
+      const code = String(branchCode || '').trim();
+      const info = BRANCH_MAP[code];
+      const variants = new Set();
+      if (code) variants.add(code);
+      if (info && info.name) {
+        variants.add(info.name);
+        info.name.split('-').forEach(part => {
+          const p = part.trim();
+          if (p && p.length >= 3) variants.add(p);
+        });
+      }
+      return Array.from(variants);
+    }
+
+    function matchesBranchRecord(inv, branchCode) {
+      const codeLower = String(branchCode || '').trim().toLowerCase();
+      if (!codeLower) return true;
+      const candidates = [
+        inv.cost_center,
+        inv.set_warehouse,
+        inv.pos_profile,
+        inv.branch,
+        inv.custom_branch,
+        inv.company_address,
+        inv.naming_series,
+        inv.warehouse,
+        inv.name
+      ];
+      return candidates.some(v => v && String(v).toLowerCase().includes(codeLower));
+    }
+
+    async function fetchBranchHeadersForDoctype(doctype, fromDate, toDate, branchCode) {
+      const baseFilters = [
+        ['docstatus', '=', 1],
+        ['posting_date', '>=', fromDate],
+        ['posting_date', '<=', toDate]
+      ];
+      const headerFields = ['*'];
+      const variants = getBranchSearchVariants(branchCode);
+      const branchFields = ['cost_center', 'set_warehouse', 'pos_profile', 'branch', 'custom_branch'];
+
+      const foundMap = {};
+      const queries = [];
+
+      variants.forEach(variant => {
+        branchFields.forEach(field => {
+          queries.push(
+            frappeGetList(
+              doctype,
+              [...baseFilters, [field, 'like', `%${variant}%`]],
+              headerFields
+            ).catch(() => [])
+          );
+        });
+      });
+
+      const results = await Promise.all(queries);
+      results.forEach(rows => {
+        if (Array.isArray(rows)) {
+          rows.forEach(inv => {
+            if (inv && inv.name && matchesBranchRecord(inv, branchCode)) {
+              foundMap[inv.name] = inv;
+            }
+          });
+        }
+      });
+
+      if (Object.keys(foundMap).length === 0) {
+        try {
+          const res = await fetch(`${CONFIG.serverUrl}/api/method/frappe.client.get_list`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `token ${CONFIG.apiKey}:${CONFIG.apiSecret}`,
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+              doctype,
+              filters: baseFilters,
+              fields: headerFields,
+              limit_page_length: 5000
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            (data.message || []).forEach(inv => {
+              if (inv && inv.name && matchesBranchRecord(inv, branchCode)) {
+                foundMap[inv.name] = inv;
+              }
+            });
+          }
+        } catch (_) {}
+      }
+
+      return Object.values(foundMap);
+    }
+
     async function fetchBranchInvoicesWithItems(doctype, fromDate, toDate, branchCode) {
       const itemDoctype = `${doctype} Item`;
-      const allInvoices = await frappeGetList(
-        doctype,
-        [
-          ['docstatus', '=', 1],
-          ['posting_date', '>=', fromDate],
-          ['posting_date', '<=', toDate]
-        ],
-        ['name', 'posting_date', 'grand_total', 'total', 'total_qty', 'cost_center', 'set_warehouse', 'pos_profile', 'branch', 'custom_branch', 'naming_series']
-      );
-
-      const codeLower = String(branchCode || '').toLowerCase();
-      const branchInvoices = allInvoices.filter(inv => {
-        const candidates = [
-          inv.cost_center,
-          inv.set_warehouse,
-          inv.pos_profile,
-          inv.branch,
-          inv.custom_branch,
-          inv.naming_series
-        ];
-        return candidates.some(v => v && String(v).toLowerCase().includes(codeLower));
-      });
+      const branchInvoices = await fetchBranchHeadersForDoctype(doctype, fromDate, toDate, branchCode);
 
       if (!branchInvoices.length) return [];
 
@@ -2487,15 +2565,37 @@
           const items = await frappeGetList(
             itemDoctype,
             [['parent', 'in', chunk]],
-            ['parent', 'item_code', 'item_name', 'item_group', 'brand', 'supplier', 'custom_supplier', 'qty', 'amount', 'net_amount'],
+            ['*'],
             doctype
           );
           allItems.push(...items);
-        } catch (_) {}
+        } catch (_) {
+          const detailPromises = chunk.map(async (invName) => {
+            try {
+              const r = await fetch(`${CONFIG.serverUrl}/api/method/frappe.client.get`, {
+                method: 'POST',
+                headers: {
+                  'Authorization': `token ${CONFIG.apiKey}:${CONFIG.apiSecret}`,
+                  'Content-Type': 'application/json',
+                  'Accept': 'application/json'
+                },
+                body: JSON.stringify({ doctype, name: invName })
+              });
+              if (r.ok) {
+                const j = await r.json();
+                return (j.message && j.message.items) ? j.message.items : [];
+              }
+            } catch (_) {}
+            return [];
+          });
+          const resolved = await Promise.all(detailPromises);
+          resolved.forEach(list => allItems.push(...list));
+        }
       }
 
       const itemsByParent = {};
       allItems.forEach(it => {
+        if (!it.parent) return;
         if (!itemsByParent[it.parent]) itemsByParent[it.parent] = [];
         itemsByParent[it.parent].push(it);
       });
@@ -2517,7 +2617,7 @@
           const items = await frappeGetList(
             'Item',
             [['name', 'in', chunk]],
-            ['name', 'brand', 'item_group', 'supplier', 'custom_supplier', 'custom_gender', 'gender']
+            ['*']
           );
           items.forEach(it => {
             metaMap[it.name] = it;
@@ -2549,122 +2649,127 @@
       rawSupplierRows = [];
 
       try {
-        // First try custom server endpoint scoped to the active branch
-        let endpointUsed = false;
-        try {
-          const res = await fetch(`${CONFIG.serverUrl}/api/method/get_supplier_sales_summary`, {
-            method: 'POST',
-            headers: {
-              'Authorization': `token ${CONFIG.apiKey}:${CONFIG.apiSecret}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              from_date: currentQueryFrom,
-              to_date: currentQueryTo,
-              branch_code: branch.code
-            })
-          });
+        const [posInvs, salesInvs] = await Promise.all([
+          fetchBranchInvoicesWithItems('POS Invoice', currentQueryFrom, currentQueryTo, branch.code).catch(() => []),
+          fetchBranchInvoicesWithItems('Sales Invoice', currentQueryFrom, currentQueryTo, branch.code).catch(() => [])
+        ]);
 
-          if (res.ok) {
-            const jsonRes = await res.json();
-            const rows = jsonRes.message?.data || jsonRes.message || [];
-            if (Array.isArray(rows) && rows.length > 0) {
-              const codeLower = String(branch.code).toLowerCase();
-              const branchOnlyRows = rows.filter(r => {
-                const bVal = String(r.branch || r.branch_code || r.warehouse || r.cost_center || '').toLowerCase();
-                return !bVal || bVal.includes(codeLower);
+        const invoices = [...posInvs, ...salesInvs];
+        const allItemCodes = [];
+        invoices.forEach(inv => {
+          (inv.items || []).forEach(it => {
+            if (it.item_code) allItemCodes.push(it.item_code);
+          });
+        });
+
+        const itemMetaMap = await fetchItemMetaMap(allItemCodes);
+        const flattened = [];
+
+        invoices.forEach(inv => {
+          const lines = inv.items || [];
+          const invNet = parseFloat(inv.net_total || inv.total || 0);
+          const invGrand = parseFloat(inv.grand_total || inv.rounded_total || 0);
+          const vatMultiplier = (invNet !== 0 && invGrand !== 0) ? (invGrand / invNet) : 1;
+
+          if (!lines.length) {
+            if (invGrand !== 0 || Number(inv.total_qty || 0) !== 0) {
+              flattened.push({
+                supplier: t('label_unspecified_supplier'),
+                brand: t('label_general'),
+                genderRaw: '',
+                itemGroup: formatItemGroupShort(''),
+                rawItemGroup: '',
+                dcsCode: '',
+                sales: isNaN(invGrand) ? 0 : invGrand,
+                qty: Number(inv.total_qty || 0)
               });
-
-              rawSupplierRows = branchOnlyRows
-                .map(row => {
-                  const sales = parseFloat(row.total_sales || row.Total_Sales || row.sales || row.amount || 0);
-                  const qty = parseFloat(row.total_qty || row.Total_Qty || row.qty || 0);
-                  const itemGroup = row.item_group || row.group || 'غير محدد';
-                  return {
-                    supplier: (row.supplier || row.supplier_name || t('label_unspecified_supplier')).trim(),
-                    brand: (row.brand || t('label_general')).trim(),
-                    genderRaw: row.gender || row.custom_gender || '',
-                    itemGroup: formatItemGroupShort(itemGroup),
-                    rawItemGroup: itemGroup,
-                    dcsCode: row.dcs_code || '',
-                    sales: isNaN(sales) ? 0 : sales,
-                    qty: isNaN(qty) ? 0 : qty
-                  };
-                })
-                .filter(item => !isNonSaleableSupplier(item.supplier, item.rawItemGroup));
-              endpointUsed = true;
             }
+            return;
           }
-        } catch (_) {}
 
-        // Fallback to POS Invoice + Sales Invoice line items for the logged-in branch
-        if (!endpointUsed) {
-          const [posInvs, salesInvs] = await Promise.all([
-            fetchBranchInvoicesWithItems('POS Invoice', currentQueryFrom, currentQueryTo, branch.code).catch(() => []),
-            fetchBranchInvoicesWithItems('Sales Invoice', currentQueryFrom, currentQueryTo, branch.code).catch(() => [])
-          ]);
+          lines.forEach(line => {
+            const meta = itemMetaMap[line.item_code] || {};
+            const rawGrp = line.item_group || meta.item_group || '';
+            const supplierName = (
+              line.supplier ||
+              line.custom_supplier ||
+              line.brand ||
+              meta.supplier ||
+              meta.custom_supplier ||
+              meta.brand ||
+              t('label_unspecified_supplier')
+            ).trim();
 
-          const invoices = [...posInvs, ...salesInvs];
-          const allItemCodes = [];
-          invoices.forEach(inv => {
-            (inv.items || []).forEach(it => {
-              if (it.item_code) allItemCodes.push(it.item_code);
+            if (isNonSaleableSupplier(supplierName, rawGrp)) return;
+
+            const rawAmt = parseFloat(line.net_amount ?? line.amount ?? 0);
+            const itemGrandTotal = (isNaN(rawAmt) ? 0 : rawAmt) * vatMultiplier;
+            const qty = parseFloat(line.qty || 0);
+            const brandName = (line.brand || meta.brand || t('label_general')).trim();
+            const genderRaw = line.gender || line.custom_gender || meta.gender || meta.custom_gender || '';
+            const dcsCode = line.dcs_code || meta.dcs_code || meta.custom_dcs_code || '';
+
+            flattened.push({
+              supplier: supplierName,
+              brand: brandName,
+              genderRaw,
+              itemGroup: formatItemGroupShort(rawGrp),
+              rawItemGroup: rawGrp,
+              dcsCode,
+              sales: isNaN(itemGrandTotal) ? 0 : itemGrandTotal,
+              qty: isNaN(qty) ? 0 : qty
             });
           });
+        });
 
-          const itemMetaMap = await fetchItemMetaMap(allItemCodes);
-          const flattened = [];
+        rawSupplierRows = flattened;
 
-          invoices.forEach(inv => {
-            const lines = inv.items || [];
-            if (!lines.length) return;
+        if (rawSupplierRows.length === 0) {
+          try {
+            const res = await fetch(`${CONFIG.serverUrl}/api/method/get_supplier_sales_summary`, {
+              method: 'POST',
+              headers: {
+                'Authorization': `token ${CONFIG.apiKey}:${CONFIG.apiSecret}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                from_date: currentQueryFrom,
+                to_date: currentQueryTo,
+                branch_code: branch.code
+              })
+            });
 
-            const grandTotal = parseFloat(inv.grand_total || inv.total || 0);
-            const lineAmounts = lines.map(l => parseFloat(l.amount ?? l.net_amount ?? 0));
-            const sumLineAmts = lineAmounts.reduce((acc, v) => acc + (isNaN(v) ? 0 : v), 0);
-
-            lines.forEach((line, idx) => {
-              const meta = itemMetaMap[line.item_code] || {};
-              const rawGrp = line.item_group || meta.item_group || 'غير محدد';
-              if (String(rawGrp).toUpperCase().includes('NON-SALEABLE')) return;
-
-              let amt = isNaN(lineAmounts[idx]) ? 0 : lineAmounts[idx];
-              if (amt === 0 && grandTotal > 0 && sumLineAmts > 0) {
-                amt = grandTotal * ((isNaN(lineAmounts[idx]) ? 0 : lineAmounts[idx]) / sumLineAmts);
-              } else if (amt === 0 && grandTotal > 0 && lines.length === 1) {
-                amt = grandTotal;
-              } else if (amt > 0 && sumLineAmts > 0 && grandTotal > 0 && Math.abs(sumLineAmts - grandTotal) > 0.05) {
-                amt = grandTotal * (amt / sumLineAmts);
-              }
-
-              const qty = parseFloat(line.qty || 0);
-              const supplierName = (
-                line.supplier ||
-                line.custom_supplier ||
-                meta.supplier ||
-                meta.custom_supplier ||
-                t('label_unspecified_supplier')
-              ).trim();
-
-              const brandName = (line.brand || meta.brand || t('label_general')).trim();
-              const genderRaw = meta.gender || meta.custom_gender || '';
-
-              if (!isNonSaleableSupplier(supplierName, rawGrp)) {
-                flattened.push({
-                  supplier: supplierName,
-                  brand: brandName,
-                  genderRaw,
-                  itemGroup: formatItemGroupShort(rawGrp),
-                  rawItemGroup: rawGrp,
-                  dcsCode: '',
-                  sales: isNaN(amt) ? 0 : amt,
-                  qty: isNaN(qty) ? 0 : qty
+            if (res.ok) {
+              const jsonRes = await res.json();
+              const rows = jsonRes.message?.data || jsonRes.message || [];
+              if (Array.isArray(rows) && rows.length > 0) {
+                const codeLower = String(branch.code).toLowerCase();
+                const branchOnlyRows = rows.filter(r => {
+                  const bVal = String(r.branch || r.branch_code || r.warehouse || r.cost_center || '').toLowerCase();
+                  return !bVal || bVal.includes(codeLower);
                 });
-              }
-            });
-          });
 
-          rawSupplierRows = flattened;
+                rawSupplierRows = branchOnlyRows
+                  .map(row => {
+                    const sales = parseFloat(row.total_sales || row.Total_Sales || row.sales || row.amount || 0);
+                    const qty = parseFloat(row.total_qty || row.Total_Qty || row.qty || 0);
+                    const rawGroup = row.item_group || row.group || '';
+                    const supplierName = (row.supplier || row.supplier_name || t('label_unspecified_supplier')).trim();
+                    return {
+                      supplier: supplierName,
+                      brand: (row.brand || t('label_general')).trim(),
+                      genderRaw: row.gender || row.custom_gender || '',
+                      itemGroup: formatItemGroupShort(rawGroup),
+                      rawItemGroup: rawGroup,
+                      dcsCode: row.dcs_code || '',
+                      sales: isNaN(sales) ? 0 : sales,
+                      qty: isNaN(qty) ? 0 : qty
+                    };
+                  })
+                  .filter(item => !isNonSaleableSupplier(item.supplier, item.rawItemGroup));
+              }
+            }
+          } catch (_) {}
         }
       } catch (err) {
         console.error('Supplier sales load error:', err);

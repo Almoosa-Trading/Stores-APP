@@ -462,7 +462,6 @@
       color: #ffffff;
     }
 
-
     .hero-hourly-btn {
       display: inline-flex;
       align-items: center;
@@ -982,26 +981,6 @@
       background: #05183b;
     }
 
-    .expandable-row {
-      cursor: pointer;
-      transition: background 0.14s ease;
-    }
-
-    .expandable-row:hover td {
-      background: rgba(29, 116, 255, 0.06) !important;
-    }
-
-    .sub-row td {
-      background: rgba(29, 116, 255, 0.04) !important;
-      font-size: 12px !important;
-    }
-
-    .leaf-row td {
-      background: var(--bg-subtle) !important;
-      font-size: 11.5px !important;
-      color: var(--text-muted) !important;
-    }
-
     .tbl-pill-sales {
       color: #0644c7;
       font-weight: 900;
@@ -1181,83 +1160,6 @@
       display: flex;
     }
 
-    .gender-accordion {
-      background: var(--bg-card);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-
-    .gender-accordion.open {
-      border-color: rgba(29, 116, 255, 0.55);
-    }
-
-    .gender-header {
-      padding: 11px 13px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--text-main);
-      user-select: none;
-    }
-
-    .gender-header:hover {
-      background: rgba(29, 116, 255, 0.04);
-    }
-
-    .gender-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .gender-summary-pills {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 900;
-    }
-
-    .gender-pill-amt {
-      background: rgba(29, 116, 255, 0.12);
-      color: #0644c7;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .gender-pill-qty {
-      background: rgba(16, 185, 129, 0.12);
-      color: #047857;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    [data-theme="dark"] .gender-pill-amt {
-      color: #93c5fd;
-    }
-
-    [data-theme="dark"] .gender-pill-qty {
-      color: #6ee7b7;
-    }
-
-    .gender-body {
-      display: none;
-      padding: 10px;
-      background: var(--bg-subtle);
-      border-top: 1px solid var(--border);
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .gender-accordion.open .gender-body {
-      display: flex;
-    }
-
     .supplier-node {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -1311,7 +1213,6 @@
     [data-theme="dark"] .supplier-metric-cell.g-qty {
       color: #6ee7b7;
     }
-
 
     .peak-hour-banner {
       background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(29, 116, 255, 0.12) 100%);
@@ -1385,8 +1286,6 @@
     .share-bar-fill.is-peak {
       background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
     }
-
-
 
     .status-msg {
       text-align: center;
@@ -1473,7 +1372,6 @@
               <i class="fa-solid fa-circle"></i>
               <span data-i18n="nav_daily_branch_sales">تحليلات المبيعات</span>
             </a>
-           
             <a href="./sales-by-group.html">
               <i class="fa-solid fa-circle"></i>
               <span data-i18n="nav_sales_by_group">المبيعات حسب المجموعة</span>
@@ -1607,26 +1505,26 @@
               <span id="sales-count-val">0</span>
             </div>
             <div class="hero-stat-box">
-              <label data-i18n="kpi_salesmen_count">عدد البائعين</label>
+              <label data-i18n="kpi_salesmen_count">عدد الساعات النشطة</label>
               <span id="kpiSalesmenCount">0</span>
             </div>
           </div>
 
         </div>
 
-        <!-- Salesmen Analytics Section -->
+        <!-- Hourly Analytics Section -->
         <div class="report-section">
           <div class="section-header-row">
             <div class="section-title">
-              <i class="fa-solid fa-trophy" style="color: #1d74ff;"></i>
-              <span data-i18n="section_salesmen_ranking">ترتيب وأداء البائعين حسب الصنف</span>
+              <i class="fa-solid fa-clock" style="color: #1d74ff;"></i>
+              <span data-i18n="section_hourly_ranking">تحليل المبيعات بالساعة وأداء البائعين</span>
             </div>
 
             <div class="section-actions-group">
               <div class="sort-control-wrap" id="sortControlWrap" onclick="event.stopPropagation()">
                 <button type="button" class="sort-trigger-btn" id="sortTriggerBtn" onclick="toggleSortMenu()">
                   <i class="fa-solid fa-arrow-up-wide-short" style="color: var(--blue-primary);"></i>
-                  <span id="sortTriggerText">ترتيب بالقيمة: تنازلي</span>
+                  <span id="sortTriggerText">ترتيب الساعات (9، 10..): تصاعدي</span>
                   <i class="fa-solid fa-chevron-down" style="font-size: 10px; opacity: 0.8;"></i>
                 </button>
                 <div class="sort-popover-menu" id="sortPopoverMenu">
@@ -1653,11 +1551,11 @@
                   <div>
                     <span class="sort-step-title" data-i18n="sort_dir_label">اتجاه الترتيب:</span>
                     <div class="sort-dir-grid">
-                      <button type="button" class="sort-option-btn" data-dir="asc" onclick="selectSortDirection('asc')">
+                      <button type="button" class="sort-option-btn active" data-dir="asc" onclick="selectSortDirection('asc')">
                         <i class="fa-solid fa-arrow-up-short-wide"></i>
                         <span data-i18n="sort_asc">تصاعدي</span>
                       </button>
-                      <button type="button" class="sort-option-btn active" data-dir="desc" onclick="selectSortDirection('desc')">
+                      <button type="button" class="sort-option-btn" data-dir="desc" onclick="selectSortDirection('desc')">
                         <i class="fa-solid fa-arrow-down-short-wide"></i>
                         <span data-i18n="sort_desc">تنازلي</span>
                       </button>
@@ -1678,7 +1576,6 @@
               </div>
             </div>
           </div>
-
 
           <div class="peak-hour-banner" id="peakHourBanner">
             <div class="peak-hour-main">
@@ -1758,7 +1655,8 @@
 
     const I18N = {
       ar: {
-        page_title: "تحليلات المبيعات - الموسى ERP",
+        hourly_page_title: "المبيعات بالساعة - الموسى ERP",
+        hourly_nav_title: "المبيعات بالساعة",
         brand_name: "Almoosa Retail Hub",
         brand_sub: "تشغيل الفروع والمبيعات",
         menu_caption: "القائمة الرئيسية",
@@ -1774,6 +1672,7 @@
         nav_sales_by_supplier: "المبيعات حسب المورد",
         nav_logout: "تسجيل الخروج",
         active_branch_prefix: "الفرع النشط:",
+        btn_back_analytics: "تحليلات المبيعات",
         status_ready: "تحليلات مبيعات الفرع",
         status_loading: "جاري تحضير بيانات مبيعات الفرع...",
         status_no_data: "لا توجد مبيعات مسجلة لهذا الفرع في الفترة المحددة",
@@ -1790,36 +1689,28 @@
         text_select_all: "تحديد الكل",
         kpi_total_sales: "إجمالي المبيعات (شامل الضريبة)",
         kpi_invoices_count: "عدد الفواتير المكتملة",
-        kpi_salesmen_count: "عدد البائعين",
-        section_salesmen_ranking: "ترتيب وأداء البائعين حسب الصنف",
+        kpi_salesmen_count: "عدد الساعات النشطة",
+        section_hourly_ranking: "تحليل المبيعات بالساعة وأداء البائعين",
         sort_by_label: "نوع الترتيب:",
         sort_dir_label: "اتجاه الترتيب:",
         sort_metric_qty: "بالكمية",
         sort_metric_hour: "ترتيب الساعات (9، 10..)",
-        btn_hourly_sales: "المبيعات بالساعة",
         sort_metric_sales: "بالقيمة",
         sort_asc: "تصاعدي",
         sort_desc: "تنازلي",
         sort_prefix: "ترتيب",
-        col_salesman: "البائع",
+        peak_hour_title: "أكثر ساعة مبيعاً في الفترة المحددة",
+        peak_badge: "ذروة المبيعات",
+        col_hour: "الساعة",
         col_invoices: "الفواتير",
         col_qty: "الكمية",
+        col_share: "النسبة من الإجمالي",
         col_grand_total: "الإجمالي (شامل الضريبة)",
         col_total: "الإجمالي",
-        btn_open_hourly_page: "المبيعات بالساعة",
-        btn_hourly: "مبيعات بالساعة",
-        btn_by_group: "حسب المجموعة",
-        hourly_title: "التفصيل بالساعة",
-        hourly_sub: "حسب وقت الترحيل",
-        group_title: "التفصيل بالمجموعة",
-        group_sub: "حسب تصنيف الصنف",
-        top_seller_badge: "الأول في المبيعات",
-        rank_label: "الترتيب",
         invoices_label: "الفواتير المشاركة:",
         qty_label: "الكمية:",
         grand_total_label: "الإجمالي:",
-        no_hourly: "لا توجد بيانات ساعات.",
-        no_group: "لا توجد بيانات مجموعات.",
+        btn_staff_sales: "تفاصيل البائعين والمجموعات",
         title_sidebar: "القائمة الجانبية",
         title_refresh: "تحديث البيانات",
         title_darkmode: "الوضع الليلي",
@@ -1827,7 +1718,8 @@
         pcs_unit: "قطعة"
       },
       en: {
-        page_title: "Sales Analytics - Almoosa ERP",
+        hourly_page_title: "Hourly Sales - Almoosa ERP",
+        hourly_nav_title: "Hourly Sales",
         brand_name: "Almoosa Retail Hub",
         brand_sub: "Branch & Sales Operations",
         menu_caption: "Main Menu",
@@ -1843,6 +1735,7 @@
         nav_sales_by_supplier: "Sales by Supplier",
         nav_logout: "Logout",
         active_branch_prefix: "Active Branch:",
+        btn_back_analytics: "Sales Analytics",
         status_ready: "Branch Sales Analytics",
         status_loading: "Loading branch sales analytics...",
         status_no_data: "No sales registered for this period.",
@@ -1859,36 +1752,28 @@
         text_select_all: "Select All",
         kpi_total_sales: "Total Grand Total (Incl. VAT)",
         kpi_invoices_count: "Completed Invoices Count",
-        kpi_salesmen_count: "Salesmen Count",
-        section_salesmen_ranking: "Salesmen Ranking & Performance (By Item)",
+        kpi_salesmen_count: "Active Hours Count",
+        section_hourly_ranking: "Hourly Sales & Salesmen Performance",
         sort_by_label: "Sort By:",
         sort_dir_label: "Sort Order:",
         sort_metric_qty: "By Qty",
         sort_metric_hour: "Hour Order (9, 10...)",
-        btn_hourly_sales: "Hourly Sales",
         sort_metric_sales: "By Value",
         sort_asc: "Ascending",
         sort_desc: "Descending",
         sort_prefix: "Sort",
-        col_salesman: "Salesman",
+        peak_hour_title: "Peak Sales Hour in Selected Period",
+        peak_badge: "Peak Hour",
+        col_hour: "Hour",
         col_invoices: "Invoices",
         col_qty: "Quantity",
+        col_share: "Share of Total",
         col_grand_total: "Grand Total (Incl. VAT)",
         col_total: "Total",
-        btn_open_hourly_page: "Hourly Sales",
-        btn_hourly: "Hourly Sales",
-        btn_by_group: "Sales by Group",
-        hourly_title: "Hourly Breakdown",
-        hourly_sub: "By Posting Time",
-        group_title: "Group Breakdown",
-        group_sub: "By Item Category",
-        top_seller_badge: "#1 Top Seller",
-        rank_label: "Rank",
         invoices_label: "Invoices Participated:",
         qty_label: "Quantity:",
         grand_total_label: "Grand Total:",
-        no_hourly: "No hourly data.",
-        no_group: "No group data.",
+        btn_staff_sales: "Salesmen & Groups Breakdown",
         title_sidebar: "Sidebar Menu",
         title_refresh: "Refresh Data",
         title_darkmode: "Dark Mode",
@@ -1896,7 +1781,8 @@
         pcs_unit: "pcs"
       },
       hi: {
-        page_title: "बिक्री विश्लेषण - अलमूसा ERP",
+        hourly_page_title: "घंटेवार बिक्री - अलमूसा ERP",
+        hourly_nav_title: "घंटेवार बिक्री",
         brand_name: "अलमूसा रिटेल हब",
         brand_sub: "शाखा संचालन और बिक्री",
         menu_caption: "मुख्य मेनू",
@@ -1912,6 +1798,7 @@
         nav_sales_by_supplier: "आपूर्तिकर्ता के अनुसार बिक्री",
         nav_logout: "लॉग आउट",
         active_branch_prefix: "सक्रिय शाखा:",
+        btn_back_analytics: "बिक्री विश्लेषण",
         status_ready: "शाखा बिक्री विश्लेषण",
         status_loading: "शाखा बिक्री डेटा लोड हो रहा है...",
         status_no_data: "चयनित अवधि में कोई बिक्री दर्ज नहीं हुई।",
@@ -1928,36 +1815,28 @@
         text_select_all: "सभी चुनें",
         kpi_total_sales: "कुल बिक्री (वैट सहित)",
         kpi_invoices_count: "पूर्ण चालान संख्या",
-        kpi_salesmen_count: "विक्रेता संख्या",
-        section_salesmen_ranking: "विक्रेता रैंकिंग और प्रदर्शन",
+        kpi_salesmen_count: "सक्रिय घंटे",
+        section_hourly_ranking: "घंटेवार बिक्री और विक्रेता प्रदर्शन",
         sort_by_label: "क्रम प्रकार:",
         sort_dir_label: "क्रम दिशा:",
         sort_metric_qty: "मात्रा अनुसार",
         sort_metric_hour: "समय क्रम (9, 10...)",
-        btn_hourly_sales: "घंटेवार बिक्री",
         sort_metric_sales: "मूल्य अनुसार",
         sort_asc: "आरोही",
         sort_desc: "अवरोही",
         sort_prefix: "क्रम",
-        col_salesman: "विक्रेता",
+        peak_hour_title: "चयनित अवधि में सर्वाधिक बिक्री का घंटा",
+        peak_badge: "शीर्ष घंटा",
+        col_hour: "घंटा",
         col_invoices: "चालान",
         col_qty: "मात्रा",
+        col_share: "कुल हिस्सा",
         col_grand_total: "कुल राशि (वैट सहित)",
         col_total: "कुल",
-        btn_open_hourly_page: "घंटेवार बिक्री",
-        btn_hourly: "घंटेवार बिक्री",
-        btn_by_group: "ग्रुप अनुसार",
-        hourly_title: "घंटेवार विवरण",
-        hourly_sub: "समय अनुसार",
-        group_title: "ग्रुप विवरण",
-        group_sub: "श्रेणी अनुसार",
-        top_seller_badge: "#1 शीर्ष विक्रेता",
-        rank_label: "रैंक",
         invoices_label: "चालान:",
         qty_label: "मात्रा:",
         grand_total_label: "कुल:",
-        no_hourly: "कोई घंटेवार डेटा नहीं।",
-        no_group: "कोई ग्रुप डेटा नहीं।",
+        btn_staff_sales: "विक्रेता और ग्रुप विवरण",
         title_sidebar: "साइडबार मेनू",
         title_refresh: "डेटा रीफ्रेश करें",
         title_darkmode: "डार्क मोड",
@@ -1965,7 +1844,8 @@
         pcs_unit: "नग"
       },
       ur: {
-        page_title: "سیلز اینالیٹکس - الموسیٰ ERP",
+        hourly_page_title: "گھنٹہ وار سیلز - الموسیٰ ERP",
+        hourly_nav_title: "گھنٹہ وار سیلز",
         brand_name: "الموسیٰ ریٹیل ہب",
         brand_sub: "برانچ آپریشنز اور سیلز",
         menu_caption: "مین مینو",
@@ -1981,6 +1861,7 @@
         nav_sales_by_supplier: "سپلائر کے مطابق سیلز",
         nav_logout: "لاگ آؤٹ",
         active_branch_prefix: "فعال برانچ:",
+        btn_back_analytics: "سیلز اینالیٹکس",
         status_ready: "برانچ سیلز اینالیٹکس",
         status_loading: "برانچ سیلز ڈیٹا لوڈ ہو رہا ہے...",
         status_no_data: "منتخب مدت میں کوئی سیلز ریکارڈ نہیں ہوئیں۔",
@@ -1997,36 +1878,28 @@
         text_select_all: "سب منتخب کریں",
         kpi_total_sales: "کل فروخت (ٹیکس سمیت)",
         kpi_invoices_count: "مکمل انوائسز",
-        kpi_salesmen_count: "سیلز مینز",
-        section_salesmen_ranking: "سیلز مین درجہ بندی اور کارکردگی",
+        kpi_salesmen_count: "فعال گھنٹے",
+        section_hourly_ranking: "گھنٹہ وار سیلز اور سیلز مین کارکردگی",
         sort_by_label: "ترتیب کی قسم:",
         sort_dir_label: "ترتیب کی سمت:",
         sort_metric_qty: "مقدار سے",
         sort_metric_hour: "گھنٹہ ترتیب (9، 10...)",
-        btn_hourly_sales: "گھنٹہ وار سیلز",
         sort_metric_sales: "رقم سے",
         sort_asc: "صعودی",
         sort_desc: "نزولی",
         sort_prefix: "ترتیب",
-        col_salesman: "سیلز مین",
+        peak_hour_title: "منتخب مدت میں سب سے زیادہ سیلز کا گھنٹہ",
+        peak_badge: "پیک گھنٹہ",
+        col_hour: "گھنٹہ",
         col_invoices: "انوائسز",
         col_qty: "مقدار",
+        col_share: "کل حصہ",
         col_grand_total: "کل رقم (ٹیکس سمیت)",
         col_total: "کل",
-        btn_open_hourly_page: "گھنٹہ وار سیلز",
-        btn_hourly: "گھنٹہ وار سیلز",
-        btn_by_group: "گروپ کے مطابق",
-        hourly_title: "گھنٹہ وار تفصیل",
-        hourly_sub: "وقت کے مطابق",
-        group_title: "گروپ تفصیل",
-        group_sub: "زمرہ کے مطابق",
-        top_seller_badge: "#1 ٹاپ سیلر",
-        rank_label: "درجہ",
         invoices_label: "انوائسز:",
         qty_label: "مقدار:",
         grand_total_label: "کل:",
-        no_hourly: "کوئی گھنٹہ وار ڈیٹا نہیں۔",
-        no_group: "کوئی گروپ ڈیٹا نہیں۔",
+        btn_staff_sales: "سیلز مین اور گروپ تفصیل",
         title_sidebar: "سائیڈ بار مینو",
         title_refresh: "ڈیٹا تازہ کریں",
         title_darkmode: "ڈارک موڈ",
@@ -2207,9 +2080,6 @@
       if (heroLabel) heroLabel.textContent = branchInfo.name;
     }
 
-
-
-
     function navigateToAnalytics(e) {
       if (e) e.preventDefault();
       const params = new URLSearchParams();
@@ -2218,7 +2088,6 @@
       const qs = params.toString();
       window.location.href = qs ? `./sales-analytics.html?${qs}` : './sales-analytics.html';
     }
-
 
     function handleLogout() {
       localStorage.removeItem('erp_user_email');
@@ -2521,7 +2390,7 @@
       const dirLabel = sortDirection === 'asc' ? t('sort_asc') : t('sort_desc');
       const triggerText = document.getElementById('sortTriggerText');
       if (triggerText) {
-        triggerText.textContent = `${t('sort_prefix')} ${metricLabel}: ${dirLabel}`;
+        triggerText.textContent = `${metricLabel}: ${dirLabel}`;
       }
     }
 
@@ -2538,6 +2407,25 @@
       updateSortUI();
       closeSortMenu();
       renderSalesmenAnalytics();
+    }
+
+    function extractHourSortKey(hourLabel) {
+      const str = String(hourLabel || '').trim();
+      const m24 = str.match(/\((\d{1,2}):00\)/);
+      if (m24) {
+        const h24 = parseInt(m24[1], 10);
+        if (!isNaN(h24)) return h24;
+      }
+      const m12 = str.match(/^(\d{1,2}):00\s*(AM|PM)/i);
+      if (m12) {
+        let h = parseInt(m12[1], 10);
+        const period = m12[2].toUpperCase();
+        if (period === 'AM' && h === 12) h = 0;
+        if (period === 'PM' && h < 12) h += 12;
+        return h;
+      }
+      const mPlain = str.match(/^(\d{1,2}):00/);
+      return mPlain ? parseInt(mPlain[1], 10) : 999;
     }
 
     function compareSalesmenBySortMode(a, b) {
@@ -2926,8 +2814,6 @@
         });
       });
 
-
-
       branchInvoices.forEach(inv => {
         if (!invoicesWithItems.has(inv.name)) {
           let hourStr = "Unknown Hour";
@@ -2979,7 +2865,7 @@
         salesmenContainer.innerHTML = `<div class="status-msg">${t('status_loading')}</div>`;
       }
       if (tbody) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:24px;">${t('status_loading')}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:24px;">${t('status_loading')}</td></tr>`;
       }
 
       try {
@@ -3101,44 +2987,6 @@
     function getSelectedSalesmen() {
       const items = Array.from(document.querySelectorAll('#salesmanContent input[data-role="salesman-item"]'));
       return items.filter(cb => cb.checked).map(cb => cb.value);
-    }
-
-    function extractHourSortKey(hourLabel) {
-      const str = String(hourLabel || '').trim();
-      const m24 = str.match(/\((\d{1,2}):00\)/);
-      if (m24) {
-        const h24 = parseInt(m24[1], 10);
-        if (!isNaN(h24)) return h24;
-      }
-      const m12 = str.match(/^(\d{1,2}):00\s*(AM|PM)/i);
-      if (m12) {
-        let h = parseInt(m12[1], 10);
-        const period = m12[2].toUpperCase();
-        if (period === 'AM' && h === 12) h = 0;
-        if (period === 'PM' && h < 12) h += 12;
-        return h;
-      }
-      const mPlain = str.match(/^(\d{1,2}):00/);
-      return mPlain ? parseInt(mPlain[1], 10) : 999;
-    }
-
-    function extractHourSortKey(hourLabel) {
-      const str = String(hourLabel || '').trim();
-      const m24 = str.match(/\((\d{1,2}):00\)/);
-      if (m24) {
-        const h24 = parseInt(m24[1], 10);
-        if (!isNaN(h24)) return h24;
-      }
-      const m12 = str.match(/^(\d{1,2}):00\s*(AM|PM)/i);
-      if (m12) {
-        let h = parseInt(m12[1], 10);
-        const period = m12[2].toUpperCase();
-        if (period === 'AM' && h === 12) h = 0;
-        if (period === 'PM' && h < 12) h += 12;
-        return h;
-      }
-      const mPlain = str.match(/^(\d{1,2}):00/);
-      return mPlain ? parseInt(mPlain[1], 10) : 999;
     }
 
     function renderSalesmenAnalytics() {

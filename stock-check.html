@@ -1,477 +1,1872 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" id="html-root">
+<html lang="ar" dir="rtl" id="htmlRoot">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Almoosa Trading - Stock Check</title>
+  <script>
+    if (location.protocol === "http:" || location.protocol === "https:") {
+      var l = document.createElement("link");
+      l.rel = "manifest";
+      l.href = "./manifest.json";
+      document.head.appendChild(l);
+    }
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title data-i18n="pageHeaderTitle">فحص المخزون - الموسى ERP</title>
+  <meta name="theme-color" content="#041536">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-    <!-- PWA & Mobile App Settings -->
-    <link rel="manifest" href="./manifest.json">
-    <meta name="theme-color" content="#0f172a">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --navy-sidebar: #05183b;
+      --navy-sidebar-end: #0b2b69;
+      --navy-topbar: #041536;
+      --navy-topbar-end: #09275e;
+      --blue-primary: #1d74ff;
+      --blue-accent: #0644c7;
+      --bg-body: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --border: #d5e2f2;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(9, 21, 38, 0.06);
+      --sidebar-w: 256px;
+    }
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
-    <style> body { font-family: 'Inter', 'Cairo', sans-serif; } </style>
+    [data-theme="dark"] {
+      --bg-body: #071124;
+      --bg-card: #10203d;
+      --bg-subtle: #16294d;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --border: #233b69;
+      --shadow: 0 8px 24px rgba(2, 8, 23, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Cairo', 'Inter', 'Noto Sans Devanagari', 'Noto Nastaliq Urdu', sans-serif;
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-weight: 800;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      zoom: 0.9;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    html[lang="ur"] body {
+      font-family: 'Noto Nastaliq Urdu', 'Cairo', sans-serif;
+    }
+
+    html[lang="hi"] body {
+      font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+    }
+
+    .app-content-wrapper main,
+    .app-content-wrapper main *:not(.image-diagonal-ribbon):not(.btn-blue-primary):not(.hero-branch-banner):not(.stock-table thead):not(.stock-table thead *) {
+      font-weight: 800;
+    }
+
+    .app-content-wrapper main h1,
+    .app-content-wrapper main h2,
+    .app-content-wrapper main h3,
+    .app-content-wrapper main h4 {
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .app-layout {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      inset-inline-start: 0;
+      width: var(--sidebar-w);
+      background: linear-gradient(180deg, var(--navy-sidebar) 0%, var(--navy-sidebar-end) 100%);
+      color: #dbeafe;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      border-inline-end: 1px solid rgba(255, 255, 255, 0.1);
+      transition: transform 0.25s ease, width 0.25s ease;
+      box-shadow: 4px 0 20px rgba(4, 21, 54, 0.25);
+    }
+
+    .sidebar-brand-header {
+      height: 60px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      background: rgba(4, 21, 54, 0.65);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+
+    .brand-logo-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1d74ff 0%, #0644c7 100%);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(29, 116, 255, 0.4);
+    }
+
+    .brand-text-group .brand-name {
+      font-size: 14px;
+      font-weight: 900;
+      color: #ffffff;
+      display: block;
+      line-height: 1.2;
+    }
+
+    .brand-text-group .brand-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #93c5fd;
+      display: block;
+      margin-top: 1px;
+    }
+
+    .sidebar-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px;
+    }
+
+    .sidebar-scroll-area::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .sidebar-scroll-area::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+    }
+
+    .nav-section-caption {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #93c5fd;
+      padding: 12px 12px 6px;
+      letter-spacing: 0.3px;
+    }
+
+    .nav-item {
+      margin-bottom: 4px;
+    }
+
+    .nav-link-btn,
+    .nav-accordion-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-left i {
+      width: 18px;
+      text-align: center;
+      font-size: 13.5px;
+      color: #93c5fd;
+    }
+
+    .nav-link-btn:hover,
+    .nav-accordion-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .nav-link-btn.active {
+      background: #1d74ff;
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(29, 116, 255, 0.38);
+    }
+
+    .nav-link-btn.active .nav-left i {
+      color: #ffffff;
+    }
+
+    .chevron-icon {
+      font-size: 10px;
+      color: #93c5fd;
+      transition: transform 0.2s ease;
+    }
+
+    .nav-item.open > .nav-accordion-btn .chevron-icon {
+      transform: rotate(-90deg);
+    }
+
+    html[dir="ltr"] .nav-item.open > .nav-accordion-btn .chevron-icon {
+      transform: rotate(90deg);
+    }
+
+    .submenu {
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 4px;
+      margin-bottom: 8px;
+      padding-inline-start: 12px;
+      border-inline-start: 1.5px solid rgba(147, 197, 253, 0.25);
+      margin-inline-start: 16px;
+    }
+
+    .nav-item.open > .submenu {
+      display: flex;
+    }
+
+    .submenu a {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7.5px 10px;
+      border-radius: 9px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .submenu a:hover {
+      background: rgba(29, 116, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .submenu a.active {
+      background: rgba(29, 116, 255, 0.28);
+      color: #ffffff;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+    }
+
+    .submenu a i {
+      font-size: 6px;
+      color: #60a5fa;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 15, 38, 0.6);
+      z-index: 115;
+      backdrop-filter: blur(2px);
+    }
+
+    .sidebar-backdrop.active {
+      display: block;
+    }
+
+    /* Topbar */
+    .app-topbar {
+      position: fixed;
+      top: 0;
+      inset-inline-start: var(--sidebar-w);
+      inset-inline-end: 0;
+      height: 60px;
+      background: linear-gradient(90deg, var(--navy-topbar) 0%, var(--navy-topbar-end) 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-inline: 18px;
+      z-index: 100;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 4px 16px rgba(4, 21, 54, 0.18);
+      transition: inset-inline-start 0.25s ease;
+    }
+
+    .topbar-left-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .topbar-title-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar-main-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-sub-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #93c5fd;
+      margin-top: 1px;
+    }
+
+    .topbar-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .topbar-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 13.5px;
+    }
+
+    .topbar-btn:hover {
+      background: #1d74ff;
+      border-color: #60a5fa;
+    }
+
+    .lang-select-top {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      height: 36px;
+      padding-inline: 10px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .lang-select-top option {
+      background: #05183b;
+      color: #ffffff;
+    }
+
+    /* Main Content Wrapper */
+    .app-content-wrapper {
+      flex: 1;
+      margin-inline-start: var(--sidebar-w);
+      margin-top: 60px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: margin-inline-start 0.25s ease;
+    }
+
+    @media (min-width: 1024px) {
+      .app-layout.sidebar-collapsed .sidebar {
+        transform: translateX(100%);
+      }
+      html[dir="ltr"] .app-layout.sidebar-collapsed .sidebar {
+        transform: translateX(-100%);
+      }
+      .app-layout.sidebar-collapsed .app-topbar,
+      .app-layout.sidebar-collapsed .app-content-wrapper {
+        inset-inline-start: 0;
+        margin-inline-start: 0;
+      }
+      .sidebar-backdrop {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 1023.98px) {
+      .sidebar {
+        transform: translateX(100%);
+      }
+      html[dir="ltr"] .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.mobile-open {
+        transform: translateX(0) !important;
+      }
+      .app-topbar {
+        inset-inline-start: 0 !important;
+        padding-inline: 12px;
+      }
+      .app-content-wrapper {
+        margin-inline-start: 0 !important;
+      }
+    }
+
+    .app-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .surface-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 10px 28px rgba(4, 21, 54, 0.08);
+      color: var(--text-main);
+    }
+
+    [data-theme="dark"] .surface-card {
+      box-shadow: 0 12px 30px rgba(2, 8, 23, 0.55);
+    }
+
+    .hero-branch-banner {
+      background: linear-gradient(135deg, #041536 0%, #092c6e 52%, #1d74ff 100%);
+      color: #ffffff;
+      border: 1.5px solid rgba(147, 197, 253, 0.4);
+      border-radius: 20px;
+      box-shadow: 0 16px 34px -8px rgba(6, 68, 199, 0.38);
+    }
+
+    .btn-blue-primary {
+      background: linear-gradient(135deg, #2580ff 0%, #0644c7 100%);
+      color: #ffffff;
+      border: 1px solid rgba(147, 197, 253, 0.45);
+      box-shadow: 0 8px 18px rgba(29, 116, 255, 0.34);
+    }
+
+    .btn-blue-primary:hover {
+      background: linear-gradient(135deg, #1d74ff 0%, #043299 100%);
+      transform: translateY(-1px);
+    }
+
+    .subtle-panel {
+      background: linear-gradient(180deg, #ffffff 0%, #f4f8fd 100%);
+      border: 1.5px solid #cbdcf2;
+      color: var(--text-main);
+      box-shadow: 0 4px 14px rgba(9, 44, 110, 0.05);
+    }
+
+    [data-theme="dark"] .subtle-panel {
+      background: linear-gradient(180deg, #132547 0%, #0d1c38 100%);
+      border: 1.5px solid #264275;
+      box-shadow: 0 6px 18px rgba(2, 8, 23, 0.4);
+    }
+
+    .data-cell-card {
+      position: relative;
+      background: rgba(23, 37, 84, 0.72);
+      border: 1px solid rgba(29, 78, 216, 0.6);
+      border-radius: 12px;
+      color: #ffffff;
+      box-shadow: inset 0 2px 6px rgba(2, 8, 23, 0.35);
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .data-cell-card:hover {
+      background: rgba(30, 58, 138, 0.85);
+      border-color: #22d3ee;
+      transform: translateY(-1px);
+    }
+
+    .card-accent-emerald {
+      border-color: rgba(16, 185, 129, 0.6);
+    }
+
+    .card-accent-amber {
+      border-color: rgba(245, 158, 11, 0.6);
+    }
+
+    .card-label-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #93c5fd !important;
+      margin-bottom: 4px;
+    }
+
+    .chip-emerald {
+      color: #6ee7b7 !important;
+    }
+
+    .chip-amber {
+      color: #fcd34d !important;
+    }
+
+    .chip-indigo {
+      color: #93c5fd !important;
+    }
+
+    .card-value-text {
+      display: block;
+      font-weight: 800;
+      color: #ffffff !important;
+      line-height: 1.35;
+    }
+
+    .val-emerald {
+      color: #6ee7b7 !important;
+      font-weight: 900 !important;
+    }
+
+    .val-amber {
+      color: #fde68a !important;
+      font-weight: 900 !important;
+    }
+
+    .val-cyan {
+      color: #67e8f9 !important;
+      font-weight: 800 !important;
+    }
+
+    /* Search Toolbar matching stock-check_2.html slate/indigo palette */
+    .search-toolbar-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    [data-theme="dark"] .search-toolbar-box {
+      background: #132547;
+      border-color: #264275;
+    }
+
+    .search-method-label {
+      color: #0f172a !important;
+      font-weight: 900 !important;
+    }
+
+    .search-method-label i {
+      color: #0644c7 !important;
+    }
+
+    [data-theme="dark"] .search-method-label {
+      color: #ffffff !important;
+      font-weight: 900 !important;
+    }
+
+    [data-theme="dark"] .search-method-label i {
+      color: #67e8f9 !important;
+    }
+
+    .search-mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    [data-theme="dark"] .search-mode-pill {
+      color: #e2e8f0;
+    }
+
+    .pro-search-input {
+      width: 100%;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .pro-search-input::placeholder {
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .pro-search-input:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.35);
+    }
+
+    [data-theme="dark"] .pro-search-input {
+      background: #0b1933;
+      color: #f8fafc;
+      border-color: #2b477a;
+    }
+
+    .pro-btn-scan {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    .pro-btn-scan:hover {
+      background: #047857;
+    }
+
+    .pro-btn-search {
+      background: #4f46e5;
+      color: #ffffff;
+    }
+
+    .pro-btn-search:hover {
+      background: #4338ca;
+    }
+
+    .text-theme-main {
+      color: var(--text-main) !important;
+      font-weight: 800 !important;
+    }
+
+    .text-theme-muted {
+      color: var(--text-muted) !important;
+      font-weight: 800 !important;
+    }
+
+    .stock-table-wrap {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      overflow-x: auto;
+    }
+
+    .stock-table thead {
+      background: #05183b;
+      color: #ffffff;
+    }
+
+    .stock-table tbody tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stock-table tbody tr:hover {
+      background: rgba(29, 116, 255, 0.06);
+    }
+
+    .pill-qty-active {
+      background: rgba(16, 185, 129, 0.16);
+      color: #065f46;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      font-weight: 900;
+    }
+
+    [data-theme="dark"] .pill-qty-active {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+
+    .image-box-container {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .image-diagonal-ribbon {
+      position: absolute;
+      top: 22px;
+      right: -50px;
+      width: 200px;
+      padding: 7px 0;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transform: rotate(35deg);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+      pointer-events: none;
+      z-index: 20;
+      line-height: 1.1;
+    }
+
+    .image-diagonal-ribbon .ribbon-title {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .image-diagonal-ribbon .ribbon-pct {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 900;
+      line-height: 1.15;
+      margin-top: 2px;
+      opacity: 0.96;
+    }
+
+    @media (min-width: 640px) {
+      .image-diagonal-ribbon {
+        top: 26px;
+        right: -54px;
+        width: 224px;
+        padding: 8px 0;
+        font-size: 15px;
+      }
+
+      .image-diagonal-ribbon .ribbon-title {
+        font-size: 16px;
+      }
+
+      .image-diagonal-ribbon .ribbon-pct {
+        font-size: 12.5px;
+      }
+    }
+
+    .ribbon-original {
+      background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+      color: #ffffff;
+      border-top: 1px solid rgba(255, 255, 255, 0.45);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+    }
+
+    .ribbon-markdown {
+      background: linear-gradient(135deg, #f97316 0%, #dc2626 100%);
+      color: #ffffff;
+      border-top: 1px solid rgba(255, 255, 255, 0.45);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: var(--bg-subtle);
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(29, 116, 255, 0.35);
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #1d74ff;
+    }
+  </style>
 </head>
-<body class="bg-slate-100 min-h-screen flex flex-col justify-between text-slate-800">
-
-    <!-- Header -->
-    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
-            <a href="./index.html" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">
-                <i class="fa-solid fa-arrow-right"></i> <span data-i18n="backToMain">Back to Main</span>
-            </a>
-            <div class="flex items-center gap-3">
-                <select id="lang-selector" onchange="changeLanguage(this.value)" class="bg-slate-800 text-indigo-300 border border-slate-700 px-2.5 py-1 rounded-lg text-xs font-bold focus:outline-none cursor-pointer">
-                    <option value="en">English</option>
-                    <option value="ar">العربية</option>
-                    <option value="hi">हिन्दी</option>
-                    <option value="ur">اردو</option>
-                </select>
-                <span class="font-extrabold text-sm sm:text-base tracking-wide">Stock Check Portal</span>
-            </div>
+<body data-theme="light" class="min-h-screen antialiased">
+  <div class="app-layout" id="appLayout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebarMenu">
+      <div class="sidebar-brand-header">
+        <div class="brand-logo-icon"><i class="fa-solid fa-layer-group"></i></div>
+        <div class="brand-text-group">
+          <span class="brand-name" data-i18n="brand_name">Almoosa Retail Hub</span>
+          <span class="brand-sub" data-i18n="brand_sub">تشغيل الفروع والمبيعات</span>
         </div>
+      </div>
+
+      <div class="sidebar-scroll-area">
+        <div class="nav-section-caption" data-i18n="menu_caption">القائمة الرئيسية</div>
+
+        <div class="nav-item">
+          <a href="./index.html" class="nav-link-btn">
+            <span class="nav-left">
+              <i class="fa-solid fa-house"></i>
+              <span data-i18n="nav_dashboard">الشاشة الرئيسية</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="nav-item">
+          <a href="./stock-check.html" class="nav-link-btn active">
+            <span class="nav-left">
+              <i class="fa-solid fa-barcode"></i>
+              <span data-i18n="nav_stock_check">فحص المخزون</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="nav-item">
+          <a href="./branch-stock-check.html" class="nav-link-btn">
+            <span class="nav-left">
+              <i class="fa-solid fa-boxes-stacked"></i>
+              <span data-i18n="nav_branch_stock">مخزون الفرع</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="nav-item">
+          <a href="./pending-transfers.html" class="nav-link-btn">
+            <span class="nav-left">
+              <i class="fa-solid fa-boxes-packing"></i>
+              <span data-i18n="nav_transfers">التحويلات</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="nav-item">
+          <a href="./material-requests.html" class="nav-link-btn">
+            <span class="nav-left">
+              <i class="fa-solid fa-clipboard-check"></i>
+              <span data-i18n="nav_requests">الطلبات</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="nav-section-caption" data-i18n="sales_reports_heading">تقارير المبيعات</div>
+
+        <div class="nav-item open">
+          <button type="button" class="nav-accordion-btn">
+            <span class="nav-left">
+              <i class="fa-solid fa-chart-column"></i>
+              <span data-i18n="sales_reports_heading">تقارير المبيعات</span>
+            </span>
+            <i class="fa-solid fa-chevron-left chevron-icon"></i>
+          </button>
+          <div class="submenu">
+            <a href="./sales-analytics.html">
+              <i class="fa-solid fa-circle"></i>
+              <span data-i18n="nav_daily_branch_sales">تحليلات المبيعات</span>
+            </a>
+            <a href="./sales-by-group.html">
+              <i class="fa-solid fa-circle"></i>
+              <span data-i18n="nav_sales_by_group">المبيعات حسب المجموعة</span>
+            </a>
+            <a href="./sales-by-supplier.html">
+              <i class="fa-solid fa-circle"></i>
+              <span data-i18n="nav_sales_by_supplier">المبيعات حسب المورد</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="nav-section-caption" data-i18n="support_caption">الحساب والنظام</div>
+        <div class="nav-item">
+          <button type="button" class="nav-link-btn" onclick="handleLogout()">
+            <span class="nav-left">
+              <i class="fa-solid fa-right-from-bracket" style="color:#f87171;"></i>
+              <span data-i18n="nav_logout">تسجيل الخروج</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+
+    <!-- Topbar -->
+    <header class="app-topbar">
+      <div class="topbar-left-group">
+        <button type="button" class="topbar-btn" id="sidebarToggleBtn" onclick="toggleSidebar()" data-i18n-title="title_sidebar" title="القائمة الجانبية" aria-label="Toggle Sidebar">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="topbar-title-group">
+          <div class="topbar-main-title" data-i18n="pageHeaderTitle">فحص المخزون</div>
+          <div class="topbar-sub-badge">
+            <i class="fa-solid fa-warehouse"></i>
+            <span data-i18n="allBranchesBadge">جميع الفروع والمستودعات</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right-actions">
+        <a href="./index.html" class="topbar-btn" data-i18n-title="backToMain" title="العودة للقائمة الرئيسية" style="text-decoration:none;">
+          <i class="fa-solid fa-house"></i>
+        </a>
+        <select id="lang-selector" class="lang-select-top" onchange="changeLanguage(this.value)" aria-label="Language Selector">
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+          <option value="ur">اردو</option>
+        </select>
+        <button type="button" class="topbar-btn" id="darkModeToggleBtn" data-i18n-title="title_darkmode" title="الوضع الليلي" aria-label="Toggle Dark Mode">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        <button type="button" class="topbar-btn" id="fullscreenBtn" data-i18n-title="title_fullscreen" title="ملء الشاشة" aria-label="Toggle Fullscreen">
+          <i class="fa-solid fa-expand"></i>
+        </button>
+      </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="max-w-7xl mx-auto px-3 sm:px-4 py-6 flex-grow w-full space-y-4">
-        <div class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <h2 class="text-base sm:text-xl font-bold text-slate-800 flex items-center gap-2">🔍 <span data-i18n="stockCheckTitle">Stock Check & Barcode Search</span></h2>
+    <!-- Main Content & Footer Wrapper -->
+    <div class="app-content-wrapper">
+      <main class="app-shell px-3 sm:px-5 py-5 flex-grow w-full space-y-4">
 
-            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 flex items-center gap-4">
-                <span data-i18n="searchMethod">Search Method:</span>
-                <label class="flex items-center gap-1 cursor-pointer">
-                    <input type="radio" name="search_type" value="item" checked onchange="updateSearchPlaceholder()" class="text-indigo-600">
-                    <span data-i18n="itemCodeUpc">Item Code / UPC</span>
-                </label>
-                <label class="flex items-center gap-1 cursor-pointer">
-                    <input type="radio" name="search_type" value="model" onchange="updateSearchPlaceholder()" class="text-indigo-600">
-                    <span data-i18n="modelName">Model</span>
-                </label>
+        <!-- Hero Banner -->
+        <section class="hero-branch-banner px-4 py-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 text-white flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-barcode text-sm"></i>
+            </div>
+            <div class="min-w-0">
+              <span class="text-[11px] font-black text-[#dbeafe] block leading-tight" data-i18n="stockPortalSubtitle">
+                Almoosa Retail Hub - Stock Check Portal
+              </span>
+              <span class="text-xs sm:text-sm font-black text-white truncate block" data-i18n="stockCheckTitle">
+                فحص المخزون والباركود
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-black px-3 py-1.5 rounded-full bg-emerald-500/20 text-[#d1fae5] border border-emerald-300/40">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span data-i18n="allBranchesBadge">جميع الفروع والمستودعات</span>
+            </span>
+          </div>
+        </section>
+
+        <!-- Search & Stock Workspace -->
+        <section id="search-workspace" class="surface-card p-4 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4" style="border-bottom: 1px solid var(--border);">
+            <div>
+              <h2 class="text-base sm:text-xl font-black text-theme-main flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl btn-blue-primary text-white flex items-center justify-center text-xs">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                </span>
+                <span data-i18n="stockCheckTitle">فحص المخزون والباركود</span>
+              </h2>
+            </div>
+          </div>
+
+          <!-- Professional Search Toolbar -->
+          <div class="search-toolbar-box space-y-3">
+            <!-- Search Method Selector -->
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="search-method-label text-xs sm:text-sm font-black inline-flex items-center gap-1.5" data-i18n="searchMethod">
+                <i class="fa-solid fa-sliders"></i>
+                طريقة البحث:
+              </span>
+              <label class="search-mode-pill">
+                <input type="radio" name="search_type" value="item" checked onchange="updateSearchPlaceholder()" class="accent-sky-400 cursor-pointer">
+                <span data-i18n="itemCodeUpc">كود المنتج / UPC</span>
+              </label>
+              <label class="search-mode-pill">
+                <input type="radio" name="search_type" value="model" onchange="updateSearchPlaceholder()" class="accent-sky-400 cursor-pointer">
+                <span data-i18n="modelName">الموديل (Model)</span>
+              </label>
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-2">
-                <input type="text" id="stock-search-input" onkeypress="handleKeyPress(event)" placeholder="Enter item code, barcode or UPC..." class="flex-grow border border-slate-300 px-3.5 py-2 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <div class="flex gap-2">
-                    <button onclick="toggleScanner()" class="bg-emerald-600 text-white px-3.5 py-2 rounded-xl font-bold text-xs hover:bg-emerald-700 transition flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-camera"></i> <span data-i18n="cameraScan">Camera Scan</span>
-                    </button>
-                    <button onclick="fetchStockData()" class="bg-indigo-600 text-white px-5 py-2 rounded-xl font-bold text-xs hover:bg-indigo-700 transition flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="searchBtn">Search</span>
-                    </button>
-                </div>
+            <!-- Search Input & Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <div class="relative flex-grow">
+                <input
+                  type="text"
+                  id="stock-search-input"
+                  onkeypress="handleKeyPress(event)"
+                  placeholder="Enter item code, barcode or UPC..."
+                  class="pro-search-input"
+                >
+              </div>
+              <div class="flex gap-2 shrink-0">
+                <button onclick="toggleScanner()" class="pro-btn-scan active:scale-[0.99] px-4 py-2.5 rounded-xl font-extrabold text-xs transition flex items-center justify-center gap-2 cursor-pointer">
+                  <i class="fa-solid fa-camera"></i>
+                  <span data-i18n="cameraScan">المسح بالكاميرا</span>
+                </button>
+                <button onclick="fetchStockData()" class="pro-btn-search active:scale-[0.99] px-5 py-2.5 rounded-xl font-extrabold text-xs transition flex items-center justify-center gap-2 cursor-pointer">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <span data-i18n="searchBtn">بحث</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Camera Barcode Scanner Container -->
+          <div id="scanner-container-box" class="hidden p-4 rounded-2xl text-center space-y-3 shadow-inner" style="background: #041536; border: 1px solid rgba(147, 197, 253, 0.25);">
+            <div class="flex justify-between items-center text-white px-1">
+              <span class="text-xs font-black flex items-center gap-2">
+                <i class="fa-solid fa-camera text-emerald-400"></i>
+                <span>Point camera at barcode or UPC</span>
+              </span>
+              <button onclick="toggleScanner()" class="text-xs font-black transition cursor-pointer px-3 py-1 rounded-lg" style="background: rgba(248, 113, 113, 0.16); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.35);">
+                Close
+              </button>
+            </div>
+            <div id="reader" class="w-full max-w-md mx-auto overflow-hidden rounded-xl" style="border: 1px solid rgba(147, 197, 253, 0.25);"></div>
+          </div>
+
+          <!-- Product Details Box -->
+          <div id="stock-details" class="hidden my-3 p-3.5 sm:p-5 bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white rounded-2xl shadow-lg border border-blue-700/50 space-y-3">
+            <div class="flex items-center justify-between border-b border-blue-700/50 pb-2.5">
+              <h3 class="text-xs sm:text-base font-bold flex items-center gap-1.5 text-blue-200" id="details-title">
+                <i class="fa-solid fa-box-open text-blue-400"></i>
+                <span>Product Basic Details</span>
+              </h3>
+              <span id="item-code-badge" class="bg-blue-800/80 text-blue-200 text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full font-mono font-semibold border border-blue-600"></span>
             </div>
 
-            <div id="scanner-container-box" class="hidden bg-slate-900 p-4 rounded-2xl border border-slate-700 text-center space-y-3">
-                <div class="flex justify-between items-center text-white px-2">
-                    <span class="text-xs font-bold"><i class="fa-solid fa-camera text-emerald-400"></i> Point camera at barcode or UPC</span>
-                    <button onclick="toggleScanner()" class="text-red-400 hover:text-red-300 text-xs font-bold">Close</button>
-                </div>
-                <div id="reader" class="w-full max-w-md mx-auto overflow-hidden rounded-xl"></div>
+            <div class="grid grid-cols-2 gap-2" id="item-info-grid"></div>
+
+            <div id="item-variants-container" class="hidden pt-2.5 border-t border-blue-700/50">
+              <span class="text-blue-300 block text-[11px] mb-2 font-semibold">
+                <i class="fa-solid fa-layer-group text-blue-400"></i> Available Variants for this Model:
+              </span>
+              <div id="item-variants-list" class="flex flex-wrap gap-1.5"></div>
             </div>
+          </div>
 
-            <!-- Product Details Box -->
-            <div id="stock-details" class="hidden my-3 p-3.5 sm:p-5 bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white rounded-2xl shadow-lg border border-blue-700/50 space-y-3">
-                <div class="flex items-center justify-between border-b border-blue-700/50 pb-2.5">
-                    <h3 class="text-xs sm:text-base font-bold flex items-center gap-1.5 text-blue-200" id="details-title">
-                        <i class="fa-solid fa-box-open text-blue-400"></i> Product Basic Details
-                    </h3>
-                    <span id="item-code-badge" class="bg-blue-800/80 text-blue-200 text-[11px] sm:text-xs px-2 py-0.5 rounded-full font-mono font-semibold border border-blue-600"></span>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2" id="item-info-grid"></div>
-
-                <div id="item-variants-container" class="hidden pt-2.5 border-t border-blue-700/50">
-                    <span class="text-blue-300 block text-[11px] mb-2 font-semibold">
-                        <i class="fa-solid fa-layer-group text-blue-400"></i> Available Variants for this Model:
-                    </span>
-                    <div id="item-variants-list" class="flex flex-wrap gap-1.5"></div>
-                </div>
+          <!-- Stock Results Container -->
+          <div id="stock-results" class="pt-1 overflow-x-auto custom-scrollbar">
+            <div class="subtle-panel border-dashed rounded-2xl p-6 text-center">
+              <p class="text-theme-main text-xs sm:text-sm font-black" data-i18n="initialPrompt">
+                أدخل كود المنتج أو الباركود أو امسحه بالكاميرا لعرض بيانات الصنف وأرصدة الفروع.
+              </p>
             </div>
+          </div>
+        </section>
+      </main>
 
-            <div id="stock-results" class="mt-4 overflow-x-auto">
-                <p class="text-slate-400 text-xs sm:text-sm">Enter item code, UPC or scan it with camera to view product details and branch balances.</p>
-            </div>
+      <!-- Footer -->
+      <footer class="py-3.5 text-center text-xs font-black text-theme-main" style="background: var(--bg-card); border-top: 1px solid var(--border);">
+        <div class="app-shell px-4">
+          Almoosa Trading Integration &copy; 2026
         </div>
-    </main>
+      </footer>
+    </div>
+  </div>
 
-    <footer class="bg-white border-t border-slate-200 py-3 text-center text-xs text-slate-400">
-        Almoosa Trading Integration &copy; 2026
-    </footer>
+  <script>
+    const SERVER_URL = "https://87-237-225-155.nip.io";
+    const API_KEY = "6f039a5a6130b79";
+    const API_SECRET = "9e6d920a8fda252";
 
-    <script>
-        const SERVER_URL = "https://87-237-225-155.nip.io";
-        const API_KEY = "6f039a5a6130b79";
-        const API_SECRET = "9e6d920a8fda252";
+    const authHeaders = {
+      "Authorization": `token ${API_KEY}:${API_SECRET}`,
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    };
 
-        const authHeaders = {
-            "Authorization": `token ${API_KEY}:${API_SECRET}`,
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-        };
+    const I18N = {
+      ar: {
+        brand_name: "Almoosa Retail Hub",
+        brand_sub: "تشغيل الفروع والمبيعات",
+        menu_caption: "القائمة الرئيسية",
+        sales_reports_heading: "تقارير المبيعات",
+        support_caption: "الحساب والنظام",
+        nav_dashboard: "الشاشة الرئيسية",
+        nav_stock_check: "فحص المخزون",
+        nav_branch_stock: "مخزون الفرع",
+        nav_transfers: "التحويلات",
+        nav_requests: "الطلبات",
+        nav_daily_branch_sales: "تحليلات المبيعات",
+        nav_sales_by_group: "المبيعات حسب المجموعة",
+        nav_sales_by_supplier: "المبيعات حسب المورد",
+        nav_logout: "تسجيل الخروج",
+        backToMain: "العودة للقائمة الرئيسية",
+        pageHeaderTitle: "فحص المخزون",
+        stockPortalSubtitle: "Almoosa Retail Hub - بوابة فحص المخزون",
+        allBranchesBadge: "جميع الفروع والمستودعات",
+        stockCheckTitle: "فحص المخزون والباركود",
+        searchMethod: "طريقة البحث:",
+        itemCodeUpc: "كود المنتج / UPC",
+        modelName: "الموديل (Model)",
+        cameraScan: "المسح بالكاميرا",
+        searchBtn: "بحث",
+        initialPrompt: "أدخل كود المنتج أو الباركود أو امسحه بالكاميرا لعرض بيانات الصنف وأرصدة الفروع.",
+        title_sidebar: "القائمة الجانبية",
+        title_darkmode: "الوضع الليلي",
+        title_fullscreen: "ملء الشاشة"
+      },
+      en: {
+        brand_name: "Almoosa Retail Hub",
+        brand_sub: "Branch & Sales Operations",
+        menu_caption: "Main Menu",
+        sales_reports_heading: "Sales Reports",
+        support_caption: "Account & System",
+        nav_dashboard: "Main Screen",
+        nav_stock_check: "Stock Check",
+        nav_branch_stock: "Branch Stock",
+        nav_transfers: "Pending Transfers",
+        nav_requests: "Material Requests",
+        nav_daily_branch_sales: "Sales Analytics",
+        nav_sales_by_group: "Sales by Group",
+        nav_sales_by_supplier: "Sales by Supplier",
+        nav_logout: "Logout",
+        backToMain: "Back to Main",
+        pageHeaderTitle: "Stock Check",
+        stockPortalSubtitle: "Almoosa Retail Hub - Stock Check Portal",
+        allBranchesBadge: "All Branches & Warehouses",
+        stockCheckTitle: "Stock Check & Barcode Search",
+        searchMethod: "Search Method:",
+        itemCodeUpc: "Item Code / UPC",
+        modelName: "Model",
+        cameraScan: "Camera Scan",
+        searchBtn: "Search",
+        initialPrompt: "Enter item code, UPC or scan it with camera to view product details and branch balances.",
+        title_sidebar: "Sidebar Menu",
+        title_darkmode: "Dark Mode",
+        title_fullscreen: "Toggle Fullscreen"
+      },
+      hi: {
+        brand_name: "अलमूसा रिटेल हब",
+        brand_sub: "शाखा संचालन और बिक्री",
+        menu_caption: "मुख्य मेनू",
+        sales_reports_heading: "बिक्री रिपोर्ट",
+        support_caption: "खाता और सिस्टम",
+        nav_dashboard: "मुख्य स्क्रीन",
+        nav_stock_check: "स्टॉक जांच",
+        nav_branch_stock: "शाखा स्टॉक",
+        nav_transfers: "स्थानांतरण",
+        nav_requests: "अनुरोध",
+        nav_daily_branch_sales: "बिक्री विश्लेषण",
+        nav_sales_by_group: "ग्रुप के अनुसार बिक्री",
+        nav_sales_by_supplier: "आपूर्तिकर्ता के अनुसार बिक्री",
+        nav_logout: "लॉग आउट",
+        backToMain: "मुख्य पृष्ठ पर वापस जाएं",
+        pageHeaderTitle: "स्टॉक जांच",
+        stockPortalSubtitle: "अलमूसा रिटेल हब - स्टॉक जांच पोर्टल",
+        allBranchesBadge: "सभी शाखाएं और गोदाम",
+        stockCheckTitle: "स्टॉक जांच और बारकोड खोज",
+        searchMethod: "खोज विधि:",
+        itemCodeUpc: "आइटम कोड / UPC",
+        modelName: "मॉडल",
+        cameraScan: "कैमरा स्कैन",
+        searchBtn: "खोज",
+        initialPrompt: "उत्पाद विवरण और शाखा स्टॉक देखने के लिए आइटम कोड या UPC दर्ज करें या स्कैन करें।",
+        title_sidebar: "साइडबार मेनू",
+        title_darkmode: "डार्क मोड",
+        title_fullscreen: "फुल स्क्रीन"
+      },
+      ur: {
+        brand_name: "الموسیٰ ریٹیل ہب",
+        brand_sub: "برانچ آپریشنز اور سیلز",
+        menu_caption: "مین مینو",
+        sales_reports_heading: "سیلز رپورٹس",
+        support_caption: "اکاؤنٹ اور سسٹم",
+        nav_dashboard: "مین اسکرین",
+        nav_stock_check: "اسٹاک چیک",
+        nav_branch_stock: "برانچ اسٹاک",
+        nav_transfers: "منتقلی",
+        nav_requests: "درخواستیں",
+        nav_daily_branch_sales: "سیلز اینالیٹکس",
+        nav_sales_by_group: "گروپ کے مطابق سیلز",
+        nav_sales_by_supplier: "سپلائر کے مطابق سیلز",
+        nav_logout: "لاگ آؤٹ",
+        backToMain: "مرکزی صفحے پر واپس جائیں",
+        pageHeaderTitle: "اسٹاک چیک",
+        stockPortalSubtitle: "الموسیٰ ریٹیل ہب - اسٹاک چیک پورٹل",
+        allBranchesBadge: "تمام برانچز اور گودام",
+        stockCheckTitle: "اسٹاک چیک اور بارکوڈ تلاش",
+        searchMethod: "تلاش کا طریقہ:",
+        itemCodeUpc: "آئٹم کوڈ / UPC",
+        modelName: "ماڈل",
+        cameraScan: "کیمرہ اسکین",
+        searchBtn: "تلاش کریں",
+        initialPrompt: "پروڈکٹ کی تفصیلات اور برانچ اسٹاک دیکھنے کے لیے آئٹم کوڈ یا UPC درج کریں یا اسکین کریں۔",
+        title_sidebar: "سائیڈ بار مینو",
+        title_darkmode: "ڈارک موڈ",
+        title_fullscreen: "فل سکرین"
+      }
+    };
 
-        const translations = {
-            en: { backToMain: "Back to Main", stockCheckTitle: "Stock Check & Barcode Search", searchMethod: "Search Method:", itemCodeUpc: "Item Code / UPC", modelName: "Model", cameraScan: "Camera Scan", searchBtn: "Search" },
-            ar: { backToMain: "العودة للقائمة الرئيسية", stockCheckTitle: "فحص المخزون والباركود", searchMethod: "طريقة البحث:", itemCodeUpc: "كود المنتج / UPC", modelName: "الموديل (Model)", cameraScan: "المسح بالكاميرا", searchBtn: "بحث" },
-            hi: { backToMain: "मुख्य पृष्ठ पर वापस जाएं", stockCheckTitle: "स्टॉक जांच और बारकोड खोज", searchMethod: "खोज विधि:", itemCodeUpc: "आइटम कोड / UPC", modelName: "मॉडल", cameraScan: "कैमरा स्कैन", searchBtn: "खोज" },
-            ur: { backToMain: "مکیش پیج پر واپس جائیں", stockCheckTitle: "اسٹاک چیک اور بارکوڈ تلاش", searchMethod: "تلاش کا طریقہ:", itemCodeUpc: "آئٹم کوڈ / UPC", modelName: "ماڈل", cameraScan: "کیمرہ اسکین", searchBtn: "تلاش کریں" }
-        };
+    const DESKTOP_BREAKPOINT = 1024;
+    const SIDEBAR_STORAGE_KEY = 'almoosa_sidebar_desktop_open';
+    const ACCORDION_STATE_KEY = 'almoosa_nav_accordions_state_v1';
 
-        let currentLang = localStorage.getItem('app_lang') || 'en';
-        let currentAbortController = null;
-        let html5QrCode = null;
-        let isScannerRunning = false;
+    function isDesktopViewport() {
+      return window.innerWidth >= DESKTOP_BREAKPOINT;
+    }
 
-        function changeLanguage(langCode) {
-            currentLang = langCode;
-            localStorage.setItem('app_lang', currentLang);
-            applyLanguage();
+    function loadSavedSidebarOpen() {
+      const saved = localStorage.getItem(SIDEBAR_STORAGE_KEY);
+      if (saved === 'true') return true;
+      if (saved === 'false') return false;
+      return isDesktopViewport();
+    }
+
+    function saveSidebarOpen(isOpen) {
+      localStorage.setItem(SIDEBAR_STORAGE_KEY, String(Boolean(isOpen)));
+    }
+
+    let isDesktopSidebarOpen = loadSavedSidebarOpen();
+    let isMobileSidebarOpen = false;
+
+    function applySidebarState() {
+      const layout = document.getElementById('appLayout');
+      const sidebar = document.getElementById('sidebarMenu');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (!layout || !sidebar || !backdrop) return;
+
+      if (isDesktopViewport()) {
+        sidebar.classList.remove('mobile-open');
+        backdrop.classList.remove('active');
+        layout.classList.toggle('sidebar-collapsed', !isDesktopSidebarOpen);
+      } else {
+        layout.classList.remove('sidebar-collapsed');
+        sidebar.classList.toggle('mobile-open', isMobileSidebarOpen);
+        backdrop.classList.toggle('active', isMobileSidebarOpen);
+      }
+    }
+
+    function toggleSidebar() {
+      if (isDesktopViewport()) {
+        isDesktopSidebarOpen = !isDesktopSidebarOpen;
+        saveSidebarOpen(isDesktopSidebarOpen);
+      } else {
+        isMobileSidebarOpen = !isMobileSidebarOpen;
+      }
+      applySidebarState();
+    }
+
+    function closeSidebar() {
+      if (!isDesktopViewport()) {
+        isMobileSidebarOpen = false;
+        applySidebarState();
+      }
+    }
+
+    function saveAccordionStates() {
+      try {
+        const items = Array.from(document.querySelectorAll('.sidebar .nav-item'));
+        const states = items
+          .map((item, idx) => ({
+            idx,
+            hasSubmenu: Boolean(item.querySelector('.nav-accordion-btn')),
+            open: item.classList.contains('open')
+          }))
+          .filter(x => x.hasSubmenu);
+        localStorage.setItem(ACCORDION_STATE_KEY, JSON.stringify(states));
+      } catch (_) {}
+    }
+
+    function applySavedAccordionStates() {
+      try {
+        const raw = localStorage.getItem(ACCORDION_STATE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!Array.isArray(saved) || !saved.length) return;
+        const items = Array.from(document.querySelectorAll('.sidebar .nav-item'));
+        saved.forEach(entry => {
+          const el = items[entry.idx];
+          if (el && el.querySelector('.nav-accordion-btn')) {
+            el.classList.toggle('open', Boolean(entry.open));
+          }
+        });
+      } catch (_) {}
+    }
+
+    function bindSidebarAccordions() {
+      applySavedAccordionStates();
+      document.querySelectorAll('.sidebar .nav-accordion-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const parentItem = btn.closest('.nav-item');
+          if (parentItem) {
+            parentItem.classList.toggle('open');
+            saveAccordionStates();
+          }
+        });
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      if (isDesktopViewport()) {
+        isDesktopSidebarOpen = loadSavedSidebarOpen();
+      } else {
+        isMobileSidebarOpen = false;
+      }
+      applySidebarState();
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === SIDEBAR_STORAGE_KEY) {
+        isDesktopSidebarOpen = loadSavedSidebarOpen();
+        applySidebarState();
+      } else if (e.key === ACCORDION_STATE_KEY) {
+        applySavedAccordionStates();
+      }
+    });
+
+    let currentLang = localStorage.getItem('app_lang') || 'ar';
+    let currentAbortController = null;
+    let html5QrCode = null;
+    let isScannerRunning = false;
+
+    function handleLogout() {
+      localStorage.removeItem('erp_user_email');
+      localStorage.removeItem('erp_user_fullname');
+      localStorage.removeItem('erp_user_branch');
+      window.location.href = './index.html';
+    }
+
+    function changeLanguage(langCode) {
+      currentLang = I18N[langCode] ? langCode : 'ar';
+      localStorage.setItem('app_lang', currentLang);
+      applyLanguage();
+    }
+
+    function applyLanguage() {
+      const htmlRoot = document.getElementById('htmlRoot');
+      const langSelector = document.getElementById('lang-selector');
+      if (langSelector && langSelector.value !== currentLang) {
+        langSelector.value = currentLang;
+      }
+
+      if (currentLang === 'ar' || currentLang === 'ur') {
+        htmlRoot.setAttribute('lang', currentLang);
+        htmlRoot.setAttribute('dir', 'rtl');
+      } else {
+        htmlRoot.setAttribute('lang', currentLang);
+        htmlRoot.setAttribute('dir', 'ltr');
+      }
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[currentLang] && I18N[currentLang][key]) {
+          el.innerText = I18N[currentLang][key];
         }
+      });
 
-        function applyLanguage() {
-            const htmlRoot = document.getElementById('html-root');
-            const langSelector = document.getElementById('lang-selector');
-            if (langSelector) langSelector.value = currentLang;
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.getAttribute('data-i18n-title');
+        if (I18N[currentLang] && I18N[currentLang][key]) {
+          el.title = I18N[currentLang][key];
+        }
+      });
+    }
 
-            if (currentLang === 'ar' || currentLang === 'ur') {
-                htmlRoot.setAttribute('lang', currentLang); htmlRoot.setAttribute('dir', 'rtl');
-            } else {
-                htmlRoot.setAttribute('lang', currentLang); htmlRoot.setAttribute('dir', 'ltr');
+    document.addEventListener('click', function (e) {
+      const anchor = e.target.closest('a');
+      if (!anchor) return;
+      const href = anchor.getAttribute('href');
+      if (!href || href.startsWith('#') || href.startsWith('http') || anchor.getAttribute('target') === '_blank') {
+        return;
+      }
+      if (!isDesktopViewport()) {
+        closeSidebar();
+      }
+      if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
+        e.preventDefault();
+        window.location.href = href;
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      isDesktopSidebarOpen = loadSavedSidebarOpen();
+      isMobileSidebarOpen = false;
+      applySidebarState();
+      bindSidebarAccordions();
+
+      const savedTheme = localStorage.getItem('app_theme') || 'light';
+      document.body.setAttribute('data-theme', savedTheme);
+
+      const darkBtn = document.getElementById('darkModeToggleBtn');
+      if (darkBtn) {
+        darkBtn.addEventListener('click', () => {
+          const curr = document.body.getAttribute('data-theme');
+          const next = curr === 'dark' ? 'light' : 'dark';
+          document.body.setAttribute('data-theme', next);
+          localStorage.setItem('app_theme', next);
+        });
+      }
+
+      const fsBtn = document.getElementById('fullscreenBtn');
+      if (fsBtn) {
+        fsBtn.addEventListener('click', () => {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          } else {
+            document.exitFullscreen().catch(() => {});
+          }
+        });
+      }
+
+      applyLanguage();
+      if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW error:', err));
+      }
+    });
+
+    function updateSearchPlaceholder() {
+      const searchType = document.querySelector('input[name="search_type"]:checked').value;
+      const input = document.getElementById('stock-search-input');
+      input.placeholder = searchType === 'item'
+        ? "Enter item code, barcode or UPC..."
+        : "Enter Model name (e.g. 1065219)...";
+    }
+
+    function handleKeyPress(e) { if (e.key === 'Enter') fetchStockData(); }
+
+    async function fetchWithAuth(url, options = {}) {
+      if (currentAbortController) currentAbortController.abort();
+      currentAbortController = new AbortController();
+      return fetch(url, {
+        ...options,
+        headers: { ...authHeaders, ...options.headers },
+        signal: currentAbortController.signal
+      });
+    }
+
+    function cleanColorName(colorStr) {
+      if (!colorStr || colorStr === '-') return '';
+      let cleaned = colorStr.replace(/[^a-zA-Z\s]/g, '').trim();
+      let parts = cleaned.split(/\s+/).filter(p => p.length > 0);
+      return parts.length > 0 ? parts[parts.length - 1].toLowerCase() : '';
+    }
+
+    function playSuccessBeep() {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+        if (ctx.state === 'suspended') ctx.resume();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(950, ctx.currentTime);
+        gain.gain.setValueAtTime(0.2, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.2);
+      } catch (e) {}
+    }
+
+    function toggleScanner() {
+      const box = document.getElementById('scanner-container-box');
+      if (isScannerRunning) {
+        if (html5QrCode) {
+          html5QrCode.stop().then(() => {
+            isScannerRunning = false;
+            box.classList.add('hidden');
+          });
+        }
+      } else {
+        box.classList.remove('hidden');
+        if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+        html5QrCode.start(
+          { facingMode: "environment" },
+          { fps: 20, qrbox: { width: 280, height: 160 } },
+          (text) => {
+            document.getElementById('stock-search-input').value = text;
+            toggleScanner();
+            playSuccessBeep();
+            fetchStockData();
+          }
+        ).then(() => isScannerRunning = true);
+      }
+    }
+
+    function parsePrice(val) {
+      if (val === null || val === undefined || val === '') return null;
+      const num = Number(val);
+      return Number.isFinite(num) && num > 0 ? num : null;
+    }
+
+    function resolveItemPrices(itemDoc, priceRows) {
+      const rows = Array.isArray(priceRows) ? priceRows : [];
+
+      const findInPriceLists = (keywords) => {
+        for (const kw of keywords) {
+          const match = rows.find(r =>
+            String(r.price_list || '').toLowerCase().includes(kw) &&
+            parsePrice(r.price_list_rate) !== null
+          );
+          if (match) return parsePrice(match.price_list_rate);
+        }
+        return null;
+      };
+
+      let itemFieldMrp = null;
+      let itemFieldRsp = null;
+      if (itemDoc && typeof itemDoc === 'object') {
+        for (const [key, val] of Object.entries(itemDoc)) {
+          const k = key.toLowerCase();
+          const num = parsePrice(val);
+          if (num === null) continue;
+          if (k.includes('mrp') && itemFieldMrp === null) itemFieldMrp = num;
+          if (k.includes('rsp') && itemFieldRsp === null) itemFieldRsp = num;
+        }
+      }
+
+      let rspValue =
+        findInPriceLists(['rsp', 'retail selling', 'standard selling', 'selling']) ??
+        parsePrice(itemDoc?.custom_rsp) ??
+        parsePrice(itemDoc?.rsp) ??
+        itemFieldRsp ??
+        parsePrice(itemDoc?.standard_rate) ??
+        null;
+
+      if (rspValue === null) {
+        const sellingRow = rows.find(r => r.selling == 1 && parsePrice(r.price_list_rate) !== null);
+        const anyRow = rows.find(r => parsePrice(r.price_list_rate) !== null);
+        rspValue = sellingRow
+          ? parsePrice(sellingRow.price_list_rate)
+          : (anyRow ? parsePrice(anyRow.price_list_rate) : 0);
+      }
+
+      let mrpValue =
+        findInPriceLists(['mrp', 'original', 'max retail', 'list price', 'base']) ??
+        parsePrice(itemDoc?.custom_mrp) ??
+        parsePrice(itemDoc?.mrp) ??
+        itemFieldMrp ??
+        null;
+
+      if (mrpValue === null && rows.length > 1) {
+        const higherPrices = rows
+          .map(r => parsePrice(r.price_list_rate))
+          .filter(v => v !== null && v > Number(rspValue));
+        if (higherPrices.length > 0) {
+          mrpValue = Math.max(...higherPrices);
+        }
+      }
+
+      return { rspValue: rspValue ?? 0, mrpValue };
+    }
+
+    function formatSAR(val) {
+      if (val === null || val === undefined || isNaN(Number(val))) return '-';
+      return `${Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR`;
+    }
+
+    async function fetchStockData() {
+      const searchValue = document.getElementById('stock-search-input').value.trim();
+      const searchType = document.querySelector('input[name="search_type"]:checked').value;
+      const container = document.getElementById('stock-results');
+      const detailsBox = document.getElementById('stock-details');
+      const infoGrid = document.getElementById('item-info-grid');
+      const itemCodeBadge = document.getElementById('item-code-badge');
+      const detailsTitle = document.getElementById('details-title');
+
+      if (!searchValue) return alert('Please enter a search value');
+
+      container.innerHTML = `<div class="subtle-panel text-theme-main text-xs sm:text-sm font-black p-4 rounded-xl flex items-center gap-2.5"><i class="fa-solid fa-spinner fa-spin"></i><span>Searching item or UPC...</span></div>`;
+      detailsBox.classList.add('hidden');
+      infoGrid.innerHTML = '';
+
+      try {
+        if (searchType === 'item') {
+          let item = null;
+          let realItemCode = searchValue;
+
+          const apiRes = await fetch(`${SERVER_URL}/api/method/search_item_by_barcode?barcode=${encodeURIComponent(searchValue)}`, {
+            method: "GET",
+            headers: { "Authorization": authHeaders["Authorization"], "Accept": "application/json" }
+          });
+
+          if (apiRes.ok) {
+            const json = await apiRes.json();
+            if (json.message) {
+              item = json.message;
+              realItemCode = item.name || item.item_code || searchValue;
             }
+          }
 
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const key = el.getAttribute('data-i18n');
-                if (translations[currentLang] && translations[currentLang][key]) {
-                    el.innerText = translations[currentLang][key];
-                }
+          if (!item) {
+            const searchRes = await fetchWithAuth(`${SERVER_URL}/api/resource/Item?filters=${encodeURIComponent(JSON.stringify([["item_code", "=", searchValue]]))}&fields=${encodeURIComponent(JSON.stringify(["*"]))}`);
+            if (searchRes.ok) {
+              const searchJson = await searchRes.json();
+              if (searchJson.data && searchJson.data.length > 0) {
+                item = searchJson.data[0];
+                realItemCode = item.name || item.item_code || searchValue;
+              }
+            }
+          }
+
+          if (!item) {
+            container.innerHTML = `<div class="subtle-panel text-theme-main text-xs sm:text-sm font-black p-3.5 rounded-xl flex items-center gap-2" style="border-color: rgba(245, 158, 11, 0.45);"><i class="fa-solid fa-triangle-exclamation text-[#0644c7]"></i><span>Item not found using entered code or UPC.</span></div>`;
+            return;
+          }
+
+          const fullItemRes = await fetchWithAuth(`${SERVER_URL}/api/resource/Item/${encodeURIComponent(realItemCode)}`).catch(() => null);
+          if (fullItemRes && fullItemRes.ok) {
+            const fullItemJson = await fullItemRes.json();
+            if (fullItemJson.data) {
+              item = { ...item, ...fullItemJson.data };
+            }
+          }
+
+          const variantOfVal = item.variant_of || '-';
+          let colorVal = item.color || '-';
+          let sizeVal = item.size || '-';
+          let rawGroup = item.item_group || '';
+
+          if (variantOfVal && variantOfVal !== '-') {
+            const scriptUrl = `${SERVER_URL}/api/method/get_item_variants?search_value=${encodeURIComponent(variantOfVal)}`;
+            const scriptRes = await fetchWithAuth(scriptUrl).catch(() => null);
+            if (scriptRes && scriptRes.ok) {
+              const scriptJson = await scriptRes.json();
+              const variants = scriptJson.message || [];
+              const matchedVar = variants.find(v => (v.item_code === realItemCode || v.name === realItemCode));
+              if (matchedVar) {
+                colorVal = matchedVar.color || colorVal;
+                sizeVal = matchedVar.size || sizeVal;
+                if (matchedVar.item_group) rawGroup = matchedVar.item_group;
+              }
+            }
+          }
+
+          let genderVal = '-';
+          let categoryVal = '-';
+          let groupVal = '-';
+          let subGroupVal = '-';
+
+          if (rawGroup) {
+            const parts = rawGroup.split('.').map(p => p.trim()).filter(p => p.toUpperCase() !== 'SALEABLE');
+            if (parts.length >= 1) genderVal = parts[0];
+            if (parts.length >= 2) categoryVal = parts[1];
+            if (parts.length >= 3) groupVal = parts[2];
+            if (parts.length >= 4) subGroupVal = parts[3];
+          }
+
+          let priceRows = [];
+          try {
+            const priceFields = JSON.stringify(["name", "price_list", "price_list_rate", "selling", "valid_from"]);
+            const priceFilters = JSON.stringify([["item_code", "=", realItemCode]]);
+            const priceRes = await fetchWithAuth(`${SERVER_URL}/api/resource/Item Price?filters=${encodeURIComponent(priceFilters)}&fields=${encodeURIComponent(priceFields)}&order_by=${encodeURIComponent("valid_from desc, modified desc")}&limit_page_length=50`);
+            if (priceRes.ok) {
+              const priceJson = await priceRes.json();
+              priceRows = priceJson.data || [];
+            }
+          } catch (e) {
+            console.log("Error fetching price", e);
+          }
+
+          const { rspValue, mrpValue } = resolveItemPrices(item, priceRows);
+
+          detailsTitle.innerHTML = `<i class="fa-solid fa-box-open text-[#1d74ff]"></i> <span>Product Basic Details</span>`;
+          itemCodeBadge.innerText = realItemCode;
+
+          const brandVal = item.brand || "Almoosa";
+          const cleanModel = (variantOfVal !== '-' ? variantOfVal : searchValue).trim();
+          const pureColor = cleanColorName(colorVal);
+
+          let baseImageName = cleanModel;
+          if (pureColor) baseImageName += `-${pureColor}`;
+
+          const originalUrl = `http://almoosa3537115.drayddns.com:6035/${baseImageName}.jpg`;
+          const proxyImageUrl = `https://images.weserv.nl/?url=${encodeURIComponent(originalUrl.replace('http://', ''))}&w=400&h=400&fit=cover&q=85`;
+
+          const hasMrp = mrpValue !== null && !isNaN(Number(mrpValue)) && Number(mrpValue) > 0;
+          const currentRsp = Number(rspValue || 0);
+          const origMrp = hasMrp ? Number(mrpValue) : null;
+
+          let imageRibbonHtml = '';
+          let imageBoxStyle = 'border-color: var(--border);';
+          let discountBadge = '';
+
+          if (origMrp !== null && currentRsp > 0) {
+            if (Math.abs(currentRsp - origMrp) < 0.005) {
+              imageRibbonHtml = `<div class="image-diagonal-ribbon ribbon-original">Orignal price</div>`;
+              imageBoxStyle = 'border-color: rgba(16, 185, 129, 0.5);';
+            } else if (currentRsp < origMrp) {
+              const pctOff = (((origMrp - currentRsp) / origMrp) * 100).toFixed(0);
+              imageRibbonHtml = `<div class="image-diagonal-ribbon ribbon-markdown"><span class="ribbon-title">Mark Down</span><span class="ribbon-pct">${pctOff}%</span></div>`;
+              imageBoxStyle = 'border-color: rgba(249, 115, 22, 0.5);';
+              discountBadge = `<span class="inline-block mt-1 text-[10px] font-extrabold bg-rose-500/25 text-rose-200 border border-rose-400/40 px-2 py-0.5 rounded-full">-${pctOff}% Mark Down</span>`;
+            }
+          }
+
+          infoGrid.innerHTML = `
+            <div class="image-box-container data-cell-card card-accent-blue p-4 sm:p-5 md:col-span-2 flex flex-col items-center justify-center space-y-3" style="${imageBoxStyle}">
+              ${imageRibbonHtml}
+              <span class="card-label-chip">
+                <i class="fa-solid fa-image"></i> Product Image (Click to open/download)
+              </span>
+              <a href="${originalUrl}" target="_blank" download="${baseImageName}.jpg" class="w-40 h-40 sm:w-48 sm:h-48 rounded-2xl overflow-hidden border-2 border-white/50 hover:border-white transition flex items-center justify-center p-1 group relative shadow-md bg-white/10">
+                <img src="${proxyImageUrl}" alt="Product Image" class="w-full h-full object-cover rounded-xl group-hover:scale-105 transition duration-200" onerror="this.onerror=null;this.src='https://via.placeholder.com/150?text=No+Image';">
+                <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-black gap-1.5" style="background: rgba(4, 21, 54, 0.72);">
+                  <i class="fa-solid fa-download"></i> Download
+                </div>
+              </a>
+            </div>
+
+            <div class="data-cell-card card-accent-emerald p-3.5 sm:p-4">
+              <span class="card-label-chip chip-emerald"><i class="fa-solid fa-tag"></i> السعر الحالي (RSP)</span>
+              <span class="card-value-text val-emerald text-sm sm:text-lg">${formatSAR(rspValue)}</span>
+              <div>${discountBadge}</div>
+            </div>
+
+            <div class="data-cell-card card-accent-amber p-3.5 sm:p-4">
+              <span class="card-label-chip chip-amber"><i class="fa-solid fa-tags"></i> السعر الأصلي (MRP)</span>
+              <span class="card-value-text val-amber text-sm sm:text-lg">${mrpValue !== null ? formatSAR(mrpValue) : '-'}</span>
+            </div>
+
+            <div onclick="searchByModel('${variantOfVal}')" class="data-cell-card card-accent-indigo p-3.5 sm:p-4 md:col-span-2 cursor-pointer">
+              <div class="flex items-center justify-between gap-2">
+                <span class="card-label-chip chip-indigo"><i class="fa-solid fa-diagram-project"></i> Model / Variant Of</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-cyan-300"></i>
+              </div>
+              <span class="card-value-text val-amber text-xs sm:text-sm font-mono break-all underline decoration-dotted">${variantOfVal}</span>
+            </div>
+
+            <div class="data-cell-card card-accent-blue p-3.5">
+              <span class="card-label-chip"><i class="fa-solid fa-venus-mars"></i> Gender</span>
+              <span class="card-value-text text-xs sm:text-sm break-all">${genderVal}</span>
+            </div>
+
+            <div class="data-cell-card card-accent-emerald p-3.5">
+              <span class="card-label-chip chip-emerald"><i class="fa-solid fa-layer-group"></i> Category</span>
+              <span class="card-value-text text-xs sm:text-sm break-all">${categoryVal}</span>
+            </div>
+
+            <div class="data-cell-card card-accent-amber p-3.5">
+              <span class="card-label-chip chip-amber"><i class="fa-solid fa-folder"></i> Group</span>
+              <span class="card-value-text text-xs sm:text-sm break-all">${groupVal}</span>
+            </div>
+
+            <div class="data-cell-card card-accent-indigo p-3.5">
+              <span class="card-label-chip chip-indigo"><i class="fa-solid fa-list-check"></i> Sub Group</span>
+              <span class="card-value-text text-xs sm:text-sm break-all">${subGroupVal}</span>
+            </div>
+
+            <div class="data-cell-card card-accent-amber p-3.5">
+              <span class="card-label-chip chip-amber"><i class="fa-solid fa-palette"></i> Color</span>
+              <span class="card-value-text val-cyan text-xs break-all">${colorVal}</span>
+            </div>
+
+            <div class="data-cell-card card-accent-emerald p-3.5">
+              <span class="card-label-chip chip-emerald"><i class="fa-solid fa-ruler-combined"></i> Size</span>
+              <span class="card-value-text val-cyan text-xs break-all">${sizeVal}</span>
+            </div>
+
+            <div class="data-cell-card card-accent-blue p-3.5 md:col-span-2">
+              <span class="card-label-chip"><i class="fa-solid fa-copyright"></i> Brand</span>
+              <span class="card-value-text text-xs sm:text-sm break-all">${brandVal}</span>
+            </div>
+          `;
+          detailsBox.classList.remove('hidden');
+
+          const binFilters = JSON.stringify([["item_code", "=", realItemCode], ["actual_qty", ">", 0]]);
+          const binUrl = `${SERVER_URL}/api/resource/Bin?filters=${encodeURIComponent(binFilters)}&fields=${encodeURIComponent(JSON.stringify(["warehouse", "actual_qty"]))}`;
+          const binRes = await fetchWithAuth(binUrl);
+          const binJson = await binRes.json();
+
+          if (binJson.data && binJson.data.length > 0) {
+            let html = `
+            <div class="stock-table-wrap">
+              <table class="stock-table w-full text-xs text-right">
+                <thead class="whitespace-nowrap">
+                  <tr>
+                    <th class="p-3 font-black">Warehouse / Branch</th>
+                    <th class="p-3 font-black">Available Qty</th>
+                  </tr>
+                </thead>
+                <tbody>`;
+            binJson.data.forEach(row => {
+              html += `
+                <tr class="transition">
+                  <td class="p-3 font-black text-theme-main whitespace-nowrap">${row.warehouse}</td>
+                  <td class="p-3 whitespace-nowrap">
+                    <span class="pill-qty-active inline-flex items-center px-2.5 py-1 rounded-full text-xs font-black">${row.actual_qty}</span>
+                  </td>
+                </tr>`;
             });
+            container.innerHTML = html + `</tbody></table></div>`;
+          } else {
+            container.innerHTML = `<div class="subtle-panel text-theme-main text-xs sm:text-sm font-black p-3.5 rounded-xl flex items-center gap-2" style="border-color: rgba(245, 158, 11, 0.45);"><i class="fa-solid fa-circle-info text-[#0644c7]"></i><span>No available stock in any branch.</span></div>`;
+          }
+
+          playSuccessBeep();
+
+        } else {
+          detailsTitle.innerHTML = `<i class="fa-solid fa-layer-group text-[#1d74ff]"></i> <span>Main Model Details</span>`;
+          itemCodeBadge.innerText = `Model: ${searchValue}`;
+
+          infoGrid.innerHTML = `
+            <div class="data-cell-card card-accent-indigo p-4 md:col-span-2">
+              <span class="card-label-chip chip-indigo"><i class="fa-solid fa-diagram-project"></i> Variant Of</span>
+              <span class="card-value-text val-amber text-xs sm:text-sm font-mono">${searchValue}</span>
+            </div>
+          `;
+          detailsBox.classList.remove('hidden');
+
+          let variantData = [];
+          const scriptUrl = `${SERVER_URL}/api/method/get_item_variants?search_value=${encodeURIComponent(searchValue)}`;
+          const scriptRes = await fetchWithAuth(scriptUrl).catch(() => null);
+
+          if (scriptRes && scriptRes.ok) {
+            const scriptJson = await scriptRes.json();
+            variantData = scriptJson.message || [];
+          }
+
+          if (variantData.length > 0) {
+            let html = `<div class="mb-3 flex justify-between items-center"><h4 class="font-black text-theme-main text-xs sm:text-sm">Variants of Model (${variantData.length}):</h4></div>`;
+            html += `
+            <div class="stock-table-wrap">
+              <table class="stock-table w-full text-xs text-right">
+                <thead class="whitespace-nowrap">
+                  <tr>
+                    <th class="p-3 font-black">Item Code</th>
+                    <th class="p-3 font-black">Color</th>
+                    <th class="p-3 font-black">Size</th>
+                    <th class="p-3 font-black text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody>`;
+
+            variantData.forEach(row => {
+              const itemCode = row.item_code || row.name;
+              html += `
+                <tr class="transition">
+                  <td class="p-3 font-black text-theme-main font-mono whitespace-nowrap">${itemCode}</td>
+                  <td class="p-3 font-black text-theme-main whitespace-nowrap">${row.color || '-'}</td>
+                  <td class="p-3 font-black text-theme-main whitespace-nowrap">${row.size || '-'}</td>
+                  <td class="p-3 text-center whitespace-nowrap">
+                    <button onclick="selectItemDirectly('${itemCode}')" class="px-3 py-1 rounded-lg text-[11px] font-black transition cursor-pointer text-theme-main" style="background: rgba(29, 116, 255, 0.14); border: 1px solid rgba(29, 116, 255, 0.35);">
+                      Check Stock <i class="fa-solid fa-arrow-left mx-1"></i>
+                    </button>
+                  </td>
+                </tr>`;
+            });
+            container.innerHTML = html + `</tbody></table></div>`;
+          } else {
+            container.innerHTML = `<div class="subtle-panel text-theme-main text-xs sm:text-sm font-black p-3.5 rounded-xl flex items-center gap-2" style="border-color: rgba(245, 158, 11, 0.45);"><i class="fa-solid fa-circle-info text-[#0644c7]"></i><span>No variants found for this model.</span></div>`;
+          }
+
+          playSuccessBeep();
         }
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        console.error("Stock Error:", err);
+        container.innerHTML = `<div class="subtle-panel text-xs font-black p-3.5 rounded-xl text-theme-main" style="border-color: rgba(248, 113, 113, 0.45);"><b>Error:</b> ${err.message}.</div>`;
+      }
+    }
 
-        // إجبار الروابط الداخلية على الفتح داخل نفس نافذة التطبيق (PWA Standalone)
-        document.addEventListener('click', function (e) {
-            const anchor = e.target.closest('a');
-            if (!anchor) return;
-            const href = anchor.getAttribute('href');
-            if (!href || href.startsWith('#') || href.startsWith('http') || anchor.getAttribute('target') === '_blank') {
-                return;
-            }
-            if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches) {
-                e.preventDefault();
-                window.location.href = href;
-            }
-        });
+    function searchByModel(modelCode) {
+      if (!modelCode || modelCode === '-' || modelCode === 'undefined') return;
+      const cleanModel = modelCode.trim();
+      document.getElementById('stock-results').innerHTML = '';
+      const radioButtons = document.querySelectorAll('input[name="search_type"]');
+      if (radioButtons.length > 1) {
+        radioButtons[1].checked = true;
+        updateSearchPlaceholder();
+      }
+      document.getElementById('stock-search-input').value = cleanModel;
+      fetchStockData();
+    }
 
-        window.addEventListener('DOMContentLoaded', () => {
-            applyLanguage();
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW error:', err));
-            }
-        });
-
-        function updateSearchPlaceholder() {
-            const searchType = document.querySelector('input[name="search_type"]:checked').value;
-            const input = document.getElementById('stock-search-input');
-            input.placeholder = searchType === 'item' ? "Enter item code, barcode or UPC..." : "Enter Model name (e.g. 1065219)...";
-        }
-
-        function handleKeyPress(e) { if (e.key === 'Enter') fetchStockData(); }
-
-        async function fetchWithAuth(url, options = {}) {
-            if (currentAbortController) currentAbortController.abort();
-            currentAbortController = new AbortController();
-            return fetch(url, { ...options, headers: { ...authHeaders, ...options.headers }, signal: currentAbortController.signal });
-        }
-
-        function cleanColorName(colorStr) {
-            if (!colorStr || colorStr === '-') return '';
-            let cleaned = colorStr.replace(/[^a-zA-Z\s]/g, '').trim();
-            let parts = cleaned.split(/\s+/).filter(p => p.length > 0);
-            return parts.length > 0 ? parts[parts.length - 1].toLowerCase() : '';
-        }
-
-        function playSuccessBeep() {
-            try {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (!AudioContext) return;
-                const ctx = new AudioContext(); if (ctx.state === 'suspended') ctx.resume();
-                const osc = ctx.createOscillator(), gain = ctx.createGain();
-                osc.type = 'sine'; osc.frequency.setValueAtTime(950, ctx.currentTime);
-                gain.gain.setValueAtTime(0.2, ctx.currentTime);
-                osc.connect(gain); gain.connect(ctx.destination);
-                osc.start(); osc.stop(ctx.currentTime + 0.2);
-            } catch (e) {}
-        }
-
-        function toggleScanner() {
-            const box = document.getElementById('scanner-container-box');
-            if (isScannerRunning) {
-                if (html5QrCode) html5QrCode.stop().then(() => { isScannerRunning = false; box.classList.add('hidden'); });
-            } else {
-                box.classList.remove('hidden');
-                if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
-                html5QrCode.start({ facingMode: "environment" }, { fps: 20, qrbox: { width: 280, height: 160 } }, (text) => {
-                    document.getElementById('stock-search-input').value = text;
-                    toggleScanner(); playSuccessBeep(); fetchStockData();
-                }).then(() => isScannerRunning = true);
-            }
-        }
-
-        async function fetchStockData() {
-            const searchValue = document.getElementById('stock-search-input').value.trim();
-            const searchType = document.querySelector('input[name="search_type"]:checked').value;
-            const container = document.getElementById('stock-results');
-            const detailsBox = document.getElementById('stock-details');
-            const infoGrid = document.getElementById('item-info-grid');
-            const itemCodeBadge = document.getElementById('item-code-badge');
-            const detailsTitle = document.getElementById('details-title');
-
-            if (!searchValue) return alert('Please enter a search value');
-
-            container.innerHTML = `<p class="text-indigo-600 text-xs sm:text-sm animate-pulse"><i class="fa-solid fa-spinner fa-spin ml-2"></i>Searching item or UPC...</p>`;
-            detailsBox.classList.add('hidden');
-            infoGrid.innerHTML = '';
-
-            try {
-                if (searchType === 'item') {
-                    let item = null;
-                    let realItemCode = searchValue;
-
-                    const apiRes = await fetch(`${SERVER_URL}/api/method/search_item_by_barcode?barcode=${encodeURIComponent(searchValue)}`, {
-                        method: "GET",
-                        headers: { "Authorization": authHeaders["Authorization"], "Accept": "application/json" }
-                    });
-
-                    if (apiRes.ok) {
-                        const json = await apiRes.json();
-                        if (json.message) {
-                            item = json.message;
-                            realItemCode = item.name;
-                        }
-                    }
-
-                    if (!item) {
-                        const searchRes = await fetchWithAuth(`${SERVER_URL}/api/resource/Item?filters=${encodeURIComponent(JSON.stringify([["item_code", "=", searchValue]]))}`);
-                        if (searchRes.ok) {
-                            const searchJson = await searchRes.json();
-                            if (searchJson.data && searchJson.data.length > 0) {
-                                item = searchJson.data[0];
-                                realItemCode = item.name;
-                            }
-                        }
-                    }
-
-                    if (!item) {
-                        container.innerHTML = `<p class="text-amber-600 text-xs sm:text-sm font-semibold bg-amber-50 p-3 rounded-xl border border-amber-200">Item not found using entered code or UPC.</p>`;
-                        return;
-                    }
-
-                    const variantOfVal = item.variant_of || '-';
-                    let colorVal = item.color || '-';
-                    let sizeVal = item.size || '-';
-                    let rawGroup = item.item_group || '';
-
-                    if (variantOfVal && variantOfVal !== '-') {
-                        const scriptUrl = `${SERVER_URL}/api/method/get_item_variants?search_value=${encodeURIComponent(variantOfVal)}`;
-                        const scriptRes = await fetchWithAuth(scriptUrl).catch(() => null);
-                        if (scriptRes && scriptRes.ok) {
-                            const scriptJson = await scriptRes.json();
-                            const variants = scriptJson.message || [];
-                            const matchedVar = variants.find(v => (v.item_code === realItemCode || v.name === realItemCode));
-                            if (matchedVar) {
-                                colorVal = matchedVar.color || colorVal;
-                                sizeVal = matchedVar.size || sizeVal;
-                                if (matchedVar.item_group) rawGroup = matchedVar.item_group;
-                            }
-                        }
-                    }
-
-                    let genderVal = '-';
-                    let categoryVal = '-';
-                    let groupVal = '-';
-                    let subGroupVal = '-';
-
-                    if (rawGroup) {
-                        const parts = rawGroup.split('.').map(p => p.trim()).filter(p => p.toUpperCase() !== 'SALEABLE');
-                        if (parts.length >= 1) genderVal = parts[0];
-                        if (parts.length >= 2) categoryVal = parts[1];
-                        if (parts.length >= 3) groupVal = parts[2];
-                        if (parts.length >= 4) subGroupVal = parts[3];
-                    }
-
-                    let rspValue = item.standard_rate || item.custom_rsp || 0;
-                    try {
-                        const priceRes = await fetchWithAuth(`${SERVER_URL}/api/resource/Item Price?filters=${encodeURIComponent(JSON.stringify([["item_code", "=", realItemCode]]))}&fields=${encodeURIComponent(JSON.stringify(["price_list_rate"]))}`);
-                        if (priceRes.ok) {
-                            const priceJson = await priceRes.json();
-                            if (priceJson.data && priceJson.data.length > 0) {
-                                rspValue = priceJson.data[0].price_list_rate;
-                            }
-                        }
-                    } catch (e) {
-                        console.log("Error fetching price", e);
-                    }
-
-                    detailsTitle.innerHTML = `<i class="fa-solid fa-box-open text-blue-400"></i> Product Basic Details`;
-                    itemCodeBadge.innerText = realItemCode;
-
-                    const brandVal = item.brand || "Almoosa";
-                    const cleanModel = (variantOfVal !== '-' ? variantOfVal : searchValue).trim();
-                    const pureColor = cleanColorName(colorVal);
-
-                    let baseImageName = cleanModel;
-                    if (pureColor) baseImageName += `-${pureColor}`;
-
-                    const originalUrl = `http://almoosa3537115.drayddns.com:6035/${baseImageName}.jpg`;
-                    const proxyImageUrl = `https://images.weserv.nl/?url=${encodeURIComponent(originalUrl.replace('http://', ''))}&w=400&h=400&fit=cover&q=85`;
-
-                    infoGrid.innerHTML = `
-                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner col-span-2 flex flex-col items-center justify-center space-y-2">
-                            <span class="text-blue-300 block text-[11px] font-semibold">
-                                <i class="fa-solid fa-image text-cyan-400"></i> Product Image (Click to open/download)
-                            </span>
-                            <a href="${originalUrl}" target="_blank" download="${baseImageName}.jpg" class="w-32 h-32 sm:w-40 sm:h-40 bg-slate-900 rounded-lg overflow-hidden border border-blue-600 hover:border-cyan-400 transition flex items-center justify-center p-0.5 group relative">
-                                <img src="${proxyImageUrl}" alt="Product Image" class="w-full h-full object-cover rounded group-hover:scale-105 transition duration-200" onerror="this.onerror=null;this.src='https://via.placeholder.com/150?text=No+Image';">
-                                <div class="absolute inset-0 bg-blue-900/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-bold gap-1">
-                                    <i class="fa-solid fa-download"></i> Download
-                                </div>
-                            </a>
-                        </div>
-
-                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-emerald-500/60 shadow-inner col-span-2">
-                            <span class="text-emerald-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-tag text-emerald-400"></i> Retail Selling Price (RSP)</span>
-                            <span class="font-black text-emerald-300 text-base sm:text-lg">${Number(rspValue).toLocaleString('en-US', { minimumFractionDigits: 2 })} SAR</span>
-                        </div>
-
-                        <div onclick="searchByModel('${variantOfVal}')" class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner col-span-2 sm:col-span-1 cursor-pointer hover:border-cyan-400 hover:bg-blue-900 transition">
-                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold flex items-center justify-between">
-                                <span><i class="fa-solid fa-diagram-project text-amber-400"></i> Model / Variant Of</span>
-                                <i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-cyan-300"></i>
-                            </span>
-                            <span class="font-extrabold text-amber-300 text-xs sm:text-sm font-mono break-all underline decoration-dotted">${variantOfVal}</span>
-                        </div>
-                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner">
-                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-venus-mars text-blue-400"></i> Gender</span>
-                            <span class="font-bold text-white text-xs break-all">${genderVal}</span>
-                        </div>
-                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner">
-                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-layer-group text-blue-400"></i> Category</span>
-                            <span class="font-bold text-white text-xs break-all">${categoryVal}</span>
-                        </div>
-                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner">
-                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-folder text-blue-400"></i> Group</span>
-                            <span class="font-bold text-white text-xs break-all">${groupVal}</span>
-                        </div>
-                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner">
-                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-list-check text-blue-400"></i> Sub Group</span>
-                            <span class="font-bold text-white text-xs break-all">${subGroupVal}</span>
-                        </div>
-                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner">
-                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-palette text-blue-400"></i> Color</span>
-                            <span class="font-extrabold text-cyan-300 text-xs break-all">${colorVal}</span>
-                        </div>
-                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner">
-                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-ruler-combined text-blue-400"></i> Size</span>
-                            <span class="font-extrabold text-cyan-300 text-xs break-all">${sizeVal}</span>
-                        </div>
-                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner">
-                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-copyright text-blue-400"></i> Brand</span>
-                            <span class="font-bold text-white text-xs break-all">${brandVal}</span>
-                        </div>
-                    `;
-                    detailsBox.classList.remove('hidden');
-
-                    const binFilters = JSON.stringify([["item_code", "=", realItemCode], ["actual_qty", ">", 0]]);
-                    const binUrl = `${SERVER_URL}/api/resource/Bin?filters=${encodeURIComponent(binFilters)}&fields=${encodeURIComponent(JSON.stringify(["warehouse", "actual_qty"]))}`;
-                    const binRes = await fetchWithAuth(binUrl);
-                    const binJson = await binRes.json();
-
-                    if (binJson.data && binJson.data.length > 0) {
-                        let html = `
-                        <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
-                            <table class="w-full text-xs text-right bg-white">
-                                <thead class="bg-slate-800 text-white whitespace-nowrap">
-                                    <tr><th class="p-2.5">Warehouse / Branch</th><th class="p-2.5">Available Qty</th></tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-100">`;
-                        binJson.data.forEach(row => {
-                            html += `<tr class="hover:bg-slate-50"><td class="p-2.5 font-semibold text-slate-800 whitespace-nowrap">${row.warehouse}</td><td class="p-2.5 text-indigo-600 font-bold text-sm whitespace-nowrap">${row.actual_qty}</td></tr>`;
-                        });
-                        container.innerHTML = html + `</tbody></table></div>`;
-                    } else {
-                        container.innerHTML = `<p class="text-amber-600 text-xs sm:text-sm font-semibold bg-amber-50 p-3 rounded-xl border border-amber-200">No available stock in any branch.</p>`;
-                    }
-
-                    playSuccessBeep();
-
-                } else {
-                    detailsTitle.innerHTML = `<i class="fa-solid fa-layer-group text-blue-400"></i> Main Model Details`;
-                    itemCodeBadge.innerText = `Model: ${searchValue}`;
-
-                    infoGrid.innerHTML = `
-                        <div class="bg-blue-950/70 p-2.5 rounded-xl border border-blue-700/60 shadow-inner col-span-2">
-                            <span class="text-blue-300 block text-[10px] sm:text-[11px] mb-0.5 font-semibold"><i class="fa-solid fa-diagram-project text-blue-400"></i> Variant Of</span>
-                            <span class="font-extrabold text-amber-300 text-xs sm:text-sm font-mono">${searchValue}</span>
-                        </div>
-                    `;
-                    detailsBox.classList.remove('hidden');
-
-                    let variantData = [];
-                    const scriptUrl = `${SERVER_URL}/api/method/get_item_variants?search_value=${encodeURIComponent(searchValue)}`;
-                    const scriptRes = await fetchWithAuth(scriptUrl).catch(() => null);
-
-                    if (scriptRes && scriptRes.ok) {
-                        const scriptJson = await scriptRes.json();
-                        variantData = scriptJson.message || [];
-                    }
-
-                    if (variantData.length > 0) {
-                        let html = `<div class="mb-2.5 flex justify-between items-center"><h4 class="font-bold text-slate-700 text-xs sm:text-sm">Variants of Model (${variantData.length}):</h4></div>`;
-                        html += `
-                        <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
-                            <table class="w-full text-xs text-right bg-white">
-                                <thead class="bg-slate-800 text-white whitespace-nowrap">
-                                    <tr><th class="p-2.5">Item Code</th><th class="p-2.5">Color</th><th class="p-2.5">Size</th><th class="p-2.5 text-center">Action</th></tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-100">`;
-
-                        variantData.forEach(row => {
-                            const itemCode = row.item_code || row.name;
-                            html += `<tr class="hover:bg-indigo-50 transition"><td class="p-2.5 font-bold text-indigo-600 font-mono whitespace-nowrap">${itemCode}</td><td class="p-2.5 font-semibold text-slate-700 whitespace-nowrap">${row.color || '-'}</td><td class="p-2.5 font-semibold text-slate-700 whitespace-nowrap">${row.size || '-'}</td><td class="p-2.5 text-center whitespace-nowrap"><button onclick="selectItemDirectly('${itemCode}')" class="bg-indigo-100 hover:bg-indigo-600 hover:text-white text-indigo-700 px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Check Stock <i class="fa-solid fa-arrow-left mx-1"></i></button></td></tr>`;
-                        });
-                        container.innerHTML = html + `</tbody></table></div>`;
-                    } else {
-                        container.innerHTML = `<p class="text-amber-600 text-xs sm:text-sm font-semibold bg-amber-50 p-3 rounded-xl border border-amber-200">No variants found for this model.</p>`;
-                    }
-
-                    playSuccessBeep();
-                }
-            } catch (err) {
-                if (err.name === 'AbortError') return;
-                console.error("Stock Error:", err);
-                container.innerHTML = `<div class="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl"><b>Error:</b> ${err.message}.</div>`;
-            }
-        }
-
-        function searchByModel(modelCode) {
-            if (!modelCode || modelCode === '-' || modelCode === 'undefined') return;
-            const cleanModel = modelCode.trim();
-            document.getElementById('stock-results').innerHTML = '';
-            const radioButtons = document.querySelectorAll('input[name="search_type"]');
-            if (radioButtons.length > 1) { radioButtons[1].checked = true; updateSearchPlaceholder(); }
-            document.getElementById('stock-search-input').value = cleanModel;
-            fetchStockData();
-        }
-
-        function selectItemDirectly(itemCode) {
-            document.querySelectorAll('input[name="search_type"]')[0].checked = true;
-            document.getElementById('stock-search-input').value = itemCode;
-            fetchStockData();
-        }
-    </script>
+    function selectItemDirectly(itemCode) {
+      document.querySelectorAll('input[name="search_type"]')[0].checked = true;
+      document.getElementById('stock-search-input').value = itemCode;
+      fetchStockData();
+    }
+  </script>
 </body>
 </html>

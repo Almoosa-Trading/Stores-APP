@@ -2612,32 +2612,105 @@
       return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
     }
 
+    function getBranchSearchVariants(branchCode) {
+      const code = String(branchCode || "").trim();
+      const info = BRANCH_MAP[code];
+      const variants = new Set();
+      if (code) variants.add(code);
+      if (info && info.name) {
+        variants.add(info.name);
+        info.name.split("-").forEach(part => {
+          const p = part.trim();
+          if (p && p.length >= 3) variants.add(p);
+        });
+      }
+      return Array.from(variants);
+    }
+
+    function matchesBranchRecord(inv, branchCode) {
+      const codeLower = String(branchCode || "").trim().toLowerCase();
+      if (!codeLower) return true;
+      const fieldsToCheck = [
+        inv.cost_center,
+        inv.set_warehouse,
+        inv.pos_profile,
+        inv.branch,
+        inv.custom_branch,
+        inv.company_address,
+        inv.naming_series,
+        inv.warehouse,
+        inv.name
+      ];
+      return fieldsToCheck.some(val => val && String(val).toLowerCase().includes(codeLower));
+    }
+
+    async function fetchBranchHeadersForDoctype(doctype, fromDate, toDate, branchCode) {
+      const baseFilters = [
+        ["docstatus", "=", 1],
+        ["posting_date", ">=", fromDate],
+        ["posting_date", "<=", toDate]
+      ];
+      const headerFields = ["*"];
+      const variants = getBranchSearchVariants(branchCode);
+      const branchFields = ["cost_center", "set_warehouse", "pos_profile", "branch", "custom_branch"];
+
+      const foundMap = {};
+      const queries = [];
+
+      variants.forEach(variant => {
+        branchFields.forEach(field => {
+          queries.push(
+            frappeGetList(
+              doctype,
+              [...baseFilters, [field, "like", `%${variant}%`]],
+              headerFields
+            ).catch(() => [])
+          );
+        });
+      });
+
+      const results = await Promise.all(queries);
+      results.forEach(rows => {
+        if (Array.isArray(rows)) {
+          rows.forEach(inv => {
+            if (inv && inv.name && matchesBranchRecord(inv, branchCode)) {
+              foundMap[inv.name] = inv;
+            }
+          });
+        }
+      });
+
+      // Fallback scan with high limit in case custom branch field name differs
+      if (Object.keys(foundMap).length === 0) {
+        try {
+          const res = await fetch(`${SERVER_URL}/api/method/frappe.client.get_list`, {
+            method: "POST",
+            headers: authHeaders,
+            body: JSON.stringify({
+              doctype: doctype,
+              filters: baseFilters,
+              fields: headerFields,
+              limit_page_length: 5000
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            (data.message || []).forEach(inv => {
+              if (inv && inv.name && matchesBranchRecord(inv, branchCode)) {
+                foundMap[inv.name] = inv;
+              }
+            });
+          }
+        } catch (_) {}
+      }
+
+      return Object.values(foundMap);
+    }
+
     async function fetchInvoicesAndItemsForDoctype(doctype, fromDate, toDate, branchCode) {
       const itemDoctype = `${doctype} Item`;
 
-      const allInvoices = await frappeGetList(
-        doctype,
-        [
-          ["docstatus", "=", 1],
-          ["posting_date", ">=", fromDate],
-          ["posting_date", "<=", toDate]
-        ],
-        ["*"]
-      );
-
-      const codeLower = String(branchCode).toLowerCase();
-      const branchInvoices = allInvoices.filter(inv => {
-        const fieldsToCheck = [
-          inv.cost_center,
-          inv.set_warehouse,
-          inv.pos_profile,
-          inv.branch,
-          inv.custom_branch,
-          inv.company_address,
-          inv.naming_series
-        ];
-        return fieldsToCheck.some(val => val && String(val).toLowerCase().includes(codeLower));
-      });
+      const branchInvoices = await fetchBranchHeadersForDoctype(doctype, fromDate, toDate, branchCode);
 
       if (branchInvoices.length === 0) return [];
 
@@ -2685,26 +2758,30 @@
       const invoicesWithItems = new Set();
 
       const salesTeamByInvoice = {};
-      try {
-        const stRows = await frappeGetList(
-          "Sales Team",
-          [["parent", "in", invoiceNames], ["parenttype", "=", doctype]],
-          ["parent", "sales_person", "allocated_percentage", "allocated_amount", "idx"]
-        );
-        stRows.forEach(st => {
-          if (!st.parent || !st.sales_person) return;
-          if (!salesTeamByInvoice[st.parent]) salesTeamByInvoice[st.parent] = [];
-          salesTeamByInvoice[st.parent].push({
-            sales_person: String(st.sales_person).trim(),
-            pct: Number(st.allocated_percentage || 0),
-            amt: Number(st.allocated_amount || 0),
-            idx: Number(st.idx || 999)
+      const stChunks = chunkArray(invoiceNames, 150);
+      for (const chunk of stChunks) {
+        try {
+          const stRows = await frappeGetList(
+            "Sales Team",
+            [["parent", "in", chunk], ["parenttype", "=", doctype]],
+            ["parent", "sales_person", "allocated_percentage", "allocated_amount", "idx"],
+            doctype
+          );
+          stRows.forEach(st => {
+            if (!st.parent || !st.sales_person) return;
+            if (!salesTeamByInvoice[st.parent]) salesTeamByInvoice[st.parent] = [];
+            salesTeamByInvoice[st.parent].push({
+              sales_person: String(st.sales_person).trim(),
+              pct: Number(st.allocated_percentage || 0),
+              amt: Number(st.allocated_amount || 0),
+              idx: Number(st.idx || 999)
+            });
           });
-        });
-        Object.keys(salesTeamByInvoice).forEach(k => {
-          salesTeamByInvoice[k].sort((a, b) => a.idx - b.idx);
-        });
-      } catch (_) {}
+        } catch (_) {}
+      }
+      Object.keys(salesTeamByInvoice).forEach(k => {
+        salesTeamByInvoice[k].sort((a, b) => a.idx - b.idx);
+      });
 
       const invoiceItemsGrouped = {};
       allItems.forEach(it => {

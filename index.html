@@ -178,7 +178,7 @@
                 position: fixed;
                 top: 3.5rem;
                 bottom: 0;
-                right: 0; /* تم التعديل لتكون القائمة من اليمين في الشاشات الصغيرة */
+                right: 0;
                 width: 16.5rem;
                 z-index: 45;
                 transform: translateX(100%);
@@ -357,7 +357,6 @@
 
         <div id="left-sidebar-backdrop" onclick="closeMobileSidebar()" class="fixed inset-0 bg-slate-950/55 z-40 hidden lg:hidden"></div>
 
-        <!-- تم جعل الاتجاه هنا يتوافق مع لغة الصفحة (RTL للعربية و LTR للإنجليزية) لتظهر القائمة في اليمين طبيعياً -->
         <div class="flex-grow flex w-full relative" id="workspace-layout">
             <aside id="left-sidebar" class="flex shrink-0 navy-sidebar text-white flex-col justify-between py-5 px-3.5 select-none shadow-xl lg:shadow-none">
                 <div class="space-y-1.5 overflow-y-auto pe-0.5">
@@ -500,13 +499,82 @@
                         </div>
                     </div>
 
-                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
+                    <!-- قسم متابعة التارجت: شريط الإنجاز + الباقي + متوسط مبيعات اليوم المطلوبة -->
+                    <div class="bg-gradient-to-br from-slate-50 via-blue-50/40 to-emerald-50/30 border border-slate-200/90 rounded-2xl p-4 space-y-3.5 shadow-2xs">
                         <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
-                            <span class="text-slate-800" data-i18n="targetProgressLabel">نسبة تحقيق تارجت الفرع الشهري</span>
+                            <span class="text-slate-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-bullseye text-[#0644c7]"></i>
+                                <span data-i18n="targetProgressLabel">نسبة تحقيق تارجت الفرع الشهري</span>
+                            </span>
                             <span id="target-progress-text" class="text-[#0644c7]">0%</span>
                         </div>
                         <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden">
                             <div id="target-progress-bar" class="h-full bg-gradient-to-r from-[#1d74ff] via-[#18d45c] to-[#07943b] rounded-full transition-all duration-500" style="width: 0%;"></div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <div id="target-remaining-card" class="flex items-center justify-between gap-3 bg-white border border-amber-200/90 rounded-xl px-3.5 py-2.5 shadow-2xs">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <div id="target-remaining-icon-box" class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-sm shrink-0">
+                                        <i class="fa-solid fa-hourglass-half"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div id="target-remaining-title" class="text-[11px] font-extrabold text-slate-600" data-i18n="targetRemainingLabel">الباقي لتحقيق التارجت</div>
+                                        <div id="target-remaining-amount" class="text-sm sm:text-base font-black text-slate-900 truncate">-</div>
+                                    </div>
+                                </div>
+                                <span id="target-remaining-badge" class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 shrink-0">-</span>
+                            </div>
+
+                            <div id="target-daily-req-card" class="flex items-center justify-between gap-3 bg-white border border-blue-200/90 rounded-xl px-3.5 py-2.5 shadow-2xs">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <div class="w-9 h-9 rounded-xl bg-blue-100 text-[#0644c7] flex items-center justify-center text-sm shrink-0">
+                                        <i class="fa-solid fa-calendar-check"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="text-[11px] font-extrabold text-slate-600" data-i18n="requiredDailyAvgLabel">متوسط مبيعات اليوم المطلوبة</div>
+                                        <div id="target-required-daily-val" class="text-sm sm:text-base font-black text-[#0644c7] truncate">-</div>
+                                    </div>
+                                </div>
+                                <span id="target-days-left-badge" class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-blue-50 text-[#0644c7] border border-blue-200 shrink-0">-</span>
+                            </div>
+                        </div>
+
+                        <!-- مؤشر المسار الزمني للشهر والمطلوب تحقيقه حتى اليوم (Month Days Trajectory & Expected Target) -->
+                        <div id="target-pace-box" class="bg-white border border-slate-200/90 rounded-xl p-3.5 shadow-2xs space-y-2.5">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <div id="target-pace-icon-box" class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm shrink-0">
+                                        <i class="fa-solid fa-gauge-simple-high"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="text-[11px] font-extrabold text-slate-600 flex flex-wrap items-center gap-1.5">
+                                            <span data-i18n="branchTargetPaceLabel">أداء الفرع بالنسبة للتارجت</span>
+                                            <span id="target-pace-days-pill" class="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 font-extrabold">-</span>
+                                        </div>
+                                        <div id="target-pace-status-text" class="text-xs sm:text-sm font-black text-slate-900 mt-0.5">-</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                                    <span id="target-pace-variance-val" class="text-xs font-black px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 border border-slate-200">-</span>
+                                    <span id="target-pace-badge" class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200">-</span>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-[11px] font-extrabold">
+                                <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/70 rounded-lg px-3 py-1.5">
+                                    <span class="text-slate-600" data-i18n="shouldAchieveByNowLabel">المطلوب تحقيقه حتى اليوم:</span>
+                                    <span id="target-pace-expected-val" class="text-slate-900 font-black">-</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/70 rounded-lg px-3 py-1.5">
+                                    <span class="text-slate-600" data-i18n="actualVsExpectedLabel">المتوقع بنهاية الشهر:</span>
+                                    <span id="target-pace-actual-vs-expected" class="text-slate-900 font-black">-</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/70 rounded-lg px-3 py-1.5">
+                                    <span class="text-slate-600" data-i18n="projectedTargetPctLabel">نسبة التحقيق المتوقعة:</span>
+                                    <span id="target-projected-pct-val" class="font-black text-[#0644c7]">-</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -661,7 +729,12 @@
         const SERVER_URL = "https://87-237-225-155.nip.io";
         const API_KEY = "6f039a5a6130b79";
         const API_SECRET = "9e6d920a8fda252";
-        const authHeaders = { "Authorization": `token ${API_KEY}:${API_SECRET}`, "Content-Type": "application/json" };
+        const TARGET_DOCTYPE = "Monthly Branch Target";
+        const authHeaders = {
+            "Authorization": `token ${API_KEY}:${API_SECRET}`,
+            "Content-Type": "application/json",
+            "X-Frappe-Site-Name": window.location.hostname
+        };
 
         const BRANCH_MAP = {
             "001": { code: "001", name: "001 - Almoosa Outlet Unaizah", target: 180000 },
@@ -719,6 +792,20 @@
                 monthlyTargetLabel: "الهدف الشهري",
                 targetAchieved: "المحقق من التارجت",
                 targetProgressLabel: "نسبة تحقيق تارجت الفرع الشهري",
+                targetRemainingLabel: "الباقي لتحقيق التارجت",
+                requiredDailyAvgLabel: "متوسط مبيعات اليوم المطلوبة",
+                daysLeftUnit: "يوم متبقي",
+                targetCompletedBadge: "مكتمل",
+                surplusLabel: "فائض عن التارجت",
+                branchTargetPaceLabel: "نسبة المحقق من المتوقع (حسب الأيام)",
+                expectedByTodayLabel: "المتوقع حتى اليوم",
+                shouldAchieveByNowLabel: "المطلوب تحقيقه حتى اليوم:",
+                actualVsExpectedLabel: "المتوقع بنهاية الشهر:",
+                projectedTargetPctLabel: "نسبة التحقيق المتوقعة:",
+                dayOfMonthWord: "يوم",
+                paceAheadLabel: "80% فأعلى (متحقق من المتوقع)",
+                paceBehindLabel: "أقل من 80% من المتوقع",
+                paceOnTrackLabel: "80% فأعلى (متحقق من المتوقع)",
                 monthAnalyticsTitle: "تحليل مبيعات الشهر",
                 monthInvoices: "فواتير الشهر",
                 monthQty: "الكميات المباعة",
@@ -789,6 +876,20 @@
                 monthlyTargetLabel: "Monthly Target",
                 targetAchieved: "Target Achieved",
                 targetProgressLabel: "Monthly Branch Target Progress",
+                targetRemainingLabel: "Remaining Target",
+                requiredDailyAvgLabel: "Required Daily Sales Avg",
+                daysLeftUnit: "days left",
+                targetCompletedBadge: "Achieved",
+                surplusLabel: "Target Surplus",
+                branchTargetPaceLabel: "Actual % of Expected (By Days)",
+                expectedByTodayLabel: "Expected by Today",
+                shouldAchieveByNowLabel: "Should Achieve for Elapsed Days:",
+                actualVsExpectedLabel: "Projected Month-End:",
+                projectedTargetPctLabel: "Projected Target %:",
+                dayOfMonthWord: "Day",
+                paceAheadLabel: "≥ 80% of Expected",
+                paceBehindLabel: "< 80% of Expected",
+                paceOnTrackLabel: "≥ 80% of Expected",
                 monthAnalyticsTitle: "Month Sales Analytics",
                 monthInvoices: "Month Invoices",
                 monthQty: "Sold Qty",
@@ -859,6 +960,19 @@
                 monthlyTargetLabel: "मासिक लक्ष्य",
                 targetAchieved: "लक्ष्य प्राप्त",
                 targetProgressLabel: "मासिक शाखा लक्ष्य प्रगति",
+                targetRemainingLabel: "शेष लक्ष्य",
+                requiredDailyAvgLabel: "आवश्यक दैनिक औसत बिक्री",
+                daysLeftUnit: "दिन शेष",
+                targetCompletedBadge: "पूर्ण",
+                surplusLabel: "लक्ष्य अधिशेष",
+                branchTargetPaceLabel: "लक्ष्य के मुकाबले शाखा प्रदर्शन",
+                expectedByTodayLabel: "आज तक अपेक्षित",
+                shouldAchieveByNowLabel: "अब तक अपेक्षित लक्ष्य:",
+                actualVsExpectedLabel: "वास्तविक बनाम अपेक्षित गति:",
+                dayOfMonthWord: "दिन",
+                paceAheadLabel: "लक्ष्य से आगे",
+                paceBehindLabel: "लक्ष्य से पीछे",
+                paceOnTrackLabel: "सही गति पर",
                 monthAnalyticsTitle: "मासिक बिक्री विश्लेषण",
                 monthInvoices: "मासिक चालान",
                 monthQty: "बिक्री मात्रा",
@@ -929,7 +1043,20 @@
                 monthlyTargetLabel: "ماہانہ ٹارگٹ",
                 targetAchieved: "حاصل شدہ ٹارگٹ",
                 targetProgressLabel: "ماہانہ برانچ ٹارگٹ پیشرفت",
-                monthAnalyticsTitle: "ماہانه سیلز تجزیہ",
+                targetRemainingLabel: "ٹارگٹ سے باقی",
+                requiredDailyAvgLabel: "روزانہ مطلوبہ اوسط سیلز",
+                daysLeftUnit: "دن باقی",
+                targetCompletedBadge: "مکمل",
+                surplusLabel: "ٹارگٹ سے زائد",
+                branchTargetPaceLabel: "ٹارگٹ کے مقابلے برانچ کی کارکردگی",
+                expectedByTodayLabel: "آج تک متوقع",
+                shouldAchieveByNowLabel: "گزشتہ ایام کے مطابق مطلوبہ:",
+                actualVsExpectedLabel: "حقیقی کارکردگی بمقابلہ رفتار:",
+                dayOfMonthWord: "دن",
+                paceAheadLabel: "مقررہ رفتار سے آگے",
+                paceBehindLabel: "مقررہ رفتار سے پیچھے",
+                paceOnTrackLabel: "مقررہ رفتار کے مطابق",
+                monthAnalyticsTitle: "ماہانہ سیلز تجزیہ",
                 monthInvoices: "ماہانہ انوائسز",
                 monthQty: "فروخت شدہ مقدار",
                 bestDayLabel: "بہترین دن",
@@ -1057,26 +1184,24 @@
         }
 
         function computeDateRanges() {
-            const now = new Date();
-            const todayStr = formatDateISO(now);
+            const today = new Date();
+            const todayStr = formatDateISO(today);
 
-            const yest = new Date(now);
-            yest.setDate(now.getDate() - 1);
+            const yest = new Date(today);
+            yest.setDate(today.getDate() - 1);
             const yesterdayStr = formatDateISO(yest);
 
-            const diffSinceSaturday = (now.getDay() + 1) % 7;
-            const weekStart = new Date(now);
-            weekStart.setDate(now.getDate() - diffSinceSaturday);
+            const weekStart = new Date(today);
+            weekStart.setDate(today.getDate() - 6);
             const weekStartStr = formatDateISO(weekStart);
 
-            const monthStartStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
-            const monthEndStr = formatDateISO(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+            const monthStartStr = formatDateISO(new Date(today.getFullYear(), today.getMonth(), 1));
 
             return {
                 today: { from: todayStr, to: todayStr },
                 yesterday: { from: yesterdayStr, to: yesterdayStr },
                 week: { from: weekStartStr, to: todayStr },
-                month: { from: monthStartStr, to: monthEndStr }
+                month: { from: monthStartStr, to: todayStr }
             };
         }
 
@@ -1094,6 +1219,19 @@
                 return BRANCH_MAP[prefix3];
             }
             return { code: "001", name: email, target: 170000 };
+        }
+
+        function getShortBranchCode(branchName) {
+            if (!branchName) return "";
+            const match = String(branchName).match(/\d{3}/);
+            return match ? match[0] : String(branchName).trim().substring(0, 3);
+        }
+
+        function matchesLoggedBranch(warehouseOrBranchName, branchCode) {
+            if (!warehouseOrBranchName || !branchCode) return false;
+            const targetCode = String(branchCode).trim();
+            const extractedCode = getShortBranchCode(warehouseOrBranchName);
+            return extractedCode === targetCode || String(warehouseOrBranchName).trim().startsWith(targetCode);
         }
 
         function getInitials(name) {
@@ -1178,14 +1316,41 @@
             }
         }
 
-        function extractInvoiceDate(inv, fallbackDate) {
-            const rawDate = inv.posting_date || inv.transaction_date || inv.creation || fallbackDate;
-            return String(rawDate).slice(0, 10);
+        function getMonthNameCandidates(dateStr) {
+            const parsed = dateStr ? new Date(`${dateStr}T00:00:00`) : new Date();
+            const monthIdx = isNaN(parsed.getTime()) ? new Date().getMonth() : parsed.getMonth();
+            const enMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            const arMonths = ["يناير", "فبراير", "مارس", "إبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+            return [enMonths[monthIdx], arMonths[monthIdx]];
         }
 
-        function isExcludedSystemInvoice(inv) {
-            const seller = String(inv.custom_sales_person || inv.sales_partner || "").toLowerCase();
-            return seller.includes("specialist") || seller.includes("api");
+        async function fetchMonthlyTargetForBranch(refDateStr, branchCode, fallbackTarget = 170000) {
+            const candidates = getMonthNameCandidates(refDateStr);
+            for (const monthName of candidates) {
+                try {
+                    const res = await fetch(`${SERVER_URL}/api/resource/${encodeURIComponent(TARGET_DOCTYPE)}/${encodeURIComponent(monthName)}`, {
+                        method: "GET",
+                        headers: authHeaders
+                    });
+                    if (res.ok) {
+                        const jsonRes = await res.json();
+                        const docData = jsonRes.data;
+                        if (docData && Array.isArray(docData.target_items)) {
+                            let branchTargetSum = 0;
+                            let matchedAny = false;
+                            docData.target_items.forEach(item => {
+                                const storeName = (item.store_name || "").trim();
+                                if (matchesLoggedBranch(storeName, branchCode)) {
+                                    branchTargetSum += parseFloat(item.target || 0);
+                                    matchedAny = true;
+                                }
+                            });
+                            if (matchedAny) return branchTargetSum;
+                        }
+                    }
+                } catch (e) {}
+            }
+            return Number(fallbackTarget || 170000);
         }
 
         function formatItemGroupShort(rawGroup) {
@@ -1205,178 +1370,6 @@
             return parts[0] || str;
         }
 
-        function resolveItemGroupFromLine(item, inv) {
-            const direct =
-                item?.item_group ??
-                item?.custom_item_group ??
-                inv?.item_group ??
-                inv?.custom_item_group;
-            if (direct && String(direct).trim()) {
-                return formatItemGroupShort(direct);
-            }
-            return "Uncategorized";
-        }
-
-        function aggregatePeriodInvoices(invoices, fallbackDate, includeDaily = false) {
-            let total = 0;
-            let count = 0;
-            let qty = 0;
-            const groups = {};
-            const dailyTotals = {};
-
-            (invoices || []).forEach(inv => {
-                if (isExcludedSystemInvoice(inv)) return;
-
-                const grandVal = Number(inv.grand_total ?? inv.calculated_grand_total ?? inv.total ?? 0);
-                const invQty = Number(inv.total_qty || 0);
-
-                if (Array.isArray(inv.items) && inv.items.length > 0) {
-                    const rawLineAmts = inv.items.map(it => Number(it.amount ?? it.base_amount ?? it.net_amount ?? 0));
-                    const sumLineAmt = rawLineAmts.reduce((acc, v) => acc + v, 0);
-                    const totalLineQty = inv.items.reduce((acc, it) => acc + Number(it.qty ?? 0), 0);
-
-                    let hasValidLine = false;
-
-                    inv.items.forEach((item, idx) => {
-                        const rawGrp = item?.item_group ?? item?.custom_item_group ?? inv?.item_group ?? inv?.custom_item_group ?? "";
-                        const rawGrpUpper = String(rawGrp).toUpperCase();
-
-                        if (rawGrpUpper.includes("NON-SALEABLE") || rawGrpUpper.includes("NON_SALEABLE")) {
-                            return;
-                        }
-
-                        const grp = resolveItemGroupFromLine(item, inv);
-
-                        hasValidLine = true;
-                        const itemQty = Number(item.qty ?? 0);
-                        let itemAmt = rawLineAmts[idx];
-
-                        if (!itemAmt && grandVal > 0) {
-                            if (sumLineAmt > 0 && rawLineAmts[idx] > 0) {
-                                itemAmt = grandVal * (rawLineAmts[idx] / sumLineAmt);
-                            } else if (totalLineQty > 0 && itemQty > 0) {
-                                itemAmt = grandVal * (itemQty / totalLineQty);
-                            } else if (inv.items.length === 1) {
-                                itemAmt = grandVal;
-                            }
-                        } else if (itemAmt > 0 && sumLineAmt > 0 && Math.abs(sumLineAmt - grandVal) > 0.05) {
-                            itemAmt = grandVal * (itemAmt / sumLineAmt);
-                        }
-
-                        total += Number(itemAmt || 0);
-                        qty += itemQty;
-
-                        if (!groups[grp]) {
-                            groups[grp] = { name: grp, total: 0, qty: 0 };
-                        }
-                        groups[grp].total += Number(itemAmt || 0);
-                        groups[grp].qty += itemQty;
-                    });
-
-                    if (hasValidLine) {
-                        count += 1;
-                        if (includeDaily) {
-                            const dayKey = extractInvoiceDate(inv, fallbackDate);
-                            dailyTotals[dayKey] = (dailyTotals[dayKey] || 0) + grandVal;
-                        }
-                    }
-                } else {
-                    const rawGrp = inv?.item_group ?? inv?.custom_item_group ?? "";
-                    const rawGrpUpper = String(rawGrp).toUpperCase();
-
-                    if (rawGrpUpper.includes("NON-SALEABLE") || rawGrpUpper.includes("NON_SALEABLE")) {
-                        return;
-                    }
-
-                    const grp = resolveItemGroupFromLine(null, inv);
-
-                    total += grandVal;
-                    count += 1;
-                    qty += invQty;
-
-                    if (!groups[grp]) {
-                        groups[grp] = { name: grp, total: 0, qty: 0 };
-                    }
-                    groups[grp].total += grandVal;
-                    groups[grp].qty += invQty;
-
-                    if (includeDaily) {
-                        const dayKey = extractInvoiceDate(inv, fallbackDate);
-                        dailyTotals[dayKey] = (dailyTotals[dayKey] || 0) + grandVal;
-                    }
-                }
-            });
-
-            return { total, count, qty, groups, dailyTotals };
-        }
-
-        async function enrichInvoicesWithLineItems(invoices) {
-            if (!Array.isArray(invoices) || invoices.length === 0) return invoices;
-
-            const alreadyHasItems = invoices.some(inv => Array.isArray(inv.items) && inv.items.length > 0 && inv.items[0].item_group);
-            if (alreadyHasItems) return invoices;
-
-            const invNames = invoices.map(inv => inv.name).filter(Boolean);
-            if (invNames.length === 0) return invoices;
-
-            const itemsByParent = {};
-            const chunkSize = 150;
-
-            async function fetchChildLines(doctype) {
-                for (let i = 0; i < invNames.length; i += chunkSize) {
-                    const chunk = invNames.slice(i, i + chunkSize);
-                    const filters = JSON.stringify([["parent", "in", chunk]]);
-                    const fields = JSON.stringify(["parent", "item_code", "item_group", "qty", "amount", "net_amount"]);
-                    const url = `${SERVER_URL}/api/resource/${encodeURIComponent(doctype)}?filters=${encodeURIComponent(filters)}&fields=${encodeURIComponent(fields)}&limit_page_length=0`;
-                    try {
-                        const res = await fetch(url, { method: "GET", headers: authHeaders });
-                        if (res.ok) {
-                            const json = await res.json();
-                            (json.data || []).forEach(row => {
-                                if (!itemsByParent[row.parent]) itemsByParent[row.parent] = [];
-                                itemsByParent[row.parent].push(row);
-                            });
-                        }
-                    } catch (e) {}
-                }
-            }
-
-            await Promise.all([
-                fetchChildLines("POS Invoice Item"),
-                fetchChildLines("Sales Invoice Item")
-            ]);
-
-            return invoices.map(inv => {
-                if (itemsByParent[inv.name] && itemsByParent[inv.name].length > 0) {
-                    return { ...inv, items: itemsByParent[inv.name] };
-                }
-                return inv;
-            });
-        }
-
-        async function frappeGetList(doctype, filters, fields, parent = null) {
-            const payload = {
-                doctype: doctype,
-                filters: filters,
-                fields: fields,
-                limit_page_length: 0
-            };
-            if (parent) payload.parent = parent;
-
-            const res = await fetch(`${SERVER_URL}/api/method/frappe.client.get_list`, {
-                method: "POST",
-                headers: authHeaders,
-                body: JSON.stringify(payload)
-            });
-
-            if (!res.ok) {
-                const errText = await res.text();
-                throw new Error(`${doctype} (${res.status}): ${errText}`);
-            }
-            const data = await res.json();
-            return data.message || [];
-        }
-
         function chunkArray(arr, size) {
             const chunks = [];
             for (let i = 0; i < arr.length; i += size) {
@@ -1385,102 +1378,150 @@
             return chunks;
         }
 
-        async function fetchInvoicesForDoctype(doctype, fromDate, toDate, branchCode) {
-            const itemDoctype = `${doctype} Item`;
-            const allInvoices = await frappeGetList(
-                doctype,
-                [
-                    ["docstatus", "=", 1],
-                    ["posting_date", ">=", fromDate],
-                    ["posting_date", "<=", toDate]
-                ],
-                ["*"]
-            );
+        async function fetchPeriodBranchSummaryAndInvoices(fromDate, toDate, branchCode) {
+            let summaryTotal = null;
+            let summaryCount = null;
+            let summaryQty = null;
 
-            const codeLower = String(branchCode).toLowerCase();
-            const branchInvoices = allInvoices.filter(inv => {
-                const fieldsToCheck = [
-                    inv.cost_center,
-                    inv.set_warehouse,
-                    inv.pos_profile,
-                    inv.branch,
-                    inv.custom_branch,
-                    inv.company_address,
-                    inv.naming_series
-                ];
-                return fieldsToCheck.some(val => val && String(val).toLowerCase().includes(codeLower));
+            try {
+                const res = await fetch(`${SERVER_URL}/api/method/get_branch_sales_cost_summary?from_date=${encodeURIComponent(fromDate)}&to_date=${encodeURIComponent(toDate)}`, {
+                    method: "GET",
+                    headers: authHeaders
+                });
+                if (res.ok) {
+                    const jsonRes = await res.json();
+                    const rows = jsonRes.message?.data || jsonRes.message || [];
+                    if (Array.isArray(rows)) {
+                        const matchedRows = rows.filter(r => matchesLoggedBranch(r.Branch, branchCode));
+                        if (matchedRows.length > 0) {
+                            summaryTotal = matchedRows.reduce((s, r) => s + parseFloat(r.Total_Sales || 0), 0);
+                            summaryCount = matchedRows.reduce((s, r) => s + parseInt(r.Invoice_Count || 0, 10), 0);
+                            summaryQty = matchedRows.reduce((s, r) => s + parseFloat(r.Total_Qty || 0), 0);
+                        } else {
+                            summaryTotal = 0;
+                            summaryCount = 0;
+                            summaryQty = 0;
+                        }
+                    }
+                }
+            } catch (e) {
+                console.warn("get_branch_sales_cost_summary fallback:", e);
+            }
+
+            let branchInvoices = [];
+            try {
+                const invRes = await fetch(`${SERVER_URL}/api/method/frappe.client.get_list`, {
+                    method: "POST",
+                    headers: authHeaders,
+                    body: JSON.stringify({
+                        doctype: "POS Invoice",
+                        fields: ["name", "set_warehouse", "grand_total", "total_qty", "posting_date", "posting_time"],
+                        filters: [
+                            ["posting_date", ">=", fromDate],
+                            ["posting_date", "<=", toDate],
+                            ["docstatus", "=", 1]
+                        ],
+                        limit_page_length: 0
+                    })
+                });
+                if (invRes.ok) {
+                    const invJson = await invRes.json();
+                    const allInvs = invJson.message || [];
+                    branchInvoices = allInvs.filter(inv => matchesLoggedBranch(inv.set_warehouse, branchCode));
+                }
+            } catch (e) {
+                console.warn("POS Invoice fetch error:", e);
+            }
+
+            const invTotal = branchInvoices.reduce((s, inv) => s + parseFloat(inv.grand_total || 0), 0);
+            const invCount = branchInvoices.length;
+            const invQty = branchInvoices.reduce((s, inv) => s + parseFloat(inv.total_qty || 0), 0);
+
+            const finalTotal = summaryTotal !== null ? summaryTotal : invTotal;
+            const finalCount = summaryCount !== null ? summaryCount : invCount;
+            const finalQty = summaryQty !== null ? summaryQty : invQty;
+
+            const dailyTotals = {};
+            branchInvoices.forEach(inv => {
+                const d = String(inv.posting_date || fromDate).slice(0, 10);
+                dailyTotals[d] = (dailyTotals[d] || 0) + parseFloat(inv.grand_total || 0);
             });
 
-            if (branchInvoices.length === 0) return [];
+            return {
+                total: finalTotal,
+                count: finalCount,
+                qty: finalQty,
+                invoices: branchInvoices,
+                dailyTotals,
+                groups: {}
+            };
+        }
 
-            const invoiceNames = branchInvoices.map(inv => inv.name);
-            const allItems = [];
-            const chunks = chunkArray(invoiceNames, 150);
+        async function buildGroupsFromInvoices(invoices) {
+            if (!Array.isArray(invoices) || invoices.length === 0) return {};
+
+            const invMap = {};
+            invoices.forEach(inv => {
+                if (inv.name) invMap[inv.name] = inv;
+            });
+
+            const invNames = Object.keys(invMap);
+            const itemsByParent = {};
+            const chunks = chunkArray(invNames, 150);
 
             for (const chunk of chunks) {
                 try {
-                    const itemsBatch = await frappeGetList(
-                        itemDoctype,
-                        [["parent", "in", chunk]],
-                        ["*"],
-                        doctype
-                    );
-                    allItems.push(...itemsBatch);
-                } catch (e) {
-                    const detailPromises = chunk.map(async (invName) => {
-                        try {
-                            const r = await fetch(`${SERVER_URL}/api/method/frappe.client.get`, {
-                                method: "POST",
-                                headers: authHeaders,
-                                body: JSON.stringify({ doctype: doctype, name: invName })
-                            });
-                            if (r.ok) {
-                                const j = await r.json();
-                                return (j.message && j.message.items) ? j.message.items : [];
-                            }
-                        } catch (_) {}
-                        return [];
+                    const res = await fetch(`${SERVER_URL}/api/method/frappe.client.get_list`, {
+                        method: "POST",
+                        headers: authHeaders,
+                        body: JSON.stringify({
+                            doctype: "POS Invoice Item",
+                            parent: "POS Invoice",
+                            fields: ["parent", "item_group", "qty", "amount", "net_amount", "base_amount"],
+                            filters: [["parent", "in", chunk]],
+                            limit_page_length: 0
+                        })
                     });
-                    const resolved = await Promise.all(detailPromises);
-                    resolved.forEach(list => allItems.push(...list));
-                }
+                    if (res.ok) {
+                        const json = await res.json();
+                        (json.message || []).forEach(row => {
+                            if (!itemsByParent[row.parent]) itemsByParent[row.parent] = [];
+                            itemsByParent[row.parent].push(row);
+                        });
+                    }
+                } catch (e) {}
             }
 
-            const itemsByInvoice = {};
-            allItems.forEach(it => {
-                if (!itemsByInvoice[it.parent]) itemsByInvoice[it.parent] = [];
-                itemsByInvoice[it.parent].push(it);
+            const groups = {};
+            Object.entries(invMap).forEach(([invName, inv]) => {
+                const lines = itemsByParent[invName] || [];
+                const grandVal = parseFloat(inv.grand_total || 0);
+
+                if (lines.length === 0) {
+                    const grp = "Uncategorized";
+                    if (!groups[grp]) groups[grp] = { name: grp, total: 0, qty: 0 };
+                    groups[grp].total += grandVal;
+                    groups[grp].qty += parseFloat(inv.total_qty || 0);
+                    return;
+                }
+
+                const rawAmts = lines.map(l => parseFloat(l.amount ?? l.base_amount ?? l.net_amount ?? 0));
+                const sumRaw = rawAmts.reduce((a, b) => a + b, 0);
+
+                lines.forEach((line, idx) => {
+                    const grp = formatItemGroupShort(line.item_group || "Uncategorized");
+                    const q = parseFloat(line.qty || 0);
+                    let amt = rawAmts[idx];
+                    if (sumRaw > 0 && grandVal > 0 && Math.abs(sumRaw - grandVal) > 0.05) {
+                        amt = grandVal * (amt / sumRaw);
+                    }
+                    if (!groups[grp]) groups[grp] = { name: grp, total: 0, qty: 0 };
+                    groups[grp].total += amt;
+                    groups[grp].qty += q;
+                });
             });
 
-            return branchInvoices.map(inv => ({
-                ...inv,
-                items: itemsByInvoice[inv.name] || []
-            }));
-        }
-
-        async function fetchPeriodRange(fromDate, toDate, branchCode) {
-            try {
-                const [posList, salesList] = await Promise.all([
-                    fetchInvoicesForDoctype("POS Invoice", fromDate, toDate, branchCode).catch(() => []),
-                    fetchInvoicesForDoctype("Sales Invoice", fromDate, toDate, branchCode).catch(() => [])
-                ]);
-                const combined = [...posList, ...salesList];
-                if (combined.length > 0) return combined;
-            } catch (e) {}
-
-            try {
-                const response = await fetch(`${SERVER_URL}/api/method/get_branch_sales_summary`, {
-                    method: "POST",
-                    headers: authHeaders,
-                    body: JSON.stringify({ from_date: fromDate, to_date: toDate, branch_code: branchCode })
-                });
-                if (response.ok) {
-                    const resData = await response.json();
-                    const msg = resData.message || { pos: [], sales: [] };
-                    return [...(msg.pos || []), ...(msg.sales || [])];
-                }
-            } catch (e2) {}
-            return [];
+            return groups;
         }
 
         function renderPeriodMetricsAndTarget() {
@@ -1510,10 +1551,146 @@
             document.getElementById('metric-target-val').innerText = formatSAR(targetVal);
             document.getElementById('metric-achieved-pct').innerText = `${achievedPct.toFixed(1)}%`;
 
+            const refDateStr = dashboardDataCache.ranges?.month?.to || formatDateISO(new Date());
+            const refDate = new Date(`${refDateStr}T00:00:00`);
+            const validDate = isNaN(refDate.getTime()) ? new Date() : refDate;
+            const daysInMonth = new Date(validDate.getFullYear(), validDate.getMonth() + 1, 0).getDate();
+            const currentDayOfMonth = validDate.getDate();
+            const remainingDays = Math.max(1, daysInMonth - currentDayOfMonth + 1);
+
+            const remCard = document.getElementById('target-remaining-card');
+            const remIconBox = document.getElementById('target-remaining-icon-box');
+            const remTitle = document.getElementById('target-remaining-title');
+            const remAmtEl = document.getElementById('target-remaining-amount');
+            const remBadgeEl = document.getElementById('target-remaining-badge');
+            const reqDailyEl = document.getElementById('target-required-daily-val');
+            const daysBadgeEl = document.getElementById('target-days-left-badge');
+
             if (diffVal > 0) {
+                const requiredDailyAvg = diffVal / remainingDays;
                 document.getElementById('metric-remaining-val').innerText = `${t('remainingWord')}: ${formatSAR(diffVal)}`;
+
+                if (remCard) remCard.className = "flex items-center justify-between gap-3 bg-white border border-amber-200/90 rounded-xl px-3.5 py-2.5 shadow-2xs";
+                if (remIconBox) {
+                    remIconBox.className = "w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-sm shrink-0";
+                    remIconBox.innerHTML = '<i class="fa-solid fa-hourglass-half"></i>';
+                }
+                if (remTitle) remTitle.innerText = t('targetRemainingLabel');
+                if (remAmtEl) {
+                    remAmtEl.className = "text-sm sm:text-base font-black text-amber-800 truncate";
+                    remAmtEl.innerText = formatSAR(diffVal);
+                }
+                if (remBadgeEl) {
+                    remBadgeEl.className = "text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 shrink-0";
+                    remBadgeEl.innerText = `${(100 - clampedPct).toFixed(1)}%`;
+                }
+                if (reqDailyEl) reqDailyEl.innerText = `${formatSAR(requiredDailyAvg)} / ${currentLang === 'ar' ? 'يوم' : 'day'}`;
+                if (daysBadgeEl) daysBadgeEl.innerText = `${remainingDays} ${t('daysLeftUnit')}`;
             } else {
-                document.getElementById('metric-remaining-val').innerText = `${t('exceededWord')} (${formatSAR(Math.abs(diffVal))})`;
+                const surplus = Math.abs(diffVal);
+                document.getElementById('metric-remaining-val').innerText = `${t('exceededWord')} (${formatSAR(surplus)})`;
+
+                if (remCard) remCard.className = "flex items-center justify-between gap-3 bg-white border border-emerald-200/90 rounded-xl px-3.5 py-2.5 shadow-2xs";
+                if (remIconBox) {
+                    remIconBox.className = "w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm shrink-0";
+                    remIconBox.innerHTML = '<i class="fa-solid fa-trophy"></i>';
+                }
+                if (remTitle) remTitle.innerText = t('surplusLabel');
+                if (remAmtEl) {
+                    remAmtEl.className = "text-sm sm:text-base font-black text-[#07943b] truncate";
+                    remAmtEl.innerText = `+ ${formatSAR(surplus)}`;
+                }
+                if (remBadgeEl) {
+                    remBadgeEl.className = "text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-emerald-50 text-[#07943b] border border-emerald-200 shrink-0";
+                    remBadgeEl.innerText = t('targetCompletedBadge');
+                }
+                if (reqDailyEl) reqDailyEl.innerText = formatSAR(0);
+                if (daysBadgeEl) daysBadgeEl.innerText = `${remainingDays} ${t('daysLeftUnit')}`;
+            }
+
+            // 1) المطلوب تحقيقه حتى اليوم بناءً على نسبة مرور أيام الشهر
+            const elapsedRatio = daysInMonth > 0 ? (currentDayOfMonth / daysInMonth) : 0;
+            const expectedPct = elapsedRatio * 100;
+            const expectedToDate = targetVal * elapsedRatio;
+
+            // 2) نسبة المحقق من المتوقع بالنسبة لعدد الأيام
+            const actualVsExpectedPct = expectedToDate > 0 ? (month.total / expectedToDate) * 100 : 0;
+
+            // 3) المتوقع = (ما تم تحقيقه / عدد أيام التحقيق) * عدد أيام الشهر
+            const elapsedDays = Math.max(1, currentDayOfMonth);
+            const projectedMonthEnd = (month.total / elapsedDays) * daysInMonth;
+
+            // 4) نسبة التحقيق المتوقعة = المتوقع / التارجت
+            const projectedTargetPct = targetVal > 0 ? (projectedMonthEnd / targetVal) * 100 : 0;
+
+            const isGreen = actualVsExpectedPct >= 80;
+
+            const paceBox = document.getElementById('target-pace-box');
+            const paceIconBox = document.getElementById('target-pace-icon-box');
+            const paceDaysPill = document.getElementById('target-pace-days-pill');
+            const paceExpectedVal = document.getElementById('target-pace-expected-val');
+            const paceActualVsExpected = document.getElementById('target-pace-actual-vs-expected');
+            const paceProjPctVal = document.getElementById('target-projected-pct-val');
+            const paceStatusText = document.getElementById('target-pace-status-text');
+            const paceVarVal = document.getElementById('target-pace-variance-val');
+            const paceBadge = document.getElementById('target-pace-badge');
+
+            if (paceDaysPill) {
+                paceDaysPill.innerText = `${t('dayOfMonthWord')} ${currentDayOfMonth} / ${daysInMonth} (${expectedPct.toFixed(1)}%)`;
+            }
+            if (paceExpectedVal) {
+                paceExpectedVal.innerText = formatSAR(expectedToDate);
+            }
+            if (paceActualVsExpected) {
+                paceActualVsExpected.innerText = formatSAR(projectedMonthEnd);
+            }
+            if (paceProjPctVal) {
+                paceProjPctVal.className = projectedTargetPct >= 100
+                    ? "font-black text-[#07943b]"
+                    : (projectedTargetPct >= 80 ? "font-black text-[#047857]" : "font-black text-[#0644c7]");
+                paceProjPctVal.innerText = `${projectedTargetPct.toFixed(1)}%`;
+            }
+
+            if (isGreen) {
+                if (paceBox) paceBox.className = "bg-white border border-emerald-300 rounded-xl p-3.5 shadow-2xs space-y-2.5";
+                if (paceIconBox) {
+                    paceIconBox.className = "w-9 h-9 rounded-xl bg-emerald-100 text-[#07943b] flex items-center justify-center text-sm shrink-0";
+                    paceIconBox.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                }
+                if (paceStatusText) {
+                    paceStatusText.className = "text-xs sm:text-sm font-black text-[#07943b] mt-0.5";
+                    paceStatusText.innerText = currentLang === 'ar'
+                        ? `المحقق من المتوقع حسب الأيام: ${actualVsExpectedPct.toFixed(1)}%`
+                        : `Actual vs Expected (by days): ${actualVsExpectedPct.toFixed(1)}%`;
+                }
+                if (paceVarVal) {
+                    paceVarVal.className = "text-xs font-black px-2.5 py-1 rounded-lg bg-emerald-50 text-[#07943b] border border-emerald-300";
+                    paceVarVal.innerText = `${actualVsExpectedPct.toFixed(1)}%`;
+                }
+                if (paceBadge) {
+                    paceBadge.className = "text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-emerald-100 text-[#065f46] border border-emerald-300";
+                    paceBadge.innerText = t('paceAheadLabel');
+                }
+            } else {
+                if (paceBox) paceBox.className = "bg-white border border-rose-200/90 rounded-xl p-3.5 shadow-2xs space-y-2.5";
+                if (paceIconBox) {
+                    paceIconBox.className = "w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-sm shrink-0";
+                    paceIconBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+                }
+                if (paceStatusText) {
+                    paceStatusText.className = "text-xs sm:text-sm font-black text-rose-700 mt-0.5";
+                    paceStatusText.innerText = currentLang === 'ar'
+                        ? `المحقق من المتوقع حسب الأيام: ${actualVsExpectedPct.toFixed(1)}%`
+                        : `Actual vs Expected (by days): ${actualVsExpectedPct.toFixed(1)}%`;
+                }
+                if (paceVarVal) {
+                    paceVarVal.className = "text-xs font-black px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200";
+                    paceVarVal.innerText = `${actualVsExpectedPct.toFixed(1)}%`;
+                }
+                if (paceBadge) {
+                    paceBadge.className = "text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 border border-rose-300";
+                    paceBadge.innerText = t('paceBehindLabel');
+                }
             }
 
             document.getElementById('target-progress-text').innerText = `${achievedPct.toFixed(1)}% (${formatSAR(month.total)} / ${formatSAR(targetVal)})`;
@@ -1675,7 +1852,7 @@
             if (!isAuthenticated) return;
 
             const savedEmail = localStorage.getItem('erp_user_email') || "";
-            const branchObj = getBranchInfo(savedEmail);
+            const branchObj = { ...getBranchInfo(savedEmail) };
             const ranges = computeDateRanges();
 
             dashboardDataCache.branchInfo = branchObj;
@@ -1688,47 +1865,43 @@
             }
 
             try {
-                const [todayRaw, yesterdayRaw, weekRaw, monthRaw] = await Promise.all([
-                    fetchPeriodRange(ranges.today.from, ranges.today.to, branchObj.code),
-                    fetchPeriodRange(ranges.yesterday.from, ranges.yesterday.to, branchObj.code),
-                    fetchPeriodRange(ranges.week.from, ranges.week.to, branchObj.code),
-                    fetchPeriodRange(ranges.month.from, ranges.month.to, branchObj.code)
+                const [todayData, yesterdayData, weekData, monthData, liveTarget] = await Promise.all([
+                    fetchPeriodBranchSummaryAndInvoices(ranges.today.from, ranges.today.to, branchObj.code),
+                    fetchPeriodBranchSummaryAndInvoices(ranges.yesterday.from, ranges.yesterday.to, branchObj.code),
+                    fetchPeriodBranchSummaryAndInvoices(ranges.week.from, ranges.week.to, branchObj.code),
+                    fetchPeriodBranchSummaryAndInvoices(ranges.month.from, ranges.month.to, branchObj.code),
+                    fetchMonthlyTargetForBranch(ranges.month.to, branchObj.code, branchObj.target)
                 ]);
 
+                branchObj.target = liveTarget;
+                dashboardDataCache.branchInfo = branchObj;
+
                 dashboardDataCache.periods = {
-                    today: aggregatePeriodInvoices(todayRaw, ranges.today.from, false),
-                    yesterday: aggregatePeriodInvoices(yesterdayRaw, ranges.yesterday.from, false),
-                    week: aggregatePeriodInvoices(weekRaw, ranges.week.from, false),
-                    month: aggregatePeriodInvoices(monthRaw, ranges.month.from, true)
+                    today: todayData,
+                    yesterday: yesterdayData,
+                    week: weekData,
+                    month: monthData
                 };
 
                 renderPeriodMetricsAndTarget();
                 renderMonthAnalytics();
-                renderGroupSalesForSelectedPeriod();
 
                 if (statusEl) {
                     statusEl.className = "text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-50 text-[#07943b] border border-emerald-200";
                     statusEl.innerHTML = `<i class="fa-solid fa-circle-check me-1"></i> ${t('syncedSales')}`;
                 }
 
-                const monthEnriched = await enrichInvoicesWithLineItems(monthRaw);
-                const itemsLookupByInv = {};
-                monthEnriched.forEach(inv => {
-                    if (inv.name && Array.isArray(inv.items)) {
-                        itemsLookupByInv[inv.name] = inv.items;
-                    }
-                });
+                const [todayGroups, yesterdayGroups, weekGroups, monthGroups] = await Promise.all([
+                    buildGroupsFromInvoices(todayData.invoices),
+                    buildGroupsFromInvoices(yesterdayData.invoices),
+                    buildGroupsFromInvoices(weekData.invoices),
+                    buildGroupsFromInvoices(monthData.invoices)
+                ]);
 
-                const attachItems = (list) => (list || []).map(inv =>
-                    itemsLookupByInv[inv.name] ? { ...inv, items: itemsLookupByInv[inv.name] } : inv
-                );
-
-                dashboardDataCache.periods = {
-                    today: aggregatePeriodInvoices(attachItems(todayRaw), ranges.today.from, false),
-                    yesterday: aggregatePeriodInvoices(attachItems(yesterdayRaw), ranges.yesterday.from, false),
-                    week: aggregatePeriodInvoices(attachItems(weekRaw), ranges.week.from, false),
-                    month: aggregatePeriodInvoices(monthEnriched, ranges.month.from, true)
-                };
+                dashboardDataCache.periods.today.groups = todayGroups;
+                dashboardDataCache.periods.yesterday.groups = yesterdayGroups;
+                dashboardDataCache.periods.week.groups = weekGroups;
+                dashboardDataCache.periods.month.groups = monthGroups;
 
                 renderGroupSalesForSelectedPeriod();
             } catch (err) {
@@ -1770,8 +1943,7 @@
             const isRtl = (currentLang === 'ar' || currentLang === 'ur');
             htmlRoot.setAttribute('lang', currentLang);
             htmlRoot.setAttribute('dir', isRtl ? 'rtl' : 'ltr');
-            
-            // ضبط اتجاه مساحة العمل لكي تتوافق القائمة الجانبية مع اليمين في العربية
+
             if (workspaceLayout) {
                 workspaceLayout.setAttribute('dir', isRtl ? 'rtl' : 'ltr');
             }
