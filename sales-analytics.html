@@ -462,6 +462,33 @@
       color: #ffffff;
     }
 
+
+    .hero-branch-select {
+      background: rgba(4, 21, 54, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .hero-branch-select:hover,
+    .hero-branch-select:focus {
+      background: rgba(4, 21, 54, 0.85);
+      border-color: #93c5fd;
+    }
+
+    .hero-branch-select option {
+      background: #05183b;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
     .hero-status-pill {
       display: inline-flex;
       align-items: center;
@@ -1429,6 +1456,10 @@
               <i class="fa-solid fa-circle"></i>
               <span data-i18n="nav_sales_by_supplier">المبيعات حسب المورد</span>
             </a>
+            <a href="./sales-per-model.html">
+              <i class="fa-solid fa-circle"></i>
+              <span data-i18n="nav_sales_per_model">المبيعات حسب الموديل</span>
+            </a>
           </div>
         </div>
 
@@ -1490,7 +1521,7 @@
             <div class="hero-branch-pill">
               <i class="fa-solid fa-store"></i>
               <span data-i18n="active_branch_prefix">الفرع النشط:</span>
-              <span id="heroBranchName">-</span>
+              <select id="heroBranchSelect" class="hero-branch-select" onchange="onHeroBranchChange(this.value)" aria-label="Branch Selector"></select>
             </div>
             <div class="hero-status-pill" id="syncStatusPill">
               <i class="fa-solid fa-circle-check"></i>
@@ -1689,6 +1720,7 @@
         btn_hourly_sales: "المبيعات بالساعة",
         nav_sales_by_group: "المبيعات حسب المجموعة",
         nav_sales_by_supplier: "المبيعات حسب المورد",
+        nav_sales_per_model: "المبيعات حسب الموديل",
         nav_logout: "تسجيل الخروج",
         active_branch_prefix: "الفرع النشط:",
         status_ready: "تحليلات مبيعات الفرع",
@@ -1756,6 +1788,7 @@
         btn_hourly_sales: "Hourly Sales",
         nav_sales_by_group: "Sales by Group",
         nav_sales_by_supplier: "Sales by Supplier",
+        nav_sales_per_model: "Sales per Model",
         nav_logout: "Logout",
         active_branch_prefix: "Active Branch:",
         status_ready: "Branch Sales Analytics",
@@ -1823,6 +1856,7 @@
         btn_hourly_sales: "घंटेवार बिक्री",
         nav_sales_by_group: "ग्रुप के अनुसार बिक्री",
         nav_sales_by_supplier: "आपूर्तिकर्ता के अनुसार बिक्री",
+        nav_sales_per_model: "मॉडल के अनुसार बिक्री",
         nav_logout: "लॉग आउट",
         active_branch_prefix: "सक्रिय शाखा:",
         status_ready: "शाखा बिक्री विश्लेषण",
@@ -1890,6 +1924,7 @@
         btn_hourly_sales: "گھنٹہ وار سیلز",
         nav_sales_by_group: "گروپ کے مطابق سیلز",
         nav_sales_by_supplier: "سپلائر کے مطابق سیلز",
+        nav_sales_per_model: "ماڈل کے مطابق سیلز",
         nav_logout: "لاگ آؤٹ",
         active_branch_prefix: "فعال برانچ:",
         status_ready: "برانچ سیلز اینالیٹکس",
@@ -2084,35 +2119,71 @@
       return Number(qty || 0).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ' + t('pcs_unit');
     }
 
+    function getDefaultBranchCode(email) {
+      const savedBranch = (localStorage.getItem('erp_user_branch') || '').trim();
+      if (savedBranch) {
+        const matchedCode = Object.keys(BRANCH_MAP).find(code => savedBranch.includes(code));
+        if (matchedCode) return matchedCode;
+      }
+      if (email) {
+        const clean = email.trim().toLowerCase();
+        for (const code in BRANCH_MAP) {
+          if (clean.startsWith(code) || clean.includes(code)) {
+            return code;
+          }
+        }
+        const potentialCode = clean.substring(0, 3);
+        if (BRANCH_MAP[potentialCode]) {
+          return potentialCode;
+        }
+      }
+      return "019";
+    }
+
     function getBranchInfo(email) {
-      if (!email) {
-        const savedBranch = (localStorage.getItem('erp_user_branch') || '').trim();
-        if (savedBranch) {
-          const matchedCode = Object.keys(BRANCH_MAP).find(code => savedBranch.includes(code));
-          if (matchedCode) return { code: matchedCode, name: savedBranch };
-        }
-        return { code: "019", name: "019 - Geel Alnaka" };
+      const activeOverride = (localStorage.getItem('almoosa_selected_branch') || '').trim();
+      if (activeOverride && BRANCH_MAP[activeOverride]) {
+        return BRANCH_MAP[activeOverride];
       }
-      const clean = email.trim().toLowerCase();
-      for (const code in BRANCH_MAP) {
-        if (clean.startsWith(code) || clean.includes(code)) {
-          return BRANCH_MAP[code];
-        }
+      const code = getDefaultBranchCode(email);
+      if (BRANCH_MAP[code]) {
+        return BRANCH_MAP[code];
       }
-      const potentialCode = clean.substring(0, 3);
-      if (BRANCH_MAP[potentialCode]) {
-        return BRANCH_MAP[potentialCode];
+      const savedBranch = (localStorage.getItem('erp_user_branch') || '').trim();
+      if (savedBranch) return { code: code, name: savedBranch };
+      return { code: "019", name: "019 - Geel Alnaka" };
+    }
+
+    function populateBranchDropdown(selectedCode) {
+      const sel = document.getElementById('heroBranchSelect');
+      if (!sel) return;
+      const codes = Object.keys(BRANCH_MAP).sort();
+      sel.innerHTML = codes.map(code => {
+        const info = BRANCH_MAP[code];
+        const selectedAttr = code === selectedCode ? ' selected' : '';
+        return `<option value="${code}"${selectedAttr}>${info.name}</option>`;
+      }).join('');
+      if (selectedCode && BRANCH_MAP[selectedCode]) {
+        sel.value = selectedCode;
       }
-      return { code: "019", name: email };
     }
 
     function updateBranchLabels() {
       const savedEmail = localStorage.getItem('erp_user_email') || "";
       const branchInfo = getBranchInfo(savedEmail);
       const topLabel = document.getElementById('topbarBranchLabel');
-      const heroLabel = document.getElementById('heroBranchName');
       if (topLabel) topLabel.textContent = branchInfo.name;
-      if (heroLabel) heroLabel.textContent = branchInfo.name;
+      populateBranchDropdown(branchInfo.code);
+    }
+
+    function onHeroBranchChange(newCode) {
+      if (!newCode || !BRANCH_MAP[newCode]) return;
+      localStorage.setItem('almoosa_selected_branch', newCode);
+      localStorage.setItem('erp_user_branch', BRANCH_MAP[newCode].name);
+      updateBranchLabels();
+      if (currentQueryFrom && currentQueryTo) {
+        fetchSalesData();
+      }
     }
 
     function openHourlySalesPage(e) {

@@ -4,7 +4,7 @@
   <link rel="manifest" href="./manifest.json">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title data-i18n="page_title">المبيعات حسب المجموعة - الموسى ERP</title>
+  <title data-i18n="page_title">المبيعات حسب المجموعة والموديل - الموسى ERP</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
@@ -64,7 +64,7 @@
       width: 100%;
     }
 
-    /* Sidebar (Default OPEN on Desktop >=1024px, CLOSED on Mobile/Tablet <1024px) */
+    /* Sidebar */
     .sidebar {
       position: fixed;
       top: 0;
@@ -525,7 +525,7 @@
 
     @media (min-width: 768px) {
       .controls-row {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(3, 1fr);
         gap: 14px;
       }
     }
@@ -551,6 +551,7 @@
       color: #ffffff;
       padding: 8px 12px;
       border-radius: 11px;
+      font-family: inherit;
       font-size: 12px;
       font-weight: 800;
       outline: none;
@@ -570,6 +571,12 @@
       background: rgba(4, 21, 54, 0.85);
     }
 
+    .btn-label-truncate {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     .multi-select-dropdown {
       position: relative;
       width: 100%;
@@ -581,11 +588,12 @@
       top: calc(100% + 5px);
       inset-inline-start: 0;
       width: 100%;
+      min-width: 220px;
       background: #092356;
       border: 1.5px solid rgba(147, 197, 253, 0.35);
       border-radius: 12px;
       box-shadow: 0 18px 30px rgba(3, 12, 34, 0.45);
-      max-height: 240px;
+      max-height: 270px;
       overflow-y: auto;
       z-index: 105;
       padding: 8px;
@@ -594,6 +602,24 @@
 
     .multi-select-content.open {
       display: block;
+    }
+
+    .filter-search-input {
+      width: 100%;
+      background: rgba(4, 21, 54, 0.75);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      border-radius: 8px;
+      padding: 6px 9px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      outline: none;
+    }
+
+    .filter-search-input::placeholder {
+      color: #93c5fd;
     }
 
     .checkbox-item {
@@ -706,7 +732,7 @@
 
     @media (min-width: 768px) {
       .hero-summary-grid {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(4, 1fr);
       }
     }
 
@@ -738,7 +764,7 @@
       border-radius: 18px;
       padding: 20px;
       box-shadow: var(--shadow);
-      margin-bottom: 26px;
+      margin-bottom: 24px;
       border: 1.5px solid var(--border);
     }
 
@@ -1257,6 +1283,223 @@
       color: #6ee7b7;
     }
 
+    /* Model Sales Section Styles */
+    .model-toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .model-search-box {
+      position: relative;
+      flex: 1 1 260px;
+      max-width: 420px;
+    }
+
+    .model-search-box i {
+      position: absolute;
+      top: 50%;
+      inset-inline-start: 12px;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    .model-search-input {
+      width: 100%;
+      height: 38px;
+      padding-inline: 34px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      outline: none;
+      transition: border-color 0.16s ease;
+    }
+
+    .model-search-input:focus {
+      border-color: var(--blue-primary);
+    }
+
+    .model-count-badge {
+      background: rgba(29, 116, 255, 0.1);
+      border: 1px solid rgba(29, 116, 255, 0.25);
+      color: var(--blue-accent);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    [data-theme="dark"] .model-count-badge {
+      color: #93c5fd;
+    }
+
+    .model-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .model-cards-grid:not(.view-hidden) {
+        grid-template-columns: repeat(2, 1fr) !important;
+      }
+    }
+
+    @media (min-width: 1200px) {
+      .model-cards-grid:not(.view-hidden) {
+        grid-template-columns: repeat(3, 1fr) !important;
+      }
+    }
+
+    .model-card {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: 15px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .model-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--blue-primary);
+    }
+
+    .model-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .model-code-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .model-rank-pill {
+      background: var(--blue-accent);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .model-meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .model-tag {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+
+    .model-metrics-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .model-metric-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .model-metric-box label {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 800;
+    }
+
+    .model-metric-box b {
+      font-size: 12.5px;
+      font-weight: 900;
+    }
+
+    .model-metric-box.val-sales b {
+      color: #0644c7;
+    }
+
+    .model-metric-box.val-qty b {
+      color: #047857;
+    }
+
+    [data-theme="dark"] .model-metric-box.val-sales b {
+      color: #60a5fa;
+    }
+
+    [data-theme="dark"] .model-metric-box.val-qty b {
+      color: #34d399;
+    }
+
+    .model-table-card {
+      background: var(--bg-card);
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .model-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .model-table th,
+    .model-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 11px 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+
+    .model-table th {
+      background: #05183b;
+      color: #ffffff;
+    }
+
+    .model-table th:first-child,
+    .model-table td:first-child {
+      text-align: start;
+      position: sticky;
+      inset-inline-start: 0;
+      background: var(--bg-card);
+      z-index: 2;
+    }
+
+    .model-table thead th:first-child {
+      z-index: 3;
+      background: #05183b;
+    }
+
     .status-msg {
       text-align: center;
       padding: 32px;
@@ -1346,9 +1589,14 @@
               <i class="fa-solid fa-circle"></i>
               <span data-i18n="nav_sales_by_group">المبيعات حسب المجموعة</span>
             </a>
+           
             <a href="./sales-by-supplier.html">
               <i class="fa-solid fa-circle"></i>
               <span data-i18n="nav_sales_by_supplier">المبيعات حسب المورد</span>
+            </a>
+            <a href="./sales-by-model.html">
+              <i class="fa-solid fa-circle"></i>
+              <span data-i18n="nav_sales_by_model">المبيعات حسب الموديل</span>
             </a>
           </div>
         </div>
@@ -1374,7 +1622,7 @@
           <i class="fa-solid fa-bars"></i>
         </button>
         <div class="topbar-title-group">
-          <div class="topbar-main-title" data-i18n="nav_sales_by_group">المبيعات حسب المجموعة</div>
+          <div class="topbar-main-title" data-i18n="nav_sales_by_group_model">المبيعات حسب المجموعة والموديل</div>
           <div class="topbar-branch-badge">
             <i class="fa-solid fa-shop"></i>
             <span id="topbarBranchLabel">-</span>
@@ -1432,7 +1680,7 @@
               <div class="control-group">
                 <span class="control-label" data-i18n="label_time_range">النطاق الزمني:</span>
                 <div class="date-toggle-btn" onclick="toggleCalendar(event)">
-                  <span id="dateButtonText" data-i18n="btn_choose_range">اختر النطاق...</span>
+                  <span id="dateButtonText" class="btn-label-truncate" data-i18n="btn_choose_range">اختر النطاق...</span>
                   <span>▼</span>
                 </div>
                 <div class="calendar-container" id="calendarContainer" onclick="event.stopPropagation()">
@@ -1449,10 +1697,21 @@
                 <span class="control-label" data-i18n="label_group_filter">المجموعة (Group):</span>
                 <div class="multi-select-dropdown">
                   <div class="multi-select-btn" onclick="toggleDropdown('groupContent')">
-                    <span id="groupBtnText" data-i18n="text_all_selected">الكل مختار</span>
+                    <span id="groupBtnText" class="btn-label-truncate" data-i18n="text_all_selected">الكل مختار</span>
                     <span>▼</span>
                   </div>
-                  <div class="multi-select-content" id="groupContent"></div>
+                  <div class="multi-select-content" id="groupContent" onclick="event.stopPropagation()"></div>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <span class="control-label" data-i18n="label_model_filter">الموديل (Model):</span>
+                <div class="multi-select-dropdown">
+                  <div class="multi-select-btn" onclick="toggleDropdown('modelContent')">
+                    <span id="modelBtnText" class="btn-label-truncate" data-i18n="text_all_selected">الكل مختار</span>
+                    <span>▼</span>
+                  </div>
+                  <div class="multi-select-content" id="modelContent" onclick="event.stopPropagation()"></div>
                 </div>
               </div>
             </div>
@@ -1465,11 +1724,15 @@
             </div>
             <div class="hero-stat-box">
               <label data-i18n="kpi_total_qty">إجمالي الكمية</label>
-              <span id="kpiTotalQty">0 Pcs</span>
+              <span id="kpiTotalQty">0 قطعة</span>
             </div>
             <div class="hero-stat-box">
               <label data-i18n="kpi_groups_count">عدد المجموعات</label>
               <span id="kpiGroupsCount">0</span>
+            </div>
+            <div class="hero-stat-box">
+              <label data-i18n="kpi_models_count">عدد الموديلات</label>
+              <span id="kpiModelsCount">0</span>
             </div>
           </div>
         </div>
@@ -1544,6 +1807,92 @@
               <tfoot id="groupTableFoot"></tfoot>
             </table>
           </div>
+
+          <div id="groupSectionModelList" style="margin-top: 22px; padding-top: 18px; border-top: 1.5px dashed var(--border);">
+            <div class="section-header-row" style="margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+              <div class="section-title">
+                <i class="fa-solid fa-list-ul" style="color: #1d74ff;"></i>
+                <span data-i18n="section_model_list">قائمة المبيعات بالموديل</span>
+              </div>
+              <span class="model-count-badge" id="groupSectionModelCountBadge">0 موديل</span>
+            </div>
+
+            <div class="model-toolbar-row">
+              <div class="model-search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input
+                  type="text"
+                  id="groupSectionModelSearchInput"
+                  class="model-search-input"
+                  oninput="renderModelSales()"
+                  data-i18n-placeholder="placeholder_search_model"
+                  placeholder="ابحث باسم أو كود الموديل أو المجموعة..."
+                >
+              </div>
+            </div>
+
+            <div class="model-cards-grid" id="groupSectionModelCardsContainer">
+              <div class="status-msg" data-i18n="status_loading">جاري تحضير بيانات مبيعات الفرع...</div>
+            </div>
+
+            <div class="model-table-card view-hidden" id="groupSectionModelTableContainer">
+              <table class="model-table">
+                <thead id="groupSectionModelTableHead"></thead>
+                <tbody id="groupSectionModelTableBody"></tbody>
+                <tfoot id="groupSectionModelTableFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Model Sales Section -->
+        <div class="report-section" id="modelSalesSection">
+          <div class="section-header-row">
+            <div class="section-title">
+              <i class="fa-solid fa-shirt" style="color: #1d74ff;"></i>
+              <span data-i18n="section_model_sales">قائمة المبيعات بالموديل</span>
+            </div>
+
+            <div class="section-actions-group">
+              <span class="model-count-badge" id="modelCountBadge">0 موديل</span>
+              <div class="view-toggle-group" role="group" aria-label="Model View Mode">
+                <button type="button" class="view-mode-btn active" id="btnModelViewCards" onclick="setModelViewMode('cards')">
+                  <i class="fa-solid fa-border-all"></i>
+                  <span id="txtModelViewCards">مربعات</span>
+                </button>
+                <button type="button" class="view-mode-btn" id="btnModelViewTable" onclick="setModelViewMode('table')">
+                  <i class="fa-solid fa-table"></i>
+                  <span id="txtModelViewTable">صفوف وأعمدة</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="model-toolbar-row">
+            <div class="model-search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input
+                type="text"
+                id="modelSearchInput"
+                class="model-search-input"
+                oninput="renderModelSales()"
+                data-i18n-placeholder="placeholder_search_model"
+                placeholder="ابحث باسم أو كود الموديل أو المجموعة..."
+              >
+            </div>
+          </div>
+
+          <div class="model-cards-grid" id="modelCardsContainer">
+            <div class="status-msg" data-i18n="status_loading">جاري تحضير بيانات مبيعات الفرع...</div>
+          </div>
+
+          <div class="model-table-card view-hidden" id="modelTableContainer">
+            <table class="model-table">
+              <thead id="modelTableHead"></thead>
+              <tbody id="modelTableBody"></tbody>
+              <tfoot id="modelTableFoot"></tfoot>
+            </table>
+          </div>
         </div>
 
       </div>
@@ -1578,7 +1927,7 @@
 
     const I18N = {
       ar: {
-        page_title: "المبيعات حسب المجموعة - الموسى ERP",
+        page_title: "المبيعات حسب المجموعة والموديل - الموسى ERP",
         brand_name: "Almoosa Retail Hub",
         brand_sub: "تشغيل الفروع والمبيعات",
         menu_caption: "القائمة الرئيسية",
@@ -1591,12 +1940,15 @@
         nav_requests: "الطلبات",
         nav_daily_branch_sales: "مبيعات الفرع اليومية",
         nav_sales_by_group: "المبيعات حسب المجموعة",
+        nav_sales_by_group_model: "المبيعات حسب المجموعة والموديل",
         nav_sales_by_supplier: "المبيعات حسب المورد",
+        nav_sales_by_model: "المبيعات حسب الموديل",
         nav_logout: "تسجيل الخروج",
         active_branch_prefix: "الفرع النشط:",
         status_ready: "مبيعات الفرع المسجل",
         status_loading: "جاري تحضير بيانات مبيعات الفرع...",
         status_no_data: "لا توجد مبيعات مجموعات مسجلة لهذا الفرع في الفترة المحددة",
+        status_no_models: "لا توجد مبيعات موديلات مطابقة للبحث أو الفلاتر المحددة",
         chip_today: "اليوم",
         chip_yesterday: "أمس",
         chip_week: "هذا الأسبوع",
@@ -1605,13 +1957,19 @@
         label_time_range: "النطاق الزمني:",
         btn_choose_range: "اختر النطاق...",
         label_group_filter: "المجموعة (Group):",
+        label_model_filter: "الموديل (Model):",
+        placeholder_search_model: "ابحث باسم أو كود الموديل أو المجموعة...",
+        placeholder_filter_model: "تصفية الموديلات...",
         text_all_selected: "الكل مختار",
         text_selected_count: "مختار",
         text_select_all: "تحديد الكل",
         kpi_total_sales: "إجمالي المبيعات (القيمة)",
         kpi_total_qty: "إجمالي الكمية",
         kpi_groups_count: "عدد المجموعات",
+        kpi_models_count: "عدد الموديلات",
         section_group_sales: "مبيعات الفرع حسب المجموعة (القيمة والكمية)",
+        section_model_list: "قائمة المبيعات بالموديل",
+        section_model_sales: "قائمة المبيعات بالموديل",
         sort_by_label: "نوع الترتيب:",
         sort_dir_label: "اتجاه الترتيب:",
         sort_metric_qty: "بالكمية",
@@ -1624,18 +1982,25 @@
         gender_unisex: "مشترك",
         gender_other: "عام",
         label_unspecified: "غير محدد",
+        label_unspecified_model: "موديل غير محدد",
         label_unspecified_supplier: "مورد غير محدد",
         label_general: "عام",
         col_hierarchy: "المجموعة / الجنس / المورد",
+        col_model: "الموديل",
+        col_group: "المجموعة",
+        col_gender: "الجنس",
+        col_supplier: "المورد",
+        col_items_count: "عدد الأصناف",
         col_total: "الإجمالي",
         title_sidebar: "القائمة الجانبية",
         title_refresh: "تحديث البيانات",
         title_darkmode: "الوضع الليلي",
         title_fullscreen: "ملء الشاشة",
-        pcs_unit: "قطعة"
+        pcs_unit: "قطعة",
+        model_unit: "موديل"
       },
       en: {
-        page_title: "Sales by Group - Almoosa ERP",
+        page_title: "Sales by Group & Model - Almoosa ERP",
         brand_name: "Almoosa Retail Hub",
         brand_sub: "Branch & Sales Operations",
         menu_caption: "Main Menu",
@@ -1648,12 +2013,15 @@
         nav_requests: "Material Requests",
         nav_daily_branch_sales: "Branch Daily Sales",
         nav_sales_by_group: "Sales by Group",
+        nav_sales_by_group_model: "Sales by Group & Model",
         nav_sales_by_supplier: "Sales by Supplier",
+        nav_sales_by_model: "Sales by Model",
         nav_logout: "Logout",
         active_branch_prefix: "Active Branch:",
         status_ready: "Logged-in Branch Sales",
-        status_loading: "Loading branch group sales...",
+        status_loading: "Loading branch group & model sales...",
         status_no_data: "No group sales found for this branch in the selected range",
+        status_no_models: "No model sales match the current search or filters",
         chip_today: "Today",
         chip_yesterday: "Yesterday",
         chip_week: "This Week",
@@ -1662,13 +2030,19 @@
         label_time_range: "Date Range:",
         btn_choose_range: "Choose Date...",
         label_group_filter: "Group:",
+        label_model_filter: "Model:",
+        placeholder_search_model: "Search by model, code, or group...",
+        placeholder_filter_model: "Filter models...",
         text_all_selected: "All Selected",
         text_selected_count: "Selected",
         text_select_all: "Select All",
         kpi_total_sales: "Total Sales (Value)",
         kpi_total_qty: "Total Quantity",
         kpi_groups_count: "Groups Count",
+        kpi_models_count: "Models Count",
         section_group_sales: "Branch Sales by Group (Value & Qty)",
+        section_model_list: "Sales List by Model",
+        section_model_sales: "Sales List by Model",
         sort_by_label: "Sort By:",
         sort_dir_label: "Sort Order:",
         sort_metric_qty: "By Qty",
@@ -1681,18 +2055,25 @@
         gender_unisex: "Unisex",
         gender_other: "General",
         label_unspecified: "Unspecified",
+        label_unspecified_model: "Unspecified Model",
         label_unspecified_supplier: "Unspecified Supplier",
         label_general: "General",
         col_hierarchy: "Group / Gender / Supplier",
+        col_model: "Model",
+        col_group: "Group",
+        col_gender: "Gender",
+        col_supplier: "Supplier",
+        col_items_count: "Items",
         col_total: "Total",
         title_sidebar: "Sidebar Menu",
         title_refresh: "Refresh Data",
         title_darkmode: "Dark Mode",
         title_fullscreen: "Toggle Fullscreen",
-        pcs_unit: "Pcs"
+        pcs_unit: "Pcs",
+        model_unit: "Models"
       },
       hi: {
-        page_title: "ग्रुप के अनुसार बिक्री - अलमूसा ERP",
+        page_title: "ग्रुप और मॉडल के अनुसार बिक्री - अलमूसा ERP",
         brand_name: "अलमूसा रिटेल हब",
         brand_sub: "शाखा संचालन और बिक्री",
         menu_caption: "मुख्य मेनू",
@@ -1705,12 +2086,15 @@
         nav_requests: "अनुरोध",
         nav_daily_branch_sales: "शाखा की दैनिक बिक्री",
         nav_sales_by_group: "ग्रुप के अनुसार बिक्री",
+        nav_sales_by_group_model: "ग्रुप और मॉडल के अनुसार बिक्री",
         nav_sales_by_supplier: "आपूर्तिकर्ता के अनुसार बिक्री",
+        nav_sales_by_model: "मॉडल के अनुसार बिक्री",
         nav_logout: "लॉग आउट",
         active_branch_prefix: "सक्रिय शाखा:",
         status_ready: "लॉग-इन शाखा बिक्री",
-        status_loading: "शाखा ग्रुप डेटा लोड हो रहा है...",
+        status_loading: "शाखा ग्रुप और मॉडल डेटा लोड हो रहा है...",
         status_no_data: "चयनित अवधि में इस शाखा की कोई ग्रुप बिक्री नहीं मिली",
+        status_no_models: "चयनित फ़िल्टर या खोज से कोई मॉडल बिक्री नहीं मिली",
         chip_today: "आज",
         chip_yesterday: "कल",
         chip_week: "इस सप्ताह",
@@ -1719,13 +2103,19 @@
         label_time_range: "समय सीमा:",
         btn_choose_range: "तारीख चुनें...",
         label_group_filter: "ग्रुप:",
+        label_model_filter: "मॉडल:",
+        placeholder_search_model: "मॉडल, कोड या ग्रुप से खोजें...",
+        placeholder_filter_model: "मॉडल फ़िल्टर करें...",
         text_all_selected: "सभी चयनित",
         text_selected_count: "चयनित",
         text_select_all: "सभी चुनें",
         kpi_total_sales: "कुल बिक्री (मूल्य)",
         kpi_total_qty: "कुल मात्रा",
         kpi_groups_count: "ग्रुप संख्या",
+        kpi_models_count: "मॉडल संख्या",
         section_group_sales: "ग्रुप के अनुसार शाखा बिक्री",
+        section_model_list: "मॉडल के अनुसार बिक्री सूची",
+        section_model_sales: "मॉडल के अनुसार बिक्री सूची",
         sort_by_label: "क्रम प्रकार:",
         sort_dir_label: "क्रम दिशा:",
         sort_metric_qty: "मात्रा अनुसार",
@@ -1738,18 +2128,25 @@
         gender_unisex: "यूनिसेक्स",
         gender_other: "सामान्य",
         label_unspecified: "अनिर्दिष्ट",
+        label_unspecified_model: "अनिर्दिष्ट मॉडल",
         label_unspecified_supplier: "अनिर्दिष्ट आपूर्तिकर्ता",
         label_general: "सामान्य",
         col_hierarchy: "ग्रुप / श्रेणी / आपूर्तिकर्ता",
+        col_model: "मॉडल",
+        col_group: "ग्रुप",
+        col_gender: "श्रेणी",
+        col_supplier: "आपूर्तिकर्ता",
+        col_items_count: "आइटम",
         col_total: "कुल",
         title_sidebar: "साइडबार मेनू",
         title_refresh: "डेटा रीफ्रेश करें",
         title_darkmode: "डार्क मोड",
         title_fullscreen: "फुल स्क्रीन",
-        pcs_unit: "नग"
+        pcs_unit: "नग",
+        model_unit: "मॉडल"
       },
       ur: {
-        page_title: "گروپ کے مطابق سیلز - الموسیٰ ERP",
+        page_title: "گروپ اور ماڈل کے مطابق سیلز - الموسیٰ ERP",
         brand_name: "الموسیٰ ریٹیل ہب",
         brand_sub: "برانچ آپریشنز اور سیلز",
         menu_caption: "مین مینو",
@@ -1762,12 +2159,15 @@
         nav_requests: "درخواستیں",
         nav_daily_branch_sales: "برانچ کی یومیہ سیلز",
         nav_sales_by_group: "گروپ کے مطابق سیلز",
+        nav_sales_by_group_model: "گروپ اور ماڈل کے مطابق سیلز",
         nav_sales_by_supplier: "سپلائر کے مطابق سیلز",
+        nav_sales_by_model: "ماڈل کے مطابق سیلز",
         nav_logout: "لاگ آؤٹ",
         active_branch_prefix: "فعال برانچ:",
         status_ready: "لاگ ان برانچ سیلز",
-        status_loading: "برانچ گروپ ڈیٹا لوڈ ہو رہا ہے...",
+        status_loading: "برانچ گروپ اور ماڈل ڈیٹا لوڈ ہو رہا ہے...",
         status_no_data: "منتخب مدت میں اس برانچ کی کوئی گروپ سیلز نہیں ملی",
+        status_no_models: "موجودہ تلاش یا فلٹرز سے کوئی ماڈل سیلز نہیں ملی",
         chip_today: "آج",
         chip_yesterday: "گزشتہ روز",
         chip_week: "اس ہفتے",
@@ -1776,13 +2176,19 @@
         label_time_range: "وقت کی حد:",
         btn_choose_range: "تاریخ منتخب کریں...",
         label_group_filter: "گروپ:",
+        label_model_filter: "ماڈل:",
+        placeholder_search_model: "ماڈل، کوڈ یا گروپ سے تلاش کریں...",
+        placeholder_filter_model: "ماڈل فلٹر کریں...",
         text_all_selected: "سب منتخب",
         text_selected_count: "منتخب",
         text_select_all: "سب منتخب کریں",
         kpi_total_sales: "کل فروخت (رقم)",
         kpi_total_qty: "کل مقدار",
         kpi_groups_count: "گروپس کی تعداد",
+        kpi_models_count: "ماڈلز کی تعداد",
         section_group_sales: "گروپ کے مطابق برانچ سیلز",
+        section_model_list: "ماڈل کے مطابق سیلز کی فہرست",
+        section_model_sales: "ماڈل کے مطابق سیلز کی فہرست",
         sort_by_label: "ترتیب کی قسم:",
         sort_dir_label: "ترتیب کی سمت:",
         sort_metric_qty: "مقدار سے",
@@ -1795,15 +2201,22 @@
         gender_unisex: "مشترکہ",
         gender_other: "عمومی",
         label_unspecified: "غیر متعین",
+        label_unspecified_model: "غیر متعین ماڈل",
         label_unspecified_supplier: "غیر متعین سپلائر",
         label_general: "عمومی",
         col_hierarchy: "گروپ / صنف / سپلائر",
+        col_model: "ماڈل",
+        col_group: "گروپ",
+        col_gender: "صنف",
+        col_supplier: "سپلائر",
+        col_items_count: "آئٹمز",
         col_total: "کل",
         title_sidebar: "سائیڈ بار مینو",
         title_refresh: "ڈیٹا تازہ کریں",
         title_darkmode: "ڈارک موڈ",
         title_fullscreen: "فل سکرین",
-        pcs_unit: "عدد"
+        pcs_unit: "عدد",
+        model_unit: "ماڈل"
       }
     };
 
@@ -1933,6 +2346,7 @@
     let sortMetric = 'qty';
     let sortDirection = 'desc';
     let currentViewMode = 'cards';
+    let currentModelViewMode = 'cards';
     let expandedTableGroups = new Set();
     let expandedTableGroupGenders = new Set();
 
@@ -2003,6 +2417,13 @@
         const key = el.getAttribute('data-i18n');
         if (I18N[currentLang] && I18N[currentLang][key]) {
           el.textContent = I18N[currentLang][key];
+        }
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (I18N[currentLang] && I18N[currentLang][key]) {
+          el.placeholder = I18N[currentLang][key];
         }
       });
 
@@ -2293,10 +2714,16 @@
         ur: { cards: 'کارڈز', table: 'قطاریں اور کالم' }
       };
       const curr = labels[currentLang] || labels.ar;
+
       const txtCards = document.getElementById('txtViewCards');
       const txtTable = document.getElementById('txtViewTable');
       if (txtCards) txtCards.textContent = curr.cards;
       if (txtTable) txtTable.textContent = curr.table;
+
+      const mTxtCards = document.getElementById('txtModelViewCards');
+      const mTxtTable = document.getElementById('txtModelViewTable');
+      if (mTxtCards) mTxtCards.textContent = curr.cards;
+      if (mTxtTable) mTxtTable.textContent = curr.table;
     }
 
     function syncViewModeUI() {
@@ -2318,6 +2745,37 @@
     function setViewMode(mode) {
       currentViewMode = mode === 'table' ? 'table' : 'cards';
       syncViewModeUI();
+      updateViewModeTexts();
+    }
+
+    function syncModelViewModeUI() {
+      const btnCards = document.getElementById('btnModelViewCards');
+      const btnTable = document.getElementById('btnModelViewTable');
+      const cardsBox = document.getElementById('modelCardsContainer');
+      const tableBox = document.getElementById('modelTableContainer');
+      const grpCardsBox = document.getElementById('groupSectionModelCardsContainer');
+      const grpTableBox = document.getElementById('groupSectionModelTableContainer');
+      if (!btnCards || !btnTable || !cardsBox || !tableBox) return;
+
+      const isTable = currentModelViewMode === 'table';
+      btnCards.classList.toggle('active', !isTable);
+      btnTable.classList.toggle('active', isTable);
+      cardsBox.classList.toggle('view-hidden', isTable);
+      tableBox.classList.toggle('view-hidden', !isTable);
+      cardsBox.style.setProperty('display', isTable ? 'none' : 'grid', 'important');
+      tableBox.style.setProperty('display', isTable ? 'block' : 'none', 'important');
+
+      if (grpCardsBox && grpTableBox) {
+        grpCardsBox.classList.toggle('view-hidden', isTable);
+        grpTableBox.classList.toggle('view-hidden', !isTable);
+        grpCardsBox.style.setProperty('display', isTable ? 'none' : 'grid', 'important');
+        grpTableBox.style.setProperty('display', isTable ? 'block' : 'none', 'important');
+      }
+    }
+
+    function setModelViewMode(mode) {
+      currentModelViewMode = mode === 'table' ? 'table' : 'cards';
+      syncModelViewModeUI();
       updateViewModeTexts();
     }
 
@@ -2345,6 +2803,49 @@
       if (parts.length >= 3) return `${parts[1]} . ${parts[parts.length - 1]}`;
       if (parts.length === 2) return `${parts[0]} . ${parts[1]}`;
       return parts[0] || str;
+    }
+
+    function extractModelName(line = {}, meta = {}) {
+      const candidates = [
+        line.model,
+        line.custom_model,
+        line.style,
+        line.custom_style,
+        line.design,
+        line.custom_design,
+        meta.model,
+        meta.custom_model,
+        meta.style,
+        meta.custom_style,
+        meta.design,
+        meta.custom_design,
+        meta.variant_of,
+        meta.item_model,
+        meta.custom_item_model
+      ];
+
+      for (const cand of candidates) {
+        if (cand && String(cand).trim()) {
+          return String(cand).trim();
+        }
+      }
+
+      const rawCode = String(line.item_code || meta.name || meta.item_code || '').trim();
+      if (rawCode) {
+        const cleanParts = rawCode.split(/[-_/]/).map(s => s.trim()).filter(Boolean);
+        if (cleanParts.length >= 2) {
+          return cleanParts.slice(0, Math.min(2, cleanParts.length)).join('-');
+        }
+        return rawCode;
+      }
+
+      const itemName = String(line.item_name || meta.item_name || '').trim();
+      if (itemName) {
+        const words = itemName.split(/\s+/).filter(Boolean);
+        return words.slice(0, 2).join(' ') || itemName;
+      }
+
+      return t('label_unspecified_model');
     }
 
     function normalizeGenderBucket(rawGender, itemGroupStr, dcsStr) {
@@ -2619,6 +3120,8 @@
       const branch = getLoggedInBranch();
       const treeContainer = document.getElementById('treeContainer');
       const tbody = document.getElementById('groupTableBody');
+      const modelCardsContainer = document.getElementById('modelCardsContainer');
+      const modelTableBody = document.getElementById('modelTableBody');
       const statusText = document.getElementById('syncStatusText');
 
       if (treeContainer) {
@@ -2626,6 +3129,20 @@
       }
       if (tbody) {
         tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:24px;">${t('status_loading')}</td></tr>`;
+      }
+      const grpModelCards = document.getElementById('groupSectionModelCardsContainer');
+      const grpModelTbody = document.getElementById('groupSectionModelTableBody');
+      if (grpModelCards) {
+        grpModelCards.innerHTML = `<div class="status-msg">${t('status_loading')}</div>`;
+      }
+      if (grpModelTbody) {
+        grpModelTbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px;">${t('status_loading')}</td></tr>`;
+      }
+      if (modelCardsContainer) {
+        modelCardsContainer.innerHTML = `<div class="status-msg">${t('status_loading')}</div>`;
+      }
+      if (modelTableBody) {
+        modelTableBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px;">${t('status_loading')}</td></tr>`;
       }
       if (statusText) {
         statusText.textContent = t('status_loading');
@@ -2661,6 +3178,8 @@
               flattened.push({
                 itemGroup: formatItemGroupShort(''),
                 rawItemGroup: '',
+                modelName: t('label_unspecified_model'),
+                itemCode: '',
                 supplier: t('label_unspecified_supplier'),
                 genderRaw: '',
                 dcsCode: '',
@@ -2691,10 +3210,13 @@
             const qty = parseFloat(line.qty || 0);
             const genderRaw = line.gender || line.custom_gender || meta.gender || meta.custom_gender || '';
             const dcsCode = line.dcs_code || meta.dcs_code || meta.custom_dcs_code || '';
+            const modelName = extractModelName(line, meta);
 
             flattened.push({
               itemGroup: formatItemGroupShort(rawGrp),
               rawItemGroup: rawGrp,
+              modelName,
+              itemCode: line.item_code || meta.name || '',
               supplier: supplierName,
               genderRaw,
               dcsCode,
@@ -2737,9 +3259,12 @@
                     const qty = parseFloat(row.total_qty || row.Total_Qty || row.qty || 0);
                     const rawGroup = row.item_group || row.group || '';
                     const supplierName = (row.supplier || row.supplier_name || t('label_unspecified_supplier')).trim();
+                    const modelName = extractModelName(row, row);
                     return {
                       itemGroup: formatItemGroupShort(rawGroup),
                       rawItemGroup: rawGroup,
+                      modelName,
+                      itemCode: row.item_code || '',
                       supplier: supplierName,
                       genderRaw: row.gender || row.custom_gender || '',
                       dcsCode: row.dcs_code || '',
@@ -2753,7 +3278,7 @@
           } catch (_) {}
         }
       } catch (err) {
-        console.error('Group sales load error:', err);
+        console.error('Group & model sales load error:', err);
       }
 
       if (statusText) {
@@ -2761,6 +3286,7 @@
       }
 
       populateGroupFilter();
+      populateModelFilter();
       renderReports();
     }
 
@@ -2830,15 +3356,99 @@
       return items.filter(cb => cb.checked).map(cb => cb.value);
     }
 
+    function populateModelFilter() {
+      const modelSet = new Set();
+      rawGroupRows.forEach(row => {
+        if (row.modelName && !isNonSaleable(row.supplier, row.rawItemGroup)) {
+          modelSet.add(row.modelName);
+        }
+      });
+
+      const container = document.getElementById('modelContent');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const searchInput = document.createElement('input');
+      searchInput.type = 'text';
+      searchInput.className = 'filter-search-input';
+      searchInput.placeholder = t('placeholder_filter_model');
+      searchInput.oninput = (e) => {
+        const q = String(e.target.value || '').trim().toLowerCase();
+        container.querySelectorAll('label[data-model-label]').forEach(lbl => {
+          const text = lbl.getAttribute('data-model-label') || '';
+          lbl.style.display = (!q || text.includes(q)) ? 'flex' : 'none';
+        });
+      };
+      container.appendChild(searchInput);
+
+      const allDiv = document.createElement('label');
+      allDiv.className = 'checkbox-item';
+      allDiv.innerHTML = `<input type="checkbox" data-role="model-select-all" checked onchange="toggleSelectAllModels(this)"> <b>${t('text_select_all')}</b>`;
+      container.appendChild(allDiv);
+
+      Array.from(modelSet).sort((a, b) => a.localeCompare(b)).forEach(model => {
+        const safeVal = String(model).replace(/"/g, '&quot;');
+        const lbl = document.createElement('label');
+        lbl.className = 'checkbox-item';
+        lbl.setAttribute('data-model-label', String(model).toLowerCase());
+        lbl.innerHTML = `<input type="checkbox" data-role="model-item" value="${safeVal}" checked onchange="updateModelFilterSelection()"> <span>${model}</span>`;
+        container.appendChild(lbl);
+      });
+
+      updateModelFilterSelection(false);
+    }
+
+    function toggleSelectAllModels(masterCb) {
+      const items = document.querySelectorAll('#modelContent input[data-role="model-item"]');
+      items.forEach(cb => {
+        cb.checked = masterCb.checked;
+      });
+      updateModelFilterSelection(true);
+    }
+
+    function updateModelFilterSelection(shouldRender = true) {
+      const items = Array.from(document.querySelectorAll('#modelContent input[data-role="model-item"]'));
+      const selectAllCb = document.querySelector('#modelContent input[data-role="model-select-all"]');
+      const checked = items.filter(cb => cb.checked);
+      const btnText = document.getElementById('modelBtnText');
+
+      if (selectAllCb && items.length > 0) {
+        selectAllCb.checked = checked.length === items.length;
+      }
+
+      if (btnText) {
+        if (items.length === 0 || checked.length === items.length) {
+          btnText.textContent = t('text_all_selected');
+        } else if (checked.length === 0) {
+          btnText.textContent = `${t('text_selected_count')} (0)`;
+        } else {
+          btnText.textContent = `${t('text_selected_count')} (${checked.length})`;
+        }
+      }
+
+      if (shouldRender) {
+        renderReports();
+      }
+    }
+
+    function getSelectedModels() {
+      const items = Array.from(document.querySelectorAll('#modelContent input[data-role="model-item"]'));
+      return items.filter(cb => cb.checked).map(cb => cb.value);
+    }
+
     function renderReports() {
       syncViewModeUI();
+      syncModelViewModeUI();
       updateViewModeTexts();
 
       const selectedGroups = getSelectedGroups();
+      const selectedModels = getSelectedModels();
 
       const filtered = rawGroupRows.filter(row => {
         if (isNonSaleable(row.supplier, row.rawItemGroup)) return false;
-        return selectedGroups.length === 0 || selectedGroups.includes(row.itemGroup);
+        const groupMatch = selectedGroups.length === 0 || selectedGroups.includes(row.itemGroup);
+        const modelMatch = selectedModels.length === 0 || selectedModels.includes(row.modelName);
+        return groupMatch && modelMatch;
       });
 
       const groupMap = {};
@@ -2910,160 +3520,355 @@
         if (thead) thead.innerHTML = '';
         if (tbody) tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:24px;">${t('status_no_data')}</td></tr>`;
         if (tfoot) tfoot.innerHTML = '';
-        return;
-      }
+      } else {
+        const genderOrder = ['men', 'women', 'unisex', 'other'];
+        let tableRowsHTML = '';
 
-      const genderOrder = ['men', 'women', 'unisex', 'other'];
-      let tableRowsHTML = '';
+        sortedGroups.forEach(grp => {
+          const isGrpExpanded = expandedTableGroups.has(grp.name);
 
-      sortedGroups.forEach(grp => {
-        const isGrpExpanded = expandedTableGroups.has(grp.name);
+          tableRowsHTML += `
+            <tr class="expandable-row ${isGrpExpanded ? 'is-open' : ''}" onclick="toggleTableGroup('${encodeURIComponent(grp.name)}')">
+              <td>
+                <span class="row-caret"><i class="fa-solid ${isGrpExpanded ? 'fa-chevron-down' : 'fa-chevron-left'}"></i></span>
+                <i class="fa-solid fa-layer-group" style="color:#1d74ff; margin-inline-end:5px;"></i>
+                ${grp.name}
+              </td>
+              <td class="tbl-pill-sales">${formatSAR(grp.sales)}</td>
+              <td><span class="tbl-pill-qty">${formatQty(grp.qty)}</span></td>
+            </tr>
+          `;
 
-        tableRowsHTML += `
-          <tr class="expandable-row ${isGrpExpanded ? 'is-open' : ''}" onclick="toggleTableGroup('${encodeURIComponent(grp.name)}')">
-            <td>
-              <span class="row-caret"><i class="fa-solid ${isGrpExpanded ? 'fa-chevron-down' : 'fa-chevron-left'}"></i></span>
-              <i class="fa-solid fa-layer-group" style="color:#1d74ff; margin-inline-end:5px;"></i>
-              ${grp.name}
-            </td>
-            <td class="tbl-pill-sales">${formatSAR(grp.sales)}</td>
-            <td><span class="tbl-pill-qty">${formatQty(grp.qty)}</span></td>
-          </tr>
-        `;
+          const availableGenderKeys = Object.keys(grp.genders).sort((a, b) => {
+            const idxA = genderOrder.indexOf(a);
+            const idxB = genderOrder.indexOf(b);
+            return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
+          });
 
-        const availableGenderKeys = Object.keys(grp.genders).sort((a, b) => {
-          const idxA = genderOrder.indexOf(a);
-          const idxB = genderOrder.indexOf(b);
-          return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
-        });
+          let gendersCardsHTML = '';
 
-        let gendersCardsHTML = '';
+          availableGenderKeys.forEach(gKey => {
+            const gBucket = grp.genders[gKey];
+            const genderLabel =
+              gKey === 'men' ? t('gender_men') :
+              gKey === 'women' ? t('gender_women') :
+              gKey === 'unisex' ? t('gender_unisex') :
+              gBucket.label;
 
-        availableGenderKeys.forEach(gKey => {
-          const gBucket = grp.genders[gKey];
-          const genderLabel =
-            gKey === 'men' ? t('gender_men') :
-            gKey === 'women' ? t('gender_women') :
-            gKey === 'unisex' ? t('gender_unisex') :
-            gBucket.label;
+            const sortedSuppliers = Object.values(gBucket.suppliers).sort(compareBySortMode);
+            const compoundKey = `${grp.name}||${gKey}`;
+            const isGenExpanded = expandedTableGroupGenders.has(compoundKey);
 
-          const sortedSuppliers = Object.values(gBucket.suppliers).sort(compareBySortMode);
-          const compoundKey = `${grp.name}||${gKey}`;
-          const isGenExpanded = expandedTableGroupGenders.has(compoundKey);
-
-          if (isGrpExpanded) {
-            tableRowsHTML += `
-              <tr class="expandable-row sub-row ${isGenExpanded ? 'is-open' : ''}" onclick="toggleTableGroupGender('${encodeURIComponent(compoundKey)}')">
-                <td style="padding-inline-start: 28px;">
-                  <span class="row-caret"><i class="fa-solid ${isGenExpanded ? 'fa-chevron-down' : 'fa-chevron-left'}"></i></span>
-                  <i class="fa-solid ${gBucket.icon}" style="color:${gBucket.color}; margin-inline-end:5px;"></i>
-                  ${genderLabel}
-                </td>
-                <td class="tbl-pill-sales">${formatSAR(gBucket.sales)}</td>
-                <td><span class="tbl-pill-qty">${formatQty(gBucket.qty)}</span></td>
-              </tr>
-            `;
-          }
-
-          let suppliersHTML = '';
-          sortedSuppliers.forEach(sup => {
-            suppliersHTML += `
-              <div class="supplier-node">
-                <div class="supplier-name">
-                  <span><i class="fa-solid fa-truck-field" style="color:#1d74ff; margin-inline-end:4px;"></i> ${sup.name}</span>
-                </div>
-                <div class="supplier-node-metrics">
-                  <div class="supplier-metric-cell g-sales">
-                    <span>${t('kpi_total_sales').split(' (')[0]}</span>
-                    <b>${formatSAR(sup.sales)}</b>
-                  </div>
-                  <div class="supplier-metric-cell g-qty">
-                    <span>${t('kpi_total_qty')}</span>
-                    <b>${formatQty(sup.qty)}</b>
-                  </div>
-                </div>
-              </div>
-            `;
-
-            if (isGrpExpanded && isGenExpanded) {
+            if (isGrpExpanded) {
               tableRowsHTML += `
-                <tr class="leaf-row">
-                  <td style="padding-inline-start: 52px;">
-                    <i class="fa-solid fa-truck-field" style="color:#1d74ff; margin-inline-end:5px;"></i>
-                    ${sup.name}
+                <tr class="expandable-row sub-row ${isGenExpanded ? 'is-open' : ''}" onclick="toggleTableGroupGender('${encodeURIComponent(compoundKey)}')">
+                  <td style="padding-inline-start: 28px;">
+                    <span class="row-caret"><i class="fa-solid ${isGenExpanded ? 'fa-chevron-down' : 'fa-chevron-left'}"></i></span>
+                    <i class="fa-solid ${gBucket.icon}" style="color:${gBucket.color}; margin-inline-end:5px;"></i>
+                    ${genderLabel}
                   </td>
-                  <td class="tbl-pill-sales">${formatSAR(sup.sales)}</td>
-                  <td>${formatQty(sup.qty)}</td>
+                  <td class="tbl-pill-sales">${formatSAR(gBucket.sales)}</td>
+                  <td><span class="tbl-pill-qty">${formatQty(gBucket.qty)}</span></td>
                 </tr>
               `;
             }
-          });
 
-          gendersCardsHTML += `
-            <div class="gender-accordion">
-              <div class="gender-header" onclick="toggleAccordion(this)">
-                <div class="gender-title">
-                  <i class="fa-solid ${gBucket.icon}" style="color:${gBucket.color};"></i>
-                  <span>${genderLabel}</span>
+            let suppliersHTML = '';
+            sortedSuppliers.forEach(sup => {
+              suppliersHTML += `
+                <div class="supplier-node">
+                  <div class="supplier-name">
+                    <span><i class="fa-solid fa-truck-field" style="color:#1d74ff; margin-inline-end:4px;"></i> ${sup.name}</span>
+                  </div>
+                  <div class="supplier-node-metrics">
+                    <div class="supplier-metric-cell g-sales">
+                      <span>${t('kpi_total_sales').split(' (')[0]}</span>
+                      <b>${formatSAR(sup.sales)}</b>
+                    </div>
+                    <div class="supplier-metric-cell g-qty">
+                      <span>${t('kpi_total_qty')}</span>
+                      <b>${formatQty(sup.qty)}</b>
+                    </div>
+                  </div>
                 </div>
-                <div class="gender-summary-pills">
-                  <span class="gender-pill-amt">${formatSAR(gBucket.sales)}</span>
-                  <span class="gender-pill-qty">${formatQty(gBucket.qty)}</span>
-                  <i class="fa-solid fa-chevron-down arrow-icon" style="font-size:10px; color:var(--text-muted);"></i>
+              `;
+
+              if (isGrpExpanded && isGenExpanded) {
+                tableRowsHTML += `
+                  <tr class="leaf-row">
+                    <td style="padding-inline-start: 52px;">
+                      <i class="fa-solid fa-truck-field" style="color:#1d74ff; margin-inline-end:5px;"></i>
+                      ${sup.name}
+                    </td>
+                    <td class="tbl-pill-sales">${formatSAR(sup.sales)}</td>
+                    <td>${formatQty(sup.qty)}</td>
+                  </tr>
+                `;
+              }
+            });
+
+            gendersCardsHTML += `
+              <div class="gender-accordion">
+                <div class="gender-header" onclick="toggleAccordion(this)">
+                  <div class="gender-title">
+                    <i class="fa-solid ${gBucket.icon}" style="color:${gBucket.color};"></i>
+                    <span>${genderLabel}</span>
+                  </div>
+                  <div class="gender-summary-pills">
+                    <span class="gender-pill-amt">${formatSAR(gBucket.sales)}</span>
+                    <span class="gender-pill-qty">${formatQty(gBucket.qty)}</span>
+                    <i class="fa-solid fa-chevron-down arrow-icon" style="font-size:10px; color:var(--text-muted);"></i>
+                  </div>
+                </div>
+                <div class="gender-body">
+                  ${suppliersHTML}
                 </div>
               </div>
-              <div class="gender-body">
-                ${suppliersHTML}
+            `;
+          });
+
+          treeContainer.innerHTML += `
+            <div class="tree-group-card">
+              <div class="tree-group-header" onclick="toggleAccordion(this)">
+                <div class="tree-group-top-row">
+                  <div class="tree-group-title">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>${grp.name}</span>
+                  </div>
+                  <i class="fa-solid fa-chevron-down arrow-icon" style="font-size:12px; color:var(--text-muted);"></i>
+                </div>
+                <div class="group-metrics-grid">
+                  <div class="metric-badge-card box-sales">
+                    <label>${t('kpi_total_sales')}</label>
+                    <b>${formatSAR(grp.sales)}</b>
+                  </div>
+                  <div class="metric-badge-card box-qty">
+                    <label>${t('kpi_total_qty')}</label>
+                    <b>${formatQty(grp.qty)}</b>
+                  </div>
+                </div>
+              </div>
+              <div class="tree-group-body">
+                ${gendersCardsHTML}
               </div>
             </div>
           `;
         });
 
-        treeContainer.innerHTML += `
-          <div class="tree-group-card">
-            <div class="tree-group-header" onclick="toggleAccordion(this)">
-              <div class="tree-group-top-row">
-                <div class="tree-group-title">
-                  <i class="fa-solid fa-layer-group"></i>
-                  <span>${grp.name}</span>
-                </div>
-                <i class="fa-solid fa-chevron-down arrow-icon" style="font-size:12px; color:var(--text-muted);"></i>
-              </div>
-              <div class="group-metrics-grid">
-                <div class="metric-badge-card box-sales">
-                  <label>${t('kpi_total_sales')}</label>
-                  <b>${formatSAR(grp.sales)}</b>
-                </div>
-                <div class="metric-badge-card box-qty">
-                  <label>${t('kpi_total_qty')}</label>
-                  <b>${formatQty(grp.qty)}</b>
-                </div>
-              </div>
+        if (thead && tbody && tfoot) {
+          thead.innerHTML = `
+            <tr>
+              <th>${t('col_hierarchy')}</th>
+              <th>${t('kpi_total_sales')}</th>
+              <th>${t('kpi_total_qty')}</th>
+            </tr>
+          `;
+          tbody.innerHTML = tableRowsHTML;
+          tfoot.innerHTML = `
+            <tr>
+              <td>${t('col_total')}</td>
+              <td class="tbl-pill-sales">${formatSAR(grandSales)}</td>
+              <td>${formatQty(grandQty)}</td>
+            </tr>
+          `;
+        }
+      }
+
+      renderModelSales(filtered);
+    }
+
+    function renderModelSales(preFilteredRows = null) {
+      syncModelViewModeUI();
+      updateViewModeTexts();
+
+      const selectedGroups = getSelectedGroups();
+      const selectedModels = getSelectedModels();
+      const q1 = String(document.getElementById('modelSearchInput')?.value || '').trim();
+      const q2 = String(document.getElementById('groupSectionModelSearchInput')?.value || '').trim();
+      const activeQuery = q2 || q1;
+      if (document.getElementById('modelSearchInput') && document.getElementById('modelSearchInput').value !== activeQuery) {
+        document.getElementById('modelSearchInput').value = activeQuery;
+      }
+      if (document.getElementById('groupSectionModelSearchInput') && document.getElementById('groupSectionModelSearchInput').value !== activeQuery) {
+        document.getElementById('groupSectionModelSearchInput').value = activeQuery;
+      }
+      const searchQuery = activeQuery.toLowerCase();
+
+      const baseRows = Array.isArray(preFilteredRows)
+        ? preFilteredRows
+        : rawGroupRows.filter(row => {
+            if (isNonSaleable(row.supplier, row.rawItemGroup)) return false;
+            const groupMatch = selectedGroups.length === 0 || selectedGroups.includes(row.itemGroup);
+            const modelMatch = selectedModels.length === 0 || selectedModels.includes(row.modelName);
+            return groupMatch && modelMatch;
+          });
+
+      const modelMap = {};
+      baseRows.forEach(row => {
+        const modelKey = row.modelName || t('label_unspecified_model');
+        const gInfo = normalizeGenderBucket(row.genderRaw, row.rawItemGroup, row.dcsCode);
+        const genderLabel =
+          gInfo.key === 'men' ? t('gender_men') :
+          gInfo.key === 'women' ? t('gender_women') :
+          gInfo.key === 'unisex' ? t('gender_unisex') :
+          gInfo.label;
+
+        if (!modelMap[modelKey]) {
+          modelMap[modelKey] = {
+            model: modelKey,
+            groups: new Set(),
+            genders: new Set(),
+            suppliers: new Set(),
+            itemsCount: 0,
+            sales: 0,
+            qty: 0
+          };
+        }
+
+        const bucket = modelMap[modelKey];
+        if (row.itemGroup) bucket.groups.add(row.itemGroup);
+        if (genderLabel) bucket.genders.add(genderLabel);
+        if (row.supplier) bucket.suppliers.add(row.supplier);
+        bucket.itemsCount += 1;
+        bucket.sales += Number(row.sales || 0);
+        bucket.qty += Number(row.qty || 0);
+      });
+
+      let sortedModels = Object.values(modelMap).sort(compareBySortMode);
+
+      if (searchQuery) {
+        sortedModels = sortedModels.filter(m => {
+          const groupsStr = Array.from(m.groups).join(' ').toLowerCase();
+          const suppliersStr = Array.from(m.suppliers).join(' ').toLowerCase();
+          return (
+            String(m.model).toLowerCase().includes(searchQuery) ||
+            groupsStr.includes(searchQuery) ||
+            suppliersStr.includes(searchQuery)
+          );
+        });
+      }
+
+      const kpiModelsEl = document.getElementById('kpiModelsCount');
+      if (kpiModelsEl) {
+        kpiModelsEl.textContent = String(sortedModels.length);
+      }
+
+      const countBadge = document.getElementById('modelCountBadge');
+      if (countBadge) {
+        countBadge.textContent = `${sortedModels.length} ${t('model_unit')}`;
+      }
+
+      const cardsBox = document.getElementById('modelCardsContainer');
+      const thead = document.getElementById('modelTableHead');
+      const tbody = document.getElementById('modelTableBody');
+      const tfoot = document.getElementById('modelTableFoot');
+
+      const grpCountBadge = document.getElementById('groupSectionModelCountBadge');
+      const grpCardsBox = document.getElementById('groupSectionModelCardsContainer');
+      const grpThead = document.getElementById('groupSectionModelTableHead');
+      const grpTbody = document.getElementById('groupSectionModelTableBody');
+      const grpTfoot = document.getElementById('groupSectionModelTableFoot');
+
+      if (grpCountBadge) {
+        grpCountBadge.textContent = `${sortedModels.length} ${t('model_unit')}`;
+      }
+
+      if (!sortedModels.length) {
+        if (cardsBox) cardsBox.innerHTML = `<div class="status-msg">${t('status_no_models')}</div>`;
+        if (thead) thead.innerHTML = '';
+        if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px;">${t('status_no_models')}</td></tr>`;
+        if (tfoot) tfoot.innerHTML = '';
+        if (grpCardsBox) grpCardsBox.innerHTML = `<div class="status-msg">${t('status_no_models')}</div>`;
+        if (grpThead) grpThead.innerHTML = '';
+        if (grpTbody) grpTbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px;">${t('status_no_models')}</td></tr>`;
+        if (grpTfoot) grpTfoot.innerHTML = '';
+        return;
+      }
+
+      let cardsHTML = '';
+      let rowsHTML = '';
+      let totalModelSales = 0;
+      let totalModelQty = 0;
+      let totalModelItems = 0;
+
+      sortedModels.forEach((m, idx) => {
+        totalModelSales += m.sales;
+        totalModelQty += m.qty;
+        totalModelItems += m.itemsCount;
+
+        const groupsText = Array.from(m.groups).join('، ') || t('label_unspecified');
+        const gendersText = Array.from(m.genders).join('، ') || t('gender_other');
+        const suppliersText = Array.from(m.suppliers).join('، ') || t('label_unspecified_supplier');
+
+        cardsHTML += `
+          <div class="model-card">
+            <div class="model-card-top">
+              <div class="model-code-title"><i class="fa-solid fa-tag" style="color:#1d74ff; margin-inline-end:6px;"></i>${m.model}</div>
+              <span class="model-rank-pill">#${idx + 1}</span>
             </div>
-            <div class="tree-group-body">
-              ${gendersCardsHTML}
+            <div class="model-meta-tags">
+              <span class="model-tag"><i class="fa-solid fa-layer-group"></i> ${groupsText}</span>
+              <span class="model-tag"><i class="fa-solid fa-users"></i> ${gendersText}</span>
+              <span class="model-tag"><i class="fa-solid fa-truck-field"></i> ${suppliersText}</span>
+            </div>
+            <div class="model-metrics-row">
+              <div class="model-metric-box val-sales">
+                <label>${t('kpi_total_sales')}</label>
+                <b>${formatSAR(m.sales)}</b>
+              </div>
+              <div class="model-metric-box val-qty">
+                <label>${t('kpi_total_qty')}</label>
+                <b>${formatQty(m.qty)}</b>
+              </div>
             </div>
           </div>
         `;
+
+        rowsHTML += `
+          <tr>
+            <td><i class="fa-solid fa-tag" style="color:#1d74ff; margin-inline-end:5px;"></i>${m.model}</td>
+            <td>${groupsText}</td>
+            <td>${gendersText}</td>
+            <td>${suppliersText}</td>
+            <td>${m.itemsCount}</td>
+            <td class="tbl-pill-sales">${formatSAR(m.sales)}</td>
+            <td><span class="tbl-pill-qty">${formatQty(m.qty)}</span></td>
+          </tr>
+        `;
       });
 
-      if (thead && tbody && tfoot) {
-        thead.innerHTML = `
-          <tr>
-            <th>${t('col_hierarchy')}</th>
-            <th>${t('kpi_total_sales')}</th>
-            <th>${t('kpi_total_qty')}</th>
-          </tr>
-        `;
-        tbody.innerHTML = tableRowsHTML;
-        tfoot.innerHTML = `
-          <tr>
-            <td>${t('col_total')}</td>
-            <td class="tbl-pill-sales">${formatSAR(grandSales)}</td>
-            <td>${formatQty(grandQty)}</td>
-          </tr>
-        `;
-      }
+      const tableHeadHTML = `
+        <tr>
+          <th>${t('col_model')}</th>
+          <th>${t('col_group')}</th>
+          <th>${t('col_gender')}</th>
+          <th>${t('col_supplier')}</th>
+          <th>${t('col_items_count')}</th>
+          <th>${t('kpi_total_sales')}</th>
+          <th>${t('kpi_total_qty')}</th>
+        </tr>
+      `;
+      const tableFootHTML = `
+        <tr>
+          <td>${t('col_total')}</td>
+          <td>-</td>
+          <td>-</td>
+          <td>-</td>
+          <td>${totalModelItems}</td>
+          <td class="tbl-pill-sales">${formatSAR(totalModelSales)}</td>
+          <td>${formatQty(totalModelQty)}</td>
+        </tr>
+      `;
+
+      if (cardsBox) cardsBox.innerHTML = cardsHTML;
+      if (thead) thead.innerHTML = tableHeadHTML;
+      if (tbody) tbody.innerHTML = rowsHTML;
+      if (tfoot) tfoot.innerHTML = tableFootHTML;
+
+      if (grpCardsBox) grpCardsBox.innerHTML = cardsHTML;
+      if (grpThead) grpThead.innerHTML = tableHeadHTML;
+      if (grpTbody) grpTbody.innerHTML = rowsHTML;
+      if (grpTfoot) grpTfoot.innerHTML = tableFootHTML;
     }
 
     function toggleAccordion(headerEl) {

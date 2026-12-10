@@ -529,7 +529,7 @@
 
     @media (min-width: 768px) {
       .controls-row {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
         gap: 14px;
       }
     }
@@ -921,9 +921,16 @@
       overflow-x: auto;
     }
 
+    .table-view-card {
+      box-shadow: var(--shadow);
+      max-height: 68vh;
+      overflow: auto;
+    }
+
     .supplier-grid-table {
       width: 100%;
-      border-collapse: collapse;
+      border-collapse: separate;
+      border-spacing: 0;
       font-size: 12.5px;
       text-align: center;
     }
@@ -931,16 +938,20 @@
     .supplier-grid-table th,
     .supplier-grid-table td {
       border-bottom: 1px solid var(--border);
-      padding: 12px 12px;
+      padding: 12px 14px;
       font-weight: 800;
       white-space: nowrap;
       color: var(--text-main);
     }
 
-    .supplier-grid-table th {
-      background: #05183b;
+    .supplier-grid-table thead th {
+      position: sticky;
+      top: 0;
+      background: linear-gradient(90deg, #05183b 0%, #09275e 100%);
       color: #ffffff;
       font-weight: 800;
+      z-index: 4;
+      border-bottom: 2px solid rgba(147, 197, 253, 0.35);
     }
 
     .supplier-grid-table th:first-child,
@@ -950,11 +961,20 @@
       inset-inline-start: 0;
       background: var(--bg-card);
       z-index: 2;
+      border-inline-end: 1px solid var(--border);
     }
 
     .supplier-grid-table thead th:first-child {
-      z-index: 3;
+      z-index: 5;
       background: #05183b;
+    }
+
+    .supplier-grid-table tbody tr:nth-child(even):not(.sub-row):not(.leaf-row) td {
+      background: rgba(29, 116, 255, 0.02);
+    }
+
+    .supplier-grid-table tbody tr:nth-child(even):not(.sub-row):not(.leaf-row) td:first-child {
+      background: var(--bg-subtle);
     }
 
     .expandable-row {
@@ -963,7 +983,16 @@
     }
 
     .expandable-row:hover td {
+      background: rgba(29, 116, 255, 0.08) !important;
+    }
+
+    .expandable-row.is-open > td {
       background: rgba(29, 116, 255, 0.06) !important;
+      color: #0644c7;
+    }
+
+    [data-theme="dark"] .expandable-row.is-open > td {
+      color: #93c5fd;
     }
 
     .sub-row td {
@@ -975,6 +1004,21 @@
       background: var(--bg-subtle) !important;
       font-size: 11.5px !important;
       color: var(--text-muted) !important;
+    }
+
+    .supplier-grid-table tfoot td {
+      position: sticky;
+      bottom: 0;
+      background: var(--bg-subtle);
+      border-top: 2px solid var(--border);
+      border-bottom: none;
+      font-weight: 900;
+      z-index: 3;
+    }
+
+    .supplier-grid-table tfoot td:first-child {
+      z-index: 4;
+      background: var(--bg-subtle);
     }
 
     .tbl-pill-sales {
@@ -1354,9 +1398,14 @@
               <i class="fa-solid fa-circle"></i>
               <span data-i18n="nav_sales_by_group">المبيعات حسب المجموعة</span>
             </a>
+            
             <a href="./sales-by-supplier.html" class="active">
               <i class="fa-solid fa-circle"></i>
               <span data-i18n="nav_sales_by_supplier">المبيعات حسب المورد</span>
+            </a>
+            <a href="./sales-by-model.html">
+              <i class="fa-solid fa-circle"></i>
+              <span data-i18n="nav_sales_by_model">المبيعات حسب الموديل</span>
             </a>
           </div>
         </div>
@@ -1437,7 +1486,7 @@
               <div class="chip" data-preset="custom" onclick="openCustomDatePicker(event, this)" data-i18n="chip_custom">📅 مخصص</div>
             </div>
 
-            <!-- Filters: النطاق الزمني (مخصص) + الماركة (Brand) + المورد (Supplier) -->
+            <!-- Filters: النطاق الزمني (مخصص) + المورد (Supplier) -->
             <div class="controls-row">
               <div class="control-group">
                 <span class="control-label" data-i18n="label_time_range">النطاق الزمني:</span>
@@ -1452,17 +1501,6 @@
                     <button type="button" onclick="changeMonth(1)">&#9654;</button>
                   </div>
                   <div class="calendar-grid" id="calendarDaysGrid"></div>
-                </div>
-              </div>
-
-              <div class="control-group">
-                <span class="control-label" data-i18n="label_brand">الماركة (Brand):</span>
-                <div class="multi-select-dropdown">
-                  <div class="multi-select-btn" onclick="toggleDropdown('brandContent')">
-                    <span id="brandBtnText" data-i18n="text_all_selected">الكل مختار</span>
-                    <span>▼</span>
-                  </div>
-                  <div class="multi-select-content" id="brandContent"></div>
                 </div>
               </div>
 
@@ -1615,6 +1653,7 @@
         nav_requests: "الطلبات",
         nav_daily_branch_sales: "مبيعات الفرع اليومية",
         nav_sales_by_group: "المبيعات حسب المجموعة",
+        nav_sales_by_model: "المبيعات حسب الموديل",
         nav_sales_by_supplier: "المبيعات حسب المورد",
         nav_logout: "تسجيل الخروج",
         active_branch_prefix: "الفرع النشط:",
@@ -1670,6 +1709,7 @@
         nav_requests: "Material Requests",
         nav_daily_branch_sales: "Branch Daily Sales",
         nav_sales_by_group: "Sales by Group",
+        nav_sales_by_model: "Sales by Model",
         nav_sales_by_supplier: "Sales by Supplier",
         nav_logout: "Logout",
         active_branch_prefix: "Active Branch:",
@@ -1725,6 +1765,7 @@
         nav_requests: "अनुरोध",
         nav_daily_branch_sales: "शाखा की दैनिक बिक्री",
         nav_sales_by_group: "ग्रुप के अनुसार बिक्री",
+        nav_sales_by_model: "मॉडल के अनुसार बिक्री",
         nav_sales_by_supplier: "आपूर्तिकर्ता के अनुसार बिक्री",
         nav_logout: "लॉग आउट",
         active_branch_prefix: "सक्रिय शाखा:",
@@ -1780,6 +1821,7 @@
         nav_requests: "درخواستیں",
         nav_daily_branch_sales: "برانچ کی یومیہ سیلز",
         nav_sales_by_group: "گروپ کے مطابق سیلز",
+        nav_sales_by_model: "ماڈل کے مطابق سیلز",
         nav_sales_by_supplier: "سپلائر کے مطابق سیلز",
         nav_logout: "لاگ آؤٹ",
         active_branch_prefix: "فعال برانچ:",
@@ -2784,15 +2826,12 @@
     }
 
     function populateFilters() {
-      const brandSet = new Set();
       const supplierSet = new Set();
 
       rawSupplierRows.forEach(row => {
-        if (row.brand) brandSet.add(row.brand);
         if (row.supplier) supplierSet.add(row.supplier);
       });
 
-      buildCheckboxes('brandContent', brandSet, 'brandBtnText');
       buildCheckboxes('supplierContent', supplierSet, 'supplierBtnText');
     }
 
@@ -2859,13 +2898,10 @@
       syncViewModeUI();
       updateViewModeTexts();
 
-      const selectedBrands = getSelectedValues('brandContent');
       const selectedSuppliers = getSelectedValues('supplierContent');
 
       const filtered = rawSupplierRows.filter(row => {
-        const brandMatch = selectedBrands.length === 0 || selectedBrands.includes(row.brand);
-        const supplierMatch = selectedSuppliers.length === 0 || selectedSuppliers.includes(row.supplier);
-        return brandMatch && supplierMatch;
+        return selectedSuppliers.length === 0 || selectedSuppliers.includes(row.supplier);
       });
 
       const supplierMap = {};

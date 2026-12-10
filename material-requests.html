@@ -494,6 +494,12 @@
       border: 1px solid rgba(255, 255, 255, 0.18);
     }
 
+    @media (max-width: 639.98px) {
+      .direction-switch-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .dir-tab-btn {
       border: none;
       background: transparent;
@@ -1226,6 +1232,10 @@
               <i class="fa-solid fa-circle"></i>
               <span data-i18n="nav_sales_by_supplier">المبيعات حسب المورد</span>
             </a>
+            <a href="./sales-by-model.html">
+              <i class="fa-solid fa-circle"></i>
+              <span data-i18n="tab_sales_per_model">Sales per Model</span>
+            </a>
           </div>
         </div>
 
@@ -1300,7 +1310,7 @@
           </div>
 
           <div class="hero-embedded-controls">
-            <!-- Primary Direction Tabs: From Your Shop vs To Your Shop -->
+            <!-- Primary Direction Tabs: From Your Shop / To Your Shop -->
             <div class="direction-switch-grid">
               <button type="button" id="tab-dir-from" onclick="switchDirectionTab('from')" class="dir-tab-btn active">
                 <i class="fa-solid fa-arrow-up-from-bracket"></i>
@@ -1321,7 +1331,7 @@
             </div>
 
             <!-- Counterpart Branch Filter & Search -->
-            <div class="controls-row">
+            <div id="mr-controls-row" class="controls-row">
               <div class="control-group">
                 <label id="branch-filter-label" class="control-label" for="counterpart-filter">
                   <i class="fa-solid fa-filter"></i>
@@ -1342,8 +1352,8 @@
             </div>
           </div>
 
-          <!-- Hero KPIs -->
-          <div class="hero-summary-grid">
+          <!-- Hero KPIs (Material Requests) -->
+          <div id="mr-hero-kpis" class="hero-summary-grid">
             <div class="hero-stat-box">
               <label data-i18n="kpi_all_requests">إجمالي الطلبات</label>
               <span id="hero-kpi-all">0</span>
@@ -1360,7 +1370,7 @@
         </div>
 
         <!-- Material Requests Section -->
-        <div class="report-section">
+        <div id="mr-section" class="report-section">
           <div class="section-header-row">
             <div class="section-title">
               <i class="fa-solid fa-boxes-stacked" style="color: #1d74ff;"></i>
@@ -1500,6 +1510,7 @@
         status_mr_live: "إدارة طلبات المواد (السجل الكامل)",
         dir_from_shop: "من فرعك (From Your Shop)",
         dir_to_shop: "إلى فرعك (To Your Shop)",
+        tab_sales_per_model: "Sales per Model",
         date_all: "الكل (All)",
         date_week: "هذا الأسبوع",
         date_month: "هذا الشهر",
@@ -1541,6 +1552,7 @@
         status_mr_live: "Material Requests Management (All History)",
         dir_from_shop: "From Your Shop",
         dir_to_shop: "To Your Shop",
+        tab_sales_per_model: "Sales per Model",
         date_all: "All",
         date_week: "This Week",
         date_month: "This Month",
@@ -1582,6 +1594,7 @@
         status_mr_live: "सामग्री अनुरोध प्रबंधन",
         dir_from_shop: "आपकी शाखा से (From)",
         dir_to_shop: "आपकी शाखा को (To)",
+        tab_sales_per_model: "Sales per Model",
         date_all: "सभी (All)",
         date_week: "इस सप्ताह",
         date_month: "इस महीने",
@@ -1623,6 +1636,7 @@
         status_mr_live: "مٹیریل ریکویسٹس مینجمنٹ",
         dir_from_shop: "آپ کی برانچ سے (From)",
         dir_to_shop: "آپ کی برانچ کو (To)",
+        tab_sales_per_model: "Sales per Model",
         date_all: "سب (All)",
         date_week: "اس ہفتے",
         date_month: "اس مہینے",
@@ -1766,9 +1780,9 @@
     let currentLang = localStorage.getItem('app_lang') || 'ar';
     let activeBranchCode = "019";
     let activeWarehouseName = "";
-    let activeDirection = "from"; // 'from' | 'to'
-    let activeStatusTab = "all";  // 'all' | 'pending' | 'transferred'
-    let activeDatePreset = "month"; // 'all' | 'week' | 'month' (default) | 'custom'
+    let activeDirection = "from";
+    let activeStatusTab = "all";
+    let activeDatePreset = "month";
     let customRangeDates = { from: "", to: "" };
     let rangePickerInstance = null;
     let rawRequestsList = [];
@@ -1942,6 +1956,7 @@
     function triggerRefresh() {
       const icon = document.getElementById('refresh-icon');
       if (icon) icon.classList.add('fa-spin');
+
       mrQuantitiesCache = {};
       fetchRequestsData().finally(() => {
         setTimeout(() => {
@@ -1954,19 +1969,16 @@
       activeDirection = dir;
       activeStatusTab = "all";
 
-      const btnFrom = document.getElementById('tab-dir-from');
-      const btnTo = document.getElementById('tab-dir-to');
+      document.getElementById('tab-dir-from').classList.toggle('active', dir === 'from');
+      document.getElementById('tab-dir-to').classList.toggle('active', dir === 'to');
+
       const subtitle = document.getElementById('direction-subtitle');
       const filterLabel = document.getElementById('branch-filter-label');
 
       if (dir === 'from') {
-        btnFrom.classList.add('active');
-        btnTo.classList.remove('active');
         subtitle.innerText = `Showing all Material Requests where Source Shop is (${activeWarehouseName})`;
         filterLabel.innerHTML = `<i class="fa-solid fa-filter"></i> <span>Receiving Shop (الفرع المستلم):</span>`;
       } else {
-        btnTo.classList.add('active');
-        btnFrom.classList.remove('active');
         subtitle.innerText = `Showing all Material Requests where Target / Receiving Shop is (${activeWarehouseName})`;
         filterLabel.innerHTML = `<i class="fa-solid fa-filter"></i> <span>Source Shop (الفرع المرسل):</span>`;
       }

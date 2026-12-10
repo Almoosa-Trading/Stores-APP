@@ -206,7 +206,7 @@
                             </span>
                             <span data-i18n="pageTitle">مبيعات الموديل والألوان على مستوى الفروع</span>
                         </h1>
-                        <p class="text-xs font-bold text-slate-500 mt-1" data-i18n="pageSubtitle">ابحث برقم الموديل (Variant Of) أو كود الصنف لاستعراض الألوان ومبيعات كل لون مرتبة في جميع الفروع</p>
+                        <p class="text-xs font-bold text-slate-500 mt-1" data-i18n="pageSubtitle">ابحث برقم الموديل (Variant Of) أو كود الصنف لعرض مبيعات الموديل ككل، ثم اضغط على أي لون لتخصيصه أو ارجع للكل في أي وقت</p>
                     </div>
 
                     <!-- Date Range Filter -->
@@ -284,7 +284,7 @@
                             <h2 id="selected-model-code" class="text-base sm:text-lg font-black text-slate-900">-</h2>
                             <span id="selected-model-name" class="text-xs sm:text-sm font-bold text-slate-600">-</span>
                         </div>
-                        <p class="text-[11px] font-bold text-slate-500 mt-1" data-i18n="clickColorHint">اضغط على أي لون أدناه لعرض مبيعاته مرتبة بالكمية في جميع الفروع</p>
+                        <p class="text-[11px] font-bold text-slate-500 mt-1" data-i18n="clickColorHint">يتم الآن عرض مبيعات الموديل ككل افتراضياً — اضغط على أي لون لتحديد لون معين، أو اضغط (الموديل ككل) للرجوع لكل الألوان</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold">
                         <span id="model-supplier-badge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 text-purple-800 border border-purple-200">
@@ -296,7 +296,8 @@
                     </div>
                 </div>
 
-                <!-- Colors Cards -->
+                <!-- All Colors (Whole Model) Card + Colors Grid -->
+                <div id="all-model-card-wrap" class="mb-3"></div>
                 <div id="colors-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3"></div>
             </section>
 
@@ -310,9 +311,13 @@
                         </div>
                         <div>
                             <div class="flex flex-wrap items-center gap-2">
-                                <h3 class="text-base sm:text-lg font-black text-slate-900">
-                                    <span data-i18n="branchSalesHeading">مبيعات اللون:</span>
+                                <h3 class="text-base sm:text-lg font-black text-slate-900 flex flex-wrap items-center gap-2">
+                                    <span data-i18n="branchSalesHeading">المعروض حالياً:</span>
                                     <span id="active-color-title" class="text-[#0644c7]">-</span>
+                                    <button type="button" id="btn-back-to-all-colors" onclick="selectAllColorsMode()" class="hidden text-[11px] font-black px-2.5 py-1 rounded-xl bg-blue-100 hover:bg-blue-200 text-[#0644c7] border border-blue-200 transition cursor-pointer inline-flex items-center gap-1">
+                                        <i class="fa-solid fa-layer-group text-[10px]"></i>
+                                        <span data-i18n="allColorsBtn">الموديل ككل (كل الألوان)</span>
+                                    </button>
                                 </h3>
                                 <span id="active-color-skus-badge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">-</span>
                             </div>
@@ -421,7 +426,7 @@
                 salesByModelMenu: "المبيعات حسب الموديل",
                 logout: "تسجيل الخروج",
                 pageTitle: "مبيعات الموديل والألوان على مستوى الفروع",
-                pageSubtitle: "ابحث برقم الموديل (Variant Of) أو كود الصنف لاستعراض الألوان ومبيعات كل لون مرتبة في جميع الفروع",
+                pageSubtitle: "ابحث برقم الموديل (Variant Of) أو كود الصنف لعرض مبيعات الموديل ككل، ثم اضغط على أي لون لتخصيصه أو ارجع للكل في أي وقت",
                 fromDate: "من:",
                 toDate: "إلى:",
                 presetMonth: "هذا الشهر",
@@ -435,7 +440,7 @@
                 searchItemBtn: "جلب الموديل واللون",
                 selectedModelBadge: "الموديل",
                 supplierLabel: "المورد:",
-                clickColorHint: "اضغط على أي لون أدناه لعرض مبيعاته مرتبة بالكمية في جميع الفروع",
+                clickColorHint: "يتم الآن عرض مبيعات الموديل ككل افتراضياً — اضغط على أي لون لتحديد لون معين، أو اضغط (الموديل ككل) للرجوع لكل الألوان",
                 branchSalesHeading: "مبيعات اللون:",
                 showZeroBranches: "إظهار الفروع بدون مبيعات (0)",
                 totalSoldQtyKpi: "إجمالي الكمية المباعة",
@@ -451,7 +456,11 @@
                 pcsWord: "قطعة",
                 colorsWord: "ألوان",
                 variantsWord: "صنف",
-                yourBranchTag: "فرعك"
+                yourBranchTag: "فرعك",
+                allColorsTitle: "الموديل ككل (جميع الألوان)",
+                allColorsSub: "إجمالي مبيعات كل ألوان الموديل معاً",
+                allColorsBtn: "الرجوع للموديل ككل",
+                activeFilterLabel: "المعروض حالياً:"
             },
             en: {
                 heroTitle: "Almoosa Retail Hub",
@@ -469,7 +478,7 @@
                 salesByModelMenu: "Sales Per Model",
                 logout: "Logout",
                 pageTitle: "Sales Per Model & Color Across All Branches",
-                pageSubtitle: "Search by Model Number (Variant Of) or Item Code to view model colors and ranked branch sales",
+                pageSubtitle: "Search by Model Number (Variant Of) or Item Code to see whole-model sales, click any color to filter, or switch back to All Colors anytime",
                 fromDate: "From:",
                 toDate: "To:",
                 presetMonth: "This Month",
@@ -483,7 +492,7 @@
                 searchItemBtn: "Find Model & Color",
                 selectedModelBadge: "Model",
                 supplierLabel: "Supplier:",
-                clickColorHint: "Click any color below to view its sales ranked by quantity across all branches",
+                clickColorHint: "Showing whole-model sales by default — click any color to filter by color, or click (All Colors) to switch back anytime",
                 branchSalesHeading: "Color Sales:",
                 showZeroBranches: "Show branches with 0 sales",
                 totalSoldQtyKpi: "Total Sold Qty",
@@ -499,7 +508,11 @@
                 pcsWord: "pcs",
                 colorsWord: "colors",
                 variantsWord: "items",
-                yourBranchTag: "Your Branch"
+                yourBranchTag: "Your Branch",
+                allColorsTitle: "All Colors (Whole Model)",
+                allColorsSub: "Combined sales across all colors of this model",
+                allColorsBtn: "Back to All Colors",
+                activeFilterLabel: "Showing:"
             },
             hi: {
                 heroTitle: "अलमूसा रिटेल हब",
@@ -547,7 +560,11 @@
                 pcsWord: "नग",
                 colorsWord: "रंग",
                 variantsWord: "आइटम",
-                yourBranchTag: "आपकी शाखा"
+                yourBranchTag: "आपकी शाखा",
+                allColorsTitle: "सभी रंग (पूरा मॉडल)",
+                allColorsSub: "इस मॉडल के सभी रंगों की कुल बिक्री",
+                allColorsBtn: "पूरे मॉडल पर जाएं",
+                activeFilterLabel: "दिखाया जा रहा है:"
             },
             ur: {
                 heroTitle: "الموسیٰ ریٹیل ہب",
@@ -595,7 +612,11 @@
                 pcsWord: "عدد",
                 colorsWord: "رنگ",
                 variantsWord: "آئٹمز",
-                yourBranchTag: "آپ کی برانچ"
+                yourBranchTag: "آپ کی برانچ",
+                allColorsTitle: "تمام رنگ (مکمل ماڈل)",
+                allColorsSub: "اس ماڈل کے تمام رنگوں کی مجموعی سیلز",
+                allColorsBtn: "مکمل ماڈل پر واپس جائیں",
+                activeFilterLabel: "دکھایا جا رہا ہے:"
             }
         };
 
@@ -1165,6 +1186,7 @@
                 const colorGroups = {};
                 variants.forEach(v => {
                     const attrs = attrByItem[v.name] || [];
+                    v._attrs = attrs;
                     const rawColorName = extractColorFromAttributes(attrs, v.item_name, v.name);
                     const colorKey = normalizeColorKey(rawColorName);
                     const sizeName = extractSizeFromAttributes(attrs, v.item_name, v.name);
@@ -1265,31 +1287,108 @@
 
             section.classList.remove('hidden');
 
+            renderAllColorsCard();
             if (autoSelectColorKey && currentModelData.colorGroups[autoSelectColorKey]) {
-                loadColorSalesAcrossBranches(autoSelectColorKey);
-            } else if (colorList.length === 1) {
-                loadColorSalesAcrossBranches(colorList[0].colorKey);
+                loadSalesForSelection(autoSelectColorKey);
+            } else {
+                loadSalesForSelection(ALL_COLORS_KEY);
             }
         }
 
-        // Fetch POS Invoice & POS Invoice Item for all SKUs of the clicked merged color across ALL active branches
-        async function loadColorSalesAcrossBranches(colorKey) {
-            const colorGroup = currentModelData.colorGroups[colorKey];
-            if (!colorGroup) return;
+        const ALL_COLORS_KEY = "__ALL__";
 
-            currentModelData.selectedColorKey = colorKey;
+        function selectAllColorsMode() {
+            if (!currentModelData.modelCode) return;
+            loadSalesForSelection(ALL_COLORS_KEY);
+        }
 
+        function updateColorsSelectionUI(activeKey) {
+            const allCard = document.getElementById('all-model-card-btn');
+            if (allCard) {
+                allCard.classList.toggle('selected-color', activeKey === ALL_COLORS_KEY);
+            }
             document.querySelectorAll('.color-card').forEach(card => {
-                card.classList.toggle('selected-color', card.getAttribute('data-color-key') === colorKey);
+                card.classList.toggle('selected-color', card.getAttribute('data-color-key') === activeKey);
             });
+
+            const backBtn = document.getElementById('btn-back-to-all-colors');
+            if (backBtn) {
+                backBtn.classList.toggle('hidden', activeKey === ALL_COLORS_KEY);
+            }
+        }
+
+        function renderAllColorsCard() {
+            const wrap = document.getElementById('all-model-card-wrap');
+            if (!wrap) return;
+            const colorList = Object.values(currentModelData.colorGroups || {});
+            const totalVariants = (currentModelData.variants || []).length;
+            const isSelected = currentModelData.selectedColorKey === ALL_COLORS_KEY;
+
+            wrap.innerHTML = `
+                <button type="button" id="all-model-card-btn" onclick="selectAllColorsMode()" class="color-card ${isSelected ? 'selected-color' : ''} w-full p-3.5 rounded-2xl bg-gradient-to-r from-blue-50/90 via-indigo-50/70 to-slate-50 hover:from-blue-100/80 hover:to-indigo-100/60 border border-blue-200/90 text-start flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0644c7] to-[#1d74ff] text-white flex items-center justify-center text-base shrink-0 shadow-sm">
+                            <i class="fa-solid fa-layer-group"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm font-black text-slate-900">${escapeHtml(t('allColorsTitle'))}</span>
+                                <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-blue-600 text-white">${escapeHtml(currentModelData.modelCode)}</span>
+                            </div>
+                            <div class="text-xs font-bold text-slate-600 mt-0.5">${escapeHtml(t('allColorsSub'))}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-xl bg-white text-[#0644c7] border border-blue-200">${colorList.length} ${t('colorsWord')}</span>
+                        <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-xl bg-white text-slate-700 border border-slate-200">${totalVariants} ${t('variantsWord')}</span>
+                    </div>
+                </button>
+            `;
+        }
+
+        // Wrapper kept for compatibility with date-change & color-click handlers
+        async function loadColorSalesAcrossBranches(colorKey) {
+            return loadSalesForSelection(colorKey);
+        }
+
+        // Fetch POS Invoice & POS Invoice Item for either ALL model SKUs (whole model) OR a single selected color
+        async function loadSalesForSelection(selectionKey = ALL_COLORS_KEY) {
+            const isAllMode = (selectionKey === ALL_COLORS_KEY || !currentModelData.colorGroups[selectionKey]);
+            const effectiveKey = isAllMode ? ALL_COLORS_KEY : selectionKey;
+            const colorGroup = isAllMode ? null : currentModelData.colorGroups[effectiveKey];
+
+            currentModelData.selectedColorKey = effectiveKey;
+            updateColorsSelectionUI(effectiveKey);
 
             const fromDate = document.getElementById('filter-from-date').value;
             const toDate = document.getElementById('filter-to-date').value;
-            const itemCodes = colorGroup.items.map(i => i.item_code);
-            const sizeByCode = {};
-            colorGroup.items.forEach(i => { sizeByCode[i.item_code] = i.size || i.item_code; });
 
-            showStatusBanner('loading', `<i class="fa-solid fa-spinner fa-spin"></i> ${currentLang === 'ar' ? `جاري تجميع مبيعات اللون (${escapeHtml(colorGroup.colorName)}) من جميع الفروع...` : `Fetching sales for color (${escapeHtml(colorGroup.colorName)}) across all branches...`}`);
+            const targetItems = isAllMode
+                ? (currentModelData.variants || []).map(v => {
+                    const attrs = v._attrs || [];
+                    return {
+                        item_code: v.name,
+                        size: extractSizeFromAttributes(attrs, v.item_name, v.name)
+                    };
+                })
+                : colorGroup.items;
+
+            const itemCodes = targetItems.map(i => i.item_code);
+            const sizeByCode = {};
+            targetItems.forEach(i => { sizeByCode[i.item_code] = i.size || i.item_code; });
+
+            const displayTargetName = isAllMode
+                ? `${t('allColorsTitle')} (${currentModelData.modelCode})`
+                : colorGroup.colorName;
+
+            showStatusBanner(
+                'loading',
+                `<i class="fa-solid fa-spinner fa-spin"></i> ${
+                    currentLang === 'ar'
+                        ? `جاري تجميع مبيعات (${escapeHtml(displayTargetName)}) من جميع الفروع...`
+                        : `Fetching sales for (${escapeHtml(displayTargetName)}) across all branches...`
+                }`
+            );
 
             try {
                 const lineItems = [];
@@ -1365,7 +1464,6 @@
                     const codeMatch = rawWarehouse.match(/\d{3}/);
                     const bCode = codeMatch ? codeMatch[0] : rawWarehouse;
 
-                    // Ignore excluded branches (005 and 015)
                     if (EXCLUDED_BRANCHES.has(bCode)) return;
 
                     if (!branchAgg[bCode]) {
@@ -1398,19 +1496,19 @@
                 currentModelData.globalSizeAgg = globalSizeAgg;
 
                 hideStatusBanner();
-                renderBranchSalesSection(colorGroup, fromDate, toDate);
+                renderBranchSalesSection(colorGroup, fromDate, toDate, isAllMode);
             } catch (err) {
                 console.error(err);
                 showStatusBanner('error', `<i class="fa-solid fa-triangle-exclamation"></i> ${currentLang === 'ar' ? 'حدث خطأ أثناء جلب مبيعات الفروع' : 'Error loading branch sales.'}`);
             }
         }
 
-        function renderBranchSalesSection(colorGroup, fromDate, toDate) {
+        function renderBranchSalesSection(colorGroup, fromDate, toDate, isAllMode = false) {
             const section = document.getElementById('branch-sales-section');
             const thumb = document.getElementById('active-color-thumb');
             const iconBox = document.getElementById('active-color-icon');
 
-            if (colorGroup.image) {
+            if (!isAllMode && colorGroup && colorGroup.image) {
                 thumb.src = colorGroup.image;
                 thumb.classList.remove('hidden');
                 iconBox.classList.add('hidden');
@@ -1423,8 +1521,15 @@
                 ? ` • ${t('supplierLabel')} ${currentModelData.suppliers.join(' ، ')}`
                 : '';
 
-            document.getElementById('active-color-title').innerText = colorGroup.colorName;
-            document.getElementById('active-color-skus-badge').innerText = `${colorGroup.items.length} ${t('variantsWord')}`;
+            if (isAllMode) {
+                document.getElementById('active-color-title').innerText = t('allColorsTitle');
+                document.getElementById('active-color-skus-badge').innerText = `${(currentModelData.variants || []).length} ${t('variantsWord')}`;
+            } else {
+                document.getElementById('active-color-title').innerText = colorGroup.colorName;
+                document.getElementById('active-color-skus-badge').innerText = `${colorGroup.items.length} ${t('variantsWord')}`;
+            }
+
+            updateColorsSelectionUI(isAllMode ? ALL_COLORS_KEY : colorGroup.colorKey);
             document.getElementById('active-period-caption').innerText = `${currentModelData.modelCode}${supplierText} • ${fromDate} → ${toDate}`;
 
             const rows = currentModelData.branchRows;
@@ -1438,7 +1543,6 @@
             document.getElementById('kpi-branches-count').innerText = `${activeBranches.length} / ${rows.length}`;
             document.getElementById('kpi-top-branch').innerText = topBranch;
 
-            // Global Size Breakdown (sorted logically)
             const sizeWrapper = document.getElementById('size-breakdown-wrapper');
             const sizeListEl = document.getElementById('size-breakdown-list');
             const sizeAgg = currentModelData.globalSizeAgg || {};
@@ -1458,7 +1562,9 @@
 
             renderBranchSalesTable();
             section.classList.remove('hidden');
-            section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            if (!isAllMode) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
         }
 
         function renderBranchSalesTable() {
@@ -1473,7 +1579,7 @@
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="6" class="py-8 px-4 text-center text-xs sm:text-sm font-bold text-slate-500">
-                            ${currentLang === 'ar' ? 'لا توجد مبيعات مسجلة لهذا اللون في الفترة المحددة' : 'No sales recorded for this color in the selected date range.'}
+                            ${currentLang === 'ar' ? 'لا توجد مبيعات مسجلة في الفترة المحددة' : 'No sales recorded in the selected date range.'}
                         </td>
                     </tr>
                 `;
@@ -1573,6 +1679,7 @@
 
             if (currentModelData.modelCode) {
                 updateModelSupplierBadge();
+                renderAllColorsCard();
             }
 
             if (currentModelData.selectedColorKey) {
