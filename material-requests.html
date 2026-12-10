@@ -1269,6 +1269,9 @@
       </div>
 
       <div class="topbar-right-actions">
+        <button type="button" class="topbar-btn" id="pushNotifyBtn" data-i18n-title="title_push" title="تفعيل الإشعارات" onclick="handleEnablePush()">
+          <i id="push-icon" class="fa-solid fa-bell"></i>
+        </button>
         <button type="button" class="topbar-btn" id="refreshBtn" data-i18n-title="title_refresh" title="تحديث البيانات" onclick="triggerRefresh()">
           <i id="refresh-icon" class="fa-solid fa-rotate"></i>
         </button>
@@ -1528,6 +1531,7 @@
         modal_target_wh: "المستودع المستلم (Target Warehouse)",
         modal_status_date: "الحالة والتاريخ (Status & Date)",
         btn_close: "إغلاق",
+        title_push: "تفعيل الإشعارات",
         title_refresh: "تحديث البيانات",
         title_darkmode: "الوضع الليلي",
         title_fullscreen: "ملء الشاشة"
@@ -1570,6 +1574,7 @@
         modal_target_wh: "Receiving (Target) Warehouse",
         modal_status_date: "Status & Date",
         btn_close: "Close",
+        title_push: "Enable Notifications",
         title_refresh: "Refresh Data",
         title_darkmode: "Dark Mode",
         title_fullscreen: "Toggle Fullscreen"
@@ -1612,6 +1617,7 @@
         modal_target_wh: "लक्ष्य गोदाम",
         modal_status_date: "स्थिति और दिनांक",
         btn_close: "बंद करें",
+        title_push: "सूचनाएं सक्षम करें",
         title_refresh: "डेटा रीफ्रेश करें",
         title_darkmode: "डार्क मोड",
         title_fullscreen: "फुल स्क्रीन"
@@ -1654,6 +1660,7 @@
         modal_target_wh: "وصول کرنے والا گودام",
         modal_status_date: "حیثیت اور تاریخ",
         btn_close: "بند کریں",
+        title_push: "نوٹیفکیشنز فعال کریں",
         title_refresh: "ڈیٹا تازہ کریں",
         title_darkmode: "ڈارک موڈ",
         title_fullscreen: "فل سکرین"
@@ -2434,6 +2441,134 @@
     window.addEventListener('click', (e) => {
       const modal = document.getElementById('mr-modal');
       if (e.target === modal) closeMrModal();
+    });
+  </script>
+
+  <script>
+    const VAPID_PUBLIC_KEY = "BGMYK5qeCci0HGNhchg7lyNGGEZYV_ZR2s3QEYNmR6osN23td-hnPnQh2fC6vOpHhgMOCikKtUBB8TLI5zfVmfQ";
+    const PUSH_SUBSCRIBE_ENDPOINT = `${SERVER_URL}/api/method/save_push_subscription`;
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+      const rawData = window.atob(base64);
+      return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)));
+    }
+
+    function getPushUserMeta() {
+      return {
+        email: localStorage.getItem("erp_user_email") || "",
+        fullname: localStorage.getItem("erp_user_fullname") || "",
+        branch: activeWarehouseName || localStorage.getItem("erp_user_branch") || "",
+        branch_code: activeBranchCode || "",
+        lang: currentLang || "ar",
+        page: window.location.pathname
+      };
+    }
+
+    async function syncPushSubscriptionToServer(subscription) {
+      if (!subscription || !PUSH_SUBSCRIBE_ENDPOINT) return false;
+      const res = await fetch(PUSH_SUBSCRIBE_ENDPOINT, {
+        method: "POST",
+        headers: authHeaders,
+        body: JSON.stringify({
+          subscription,
+          meta: getPushUserMeta()
+        })
+      });
+      return res.ok;
+    }
+
+    function updatePushButtonVisual(state) {
+      const btn = document.getElementById("pushNotifyBtn");
+      const icon = document.getElementById("push-icon");
+      if (!btn || !icon) return;
+      if (state === "granted") {
+        btn.style.background = "rgba(16, 185, 129, 0.28)";
+        btn.style.borderColor = "#6ee7b7";
+        icon.className = "fa-solid fa-bell";
+      } else if (state === "denied") {
+        btn.style.background = "rgba(239, 68, 68, 0.25)";
+        btn.style.borderColor = "#fca5a5";
+        icon.className = "fa-solid fa-bell-slash";
+      } else {
+        btn.style.background = "";
+        btn.style.borderColor = "";
+        icon.className = "fa-solid fa-bell";
+      }
+    }
+
+    async function subscribeToWebPush(requestIfDefault = false) {
+      if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+        return { ok: false, reason: "unsupported" };
+      }
+
+      const registration = await navigator.serviceWorker.ready;
+      let permission = Notification.permission;
+
+      if (permission === "default" && requestIfDefault) {
+        permission = await Notification.requestPermission();
+      }
+
+      if (permission !== "granted") {
+        updatePushButtonVisual(permission);
+        return { ok: false, reason: permission };
+      }
+
+      let subscription = await registration.pushManager.getSubscription();
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+        });
+      }
+
+      updatePushButtonVisual("granted");
+      let synced = false;
+      try {
+        synced = await syncPushSubscriptionToServer(subscription);
+      } catch (_) {
+        synced = false;
+      }
+
+      return { ok: true, synced, subscription };
+    }
+
+    async function handleEnablePush() {
+      const icon = document.getElementById("push-icon");
+      if (icon) icon.classList.add("fa-spin");
+      try {
+        const result = await subscribeToWebPush(true);
+        if (result.ok) {
+          alert(currentLang === "ar"
+            ? "تم تفعيل إشعارات الدفع بنجاح (ستصل حتى والتطبيق مقفول)."
+            : "Push notifications enabled successfully (works even when the app is closed)."
+          );
+        } else if (result.reason === "denied") {
+          alert(currentLang === "ar"
+            ? "إذن الإشعارات مرفوض من المتصفح/الجهاز. فعّله من إعدادات الموقع."
+            : "Notification permission is blocked in browser/device settings."
+          );
+        } else if (result.reason === "unsupported") {
+          alert(currentLang === "ar"
+            ? "هذا المتصفح أو الوضع الحالي لا يدعم Web Push."
+            : "Web Push is not supported in this browser or mode."
+          );
+        }
+      } catch (err) {
+        console.error("Push subscribe error:", err);
+      } finally {
+        if (icon) icon.classList.remove("fa-spin");
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if ("Notification" in window) {
+        updatePushButtonVisual(Notification.permission);
+        if (Notification.permission === "granted") {
+          subscribeToWebPush(false).catch(() => {});
+        }
+      }
     });
   </script>
 </body>

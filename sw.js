@@ -1,4 +1,4 @@
-const CACHE_NAME = 'almoosa-retail-v3';
+const CACHE_NAME = 'almoosa-retail-v5';
 const APP_SHELL_FILES = [
   './',
   './index.html',
@@ -90,7 +90,6 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Bypass cache for ERPNext API calls
   if (url.pathname.includes('/api/')) {
     return;
   }
@@ -111,5 +110,72 @@ self.addEventListener('fetch', (event) => {
           return cached || caches.match('./index.html');
         });
       })
+  );
+});
+
+// Handle incoming Web Push messages even when app/tabs are closed
+self.addEventListener('push', (event) => {
+  let payload = {
+    title: 'Almoosa Retail Hub',
+    body: 'لديك تحديث جديد في النظام',
+    url: './material-requests.html',
+    tag: 'almoosa-push-notification'
+  };
+
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      payload = { ...payload, ...parsed };
+    } catch (e) {
+      const rawText = event.data.text();
+      if (rawText) {
+        payload.body = rawText;
+      }
+    }
+  }
+
+  const targetUrl = new URL(payload.url || './material-requests.html', self.location.origin).href;
+
+  const options = {
+    body: payload.body,
+    icon: payload.icon || './icon-192.png',
+    badge: payload.badge || './icon-192.png',
+    tag: payload.tag || 'almoosa-push-notification',
+    renotify: true,
+    dir: 'auto',
+    data: {
+      url: targetUrl
+    }
+  };
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title, options)
+  );
+});
+
+// Focus or open the target page when user clicks a push notification
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) ||
+    new URL('./material-requests.html', self.location.origin).href;
+
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (clientList) => {
+      for (const client of clientList) {
+        if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+          await client.focus();
+          if ('navigate' in client) {
+            try {
+              await client.navigate(targetUrl);
+              return;
+            } catch (e) {}
+          }
+          return;
+        }
+      }
+      if (clients.openWindow) {
+        return clients.openWindow(targetUrl);
+      }
+    })
   );
 });
