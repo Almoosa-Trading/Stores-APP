@@ -2468,15 +2468,27 @@
 
     async function syncPushSubscriptionToServer(subscription) {
       if (!subscription || !PUSH_SUBSCRIBE_ENDPOINT) return false;
+      const subObj = typeof subscription.toJSON === "function" ? subscription.toJSON() : subscription;
+      const params = new URLSearchParams();
+      params.set("subscription", JSON.stringify(subObj || {}));
+      params.set("meta", JSON.stringify(getPushUserMeta()));
+
       const res = await fetch(PUSH_SUBSCRIBE_ENDPOINT, {
         method: "POST",
-        headers: authHeaders,
-        body: JSON.stringify({
-          subscription,
-          meta: getPushUserMeta()
-        })
+        headers: {
+          "Authorization": authHeaders["Authorization"],
+          "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+          "Accept": "application/json"
+        },
+        body: params.toString()
       });
-      return res.ok;
+
+      if (!res.ok) {
+        const errText = await res.text();
+        console.error("save_push_subscription error:", res.status, errText);
+        return false;
+      }
+      return true;
     }
 
     function updatePushButtonVisual(state) {
@@ -2539,10 +2551,15 @@
       if (icon) icon.classList.add("fa-spin");
       try {
         const result = await subscribeToWebPush(true);
-        if (result.ok) {
+        if (result.ok && result.synced) {
           alert(currentLang === "ar"
-            ? "تم تفعيل إشعارات الدفع بنجاح (ستصل حتى والتطبيق مقفول)."
-            : "Push notifications enabled successfully (works even when the app is closed)."
+            ? "تم تفعيل إشعارات الدفع بنجاح وحفظها في النظام (ستصل حتى والتطبيق مقفول)."
+            : "Push notifications enabled and saved to ERPNext successfully (works even when the app is closed)."
+          );
+        } else if (result.ok && !result.synced) {
+          alert(currentLang === "ar"
+            ? "تم تفعيل الإشعارات في المتصفح لكن فشل حفظها في ERPNext. راجع Console."
+            : "Browser notifications enabled, but saving to ERPNext failed. Check Console."
           );
         } else if (result.reason === "denied") {
           alert(currentLang === "ar"
