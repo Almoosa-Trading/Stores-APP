@@ -1135,6 +1135,9 @@
                 if (!subscription) return false;
 
                 const subObj = typeof subscription.toJSON === "function" ? subscription.toJSON() : subscription;
+                const endpoint = (subObj && subObj.endpoint) ? String(subObj.endpoint).trim() : "";
+                if (!endpoint) return false;
+
                 const metaObj = {
                     email: (email || "").trim(),
                     fullname: (fullname || "").trim(),
@@ -1148,6 +1151,12 @@
                 const params = new URLSearchParams();
                 params.set("subscription", JSON.stringify(subObj || {}));
                 params.set("meta", JSON.stringify(metaObj));
+                params.set("endpoint", endpoint);
+                if (metaObj.email) params.set("user_email", metaObj.email);
+                if (metaObj.branch) params.set("branch", metaObj.branch);
+                if (metaObj.branch_code) params.set("branch_code", metaObj.branch_code);
+                params.set("lang", metaObj.lang);
+                params.set("is_active", String(metaObj.is_active));
 
                 const res = await fetch(PUSH_SUBSCRIBE_ENDPOINT, {
                     method: "POST",
@@ -1159,7 +1168,17 @@
                     body: params.toString()
                 });
 
-                return res.ok;
+                let data = null;
+                try {
+                    data = await res.json();
+                } catch (_) {}
+
+                if (!res.ok || (data && (data.exc || data._server_messages))) {
+                    console.warn("[PushSync] Server error:", data);
+                    return false;
+                }
+
+                return true;
             } catch (err) {
                 console.warn("[PushSync] Failed to sync push subscription:", err);
                 return false;
@@ -2246,7 +2265,7 @@
             applyLanguage();
         });
     </script>
-        <script src="./push-notifications.js"></script>
-
 </body>
+    <script src="./push-notifications.js"></script>
+
 </html>
