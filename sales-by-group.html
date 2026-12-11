@@ -2363,27 +2363,30 @@
     }
 
     function getLoggedInBranch() {
-      const email = (localStorage.getItem('erp_user_email') || '').trim().toLowerCase();
-      const savedBranch = (localStorage.getItem('erp_user_branch') || '').trim();
+  const savedBranch = (localStorage.getItem('erp_user_branch') || '').trim();
+  const email = (localStorage.getItem('erp_user_email') || '').trim();
 
-      if (email) {
-        for (const code of Object.keys(BRANCH_MAP)) {
-          if (email.startsWith(code) || email.includes(code)) {
-            return BRANCH_MAP[code];
-          }
-        }
-      }
+  // 1) أولوية لـ erp_user_branch المخزن عند تسجيل الدخول
+  if (savedBranch) {
+    const codeMatch = savedBranch.match(/\b(\d{3})\b/) || savedBranch.match(/(\d{3})/);
+    const code = codeMatch ? codeMatch[1] : savedBranch;
+    return {
+      code,
+      name: BRANCH_MAP[code]?.name || savedBranch
+    };
+  }
 
-      if (savedBranch) {
-        const matchedCode = Object.keys(BRANCH_MAP).find(code => savedBranch.includes(code));
-        if (matchedCode) {
-          return { code: matchedCode, name: savedBranch };
-        }
-        return { code: savedBranch.slice(0, 3) || '001', name: savedBranch };
-      }
-
-      return BRANCH_MAP['001'];
+  // 2) محاولة استخراج كود الفرع من البريد إذا وُجد
+  if (email) {
+    const emailMatch = email.match(/\b(\d{3})\b/) || email.match(/(\d{3})/);
+    if (emailMatch && BRANCH_MAP[emailMatch[1]]) {
+      return BRANCH_MAP[emailMatch[1]];
     }
+  }
+
+  // 3) إذا لم يتوفر فرع للمستخدم، لا تفرض 001 بصمت دون تنبيه
+  return { code: '', name: '-' };
+}
 
     function updateBranchLabels() {
       const branch = getLoggedInBranch();
