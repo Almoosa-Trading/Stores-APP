@@ -1,3 +1,4 @@
+const CACHE_NAME = 'almoosa-retail-v10';
 self.addEventListener('push', (event) => {
   let payload = {
     title: 'Almoosa Retail Hub',
