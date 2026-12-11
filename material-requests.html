@@ -1468,9 +1468,12 @@
     const SERVER_URL = "https://87-237-225-155.nip.io";
     const API_KEY = "6f039a5a6130b79";
     const API_SECRET = "9e6d920a8fda252";
+    const VAPID_PUBLIC_KEY = "BGMYK5qeCci0HGNhchg7lyNGGEZYV_ZR2s3QEYNmR6osN23td-hnPnQh2fC6vOpHhgMOCikKtUBB8TLI5zfVmfQ";
+
     const authHeaders = {
       "Authorization": `token ${API_KEY}:${API_SECRET}`,
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
+      "X-Frappe-Site-Name": window.location.hostname
     };
 
     const WAREHOUSE_MAP = {
@@ -1797,7 +1800,25 @@
     let mrQuantitiesCache = {};
     let lastApiMeta = { totalFetched: 0, errorMsg: "" };
 
-    function handleLogout() {
+    function getCurrentPushMeta() {
+      return {
+        email: (localStorage.getItem("erp_user_email") || "").trim(),
+        fullname: (localStorage.getItem("erp_user_fullname") || "").trim(),
+        branch: activeWarehouseName || (localStorage.getItem("erp_user_branch") || "").trim(),
+        branch_code: activeBranchCode || "",
+        lang: currentLang || "ar",
+        page: window.location.pathname,
+        mr_url: `${window.location.origin}${window.location.pathname}`,
+        is_active: 1
+      };
+    }
+
+    async function handleLogout() {
+      if (typeof window.disablePushNotifications === "function") {
+        try {
+          await window.disablePushNotifications();
+        } catch (_) {}
+      }
       localStorage.removeItem('erp_user_email');
       localStorage.removeItem('erp_user_fullname');
       localStorage.removeItem('erp_user_branch');
@@ -1830,6 +1851,10 @@
           el.title = I18N[currentLang][key];
         }
       });
+
+      if (typeof window.syncExistingPushSubscription === "function") {
+        window.syncExistingPushSubscription(getCurrentPushMeta()).catch(() => {});
+      }
 
       if (currentDirectionList.length) {
         renderFilteredRequests(false);
@@ -1914,7 +1939,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW error:', err));
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(err => console.error('SW error:', err));
         navigator.serviceWorker.addEventListener('message', (event) => {
           if (event.data && event.data.type === 'MR_PUSH_RECEIVED') {
             mrQuantitiesCache = {};
@@ -1961,6 +1986,8 @@
 
       document.getElementById('direction-subtitle').innerText =
         `Showing all Material Requests where Source Shop is (${activeWarehouseName})`;
+
+      refreshPushButtonState().catch(() => {});
 
       setDatePreset(activeDatePreset);
       fetchRequestsData().then(() => {
@@ -2460,59 +2487,13 @@
     });
   </script>
 
+  <script src="./push-notifications.js"></script>
   <script>
-    const VAPID_PUBLIC_KEY = "BGMYK5qeCci0HGNhchg7lyNGGEZYV_ZR2s3QEYNmR6osN23td-hnPnQh2fC6vOpHhgMOCikKtUBB8TLI5zfVmfQ";
-    const PUSH_SUBSCRIBE_ENDPOINT = `${SERVER_URL}/api/method/save_push_subscription`;
-
-    function urlBase64ToUint8Array(base64String) {
-      const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-      const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-      const rawData = window.atob(base64);
-      return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)));
-    }
-
-    function getPushUserMeta() {
-      return {
-        email: localStorage.getItem("erp_user_email") || "",
-        fullname: localStorage.getItem("erp_user_fullname") || "",
-        branch: activeWarehouseName || localStorage.getItem("erp_user_branch") || "",
-        branch_code: activeBranchCode || "",
-        lang: currentLang || "ar",
-        page: window.location.pathname,
-        mr_url: `${window.location.origin}${window.location.pathname}`
-      };
-    }
-
-    async function syncPushSubscriptionToServer(subscription) {
-      if (!subscription || !PUSH_SUBSCRIBE_ENDPOINT) return false;
-      const subObj = typeof subscription.toJSON === "function" ? subscription.toJSON() : subscription;
-      const params = new URLSearchParams();
-      params.set("subscription", JSON.stringify(subObj || {}));
-      params.set("meta", JSON.stringify(getPushUserMeta()));
-
-      const res = await fetch(PUSH_SUBSCRIBE_ENDPOINT, {
-        method: "POST",
-        headers: {
-          "Authorization": authHeaders["Authorization"],
-          "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
-          "Accept": "application/json"
-        },
-        body: params.toString()
-      });
-
-      if (!res.ok) {
-        const errText = await res.text();
-        console.error("save_push_subscription error:", res.status, errText);
-        return false;
-      }
-      return true;
-    }
-
-    function updatePushButtonVisual(state) {
+    function updatePushButtonVisual(state, subscribed = false) {
       const btn = document.getElementById("pushNotifyBtn");
       const icon = document.getElementById("push-icon");
       if (!btn || !icon) return;
-      if (state === "granted") {
+      if (state === "granted" && subscribed) {
         btn.style.background = "rgba(16, 185, 129, 0.28)";
         btn.style.borderColor = "#6ee7b7";
         icon.className = "fa-solid fa-bell";
@@ -2527,70 +2508,48 @@
       }
     }
 
-    async function subscribeToWebPush(requestIfDefault = false) {
-      if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-        return { ok: false, reason: "unsupported" };
+    async function refreshPushButtonState() {
+      if (!("Notification" in window)) return;
+      if (typeof window.getPushSubscriptionStatus === "function") {
+        const status = await window.getPushSubscriptionStatus();
+        updatePushButtonVisual(status.permission, status.subscribed);
+      } else {
+        updatePushButtonVisual(Notification.permission, Notification.permission === "granted");
       }
-
-      const registration = await navigator.serviceWorker.ready;
-      let permission = Notification.permission;
-
-      if (permission === "default" && requestIfDefault) {
-        permission = await Notification.requestPermission();
-      }
-
-      if (permission !== "granted") {
-        updatePushButtonVisual(permission);
-        return { ok: false, reason: permission };
-      }
-
-      let subscription = await registration.pushManager.getSubscription();
-      if (!subscription) {
-        subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-        });
-      }
-
-      updatePushButtonVisual("granted");
-      let synced = false;
-      try {
-        synced = await syncPushSubscriptionToServer(subscription);
-      } catch (_) {
-        synced = false;
-      }
-
-      return { ok: true, synced, subscription };
     }
 
     async function handleEnablePush() {
       const icon = document.getElementById("push-icon");
       if (icon) icon.classList.add("fa-spin");
       try {
-        const result = await subscribeToWebPush(true);
-        if (result.ok && result.synced) {
+        if (typeof window.enablePushNotifications === "function") {
+          await window.enablePushNotifications(getCurrentPushMeta());
+          await refreshPushButtonState();
           alert(currentLang === "ar"
             ? "تم تفعيل إشعارات الدفع بنجاح وحفظها في النظام (ستصل حتى والتطبيق مقفول)."
             : "Push notifications enabled and saved to ERPNext successfully (works even when the app is closed)."
           );
-        } else if (result.ok && !result.synced) {
+        } else {
           alert(currentLang === "ar"
-            ? "تم تفعيل الإشعارات في المتصفح لكن فشل حفظها في ERPNext. راجع Console."
-            : "Browser notifications enabled, but saving to ERPNext failed. Check Console."
-          );
-        } else if (result.reason === "denied") {
-          alert(currentLang === "ar"
-            ? "إذن الإشعارات مرفوض من المتصفح/الجهاز. فعّله من إعدادات الموقع."
-            : "Notification permission is blocked in browser/device settings."
-          );
-        } else if (result.reason === "unsupported") {
-          alert(currentLang === "ar"
-            ? "هذا المتصفح أو الوضع الحالي لا يدعم Web Push."
-            : "Web Push is not supported in this browser or mode."
+            ? "ملف push-notifications.js غير محمّل."
+            : "push-notifications.js is not loaded."
           );
         }
       } catch (err) {
         console.error("Push subscribe error:", err);
+        await refreshPushButtonState();
+        const msg = String(err?.message || "");
+        if (Notification.permission === "denied") {
+          alert(currentLang === "ar"
+            ? "إذن الإشعارات مرفوض من المتصفح/الجهاز. فعّله من إعدادات الموقع."
+            : "Notification permission is blocked in browser/device settings."
+          );
+        } else {
+          alert(currentLang === "ar"
+            ? `تعذر تفعيل أو حفظ الإشعارات في ERPNext: ${msg}`
+            : `Failed to enable or save push subscription: ${msg}`
+          );
+        }
       } finally {
         if (icon) icon.classList.remove("fa-spin");
       }
@@ -2598,9 +2557,11 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       if ("Notification" in window) {
-        updatePushButtonVisual(Notification.permission);
-        if (Notification.permission === "granted") {
-          subscribeToWebPush(false).catch(() => {});
+        refreshPushButtonState().catch(() => {});
+        if (Notification.permission === "granted" && typeof window.syncExistingPushSubscription === "function") {
+          window.syncExistingPushSubscription(getCurrentPushMeta())
+            .then(() => refreshPushButtonState())
+            .catch(() => {});
         }
       }
     });
