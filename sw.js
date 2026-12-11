@@ -1,4 +1,4 @@
-const CACHE_NAME = 'almoosa-retail-v5';
+const CACHE_NAME = 'almoosa-retail-v6';
 const APP_SHELL_FILES = [
   './',
   './index.html',
@@ -149,7 +149,20 @@ self.addEventListener('push', (event) => {
   };
 
   event.waitUntil(
-    self.registration.showNotification(payload.title, options)
+    Promise.all([
+      self.registration.showNotification(payload.title, options),
+      clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+        for (const client of clientList) {
+          try {
+            client.postMessage({
+              type: 'MR_PUSH_RECEIVED',
+              payload: payload,
+              url: targetUrl
+            });
+          } catch (e) {}
+        }
+      })
+    ])
   );
 });
 
