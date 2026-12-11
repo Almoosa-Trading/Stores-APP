@@ -8,7 +8,8 @@
     const DEFAULT_SERVER_URL = "https://87-237-225-155.nip.io";
     const DEFAULT_SUBSCRIBE_METHOD = "/api/method/save_push_subscription";
     const DEFAULT_VAPID_METHOD = "/api/method/get_vapid_public_key";
-    const DEFAULT_VAPID_PUBLIC_KEY = ""; // ضع مفتاح VAPID Public Key هنا إذا لم يكن له endpoint في السيرفر
+    const DEFAULT_VAPID_PUBLIC_KEY = "BGMYK5qeCci0HGNhchg7lyNGGEZYV_ZR2s3QEYNmR6osN23td-hnPnQh2fC6vOpHhgMOCikKtUBB8TLI5zfVmfQ";
+    const DEFAULT_VAPID_PRIVATE_KEY = "M6xiyrWCLxm0pJBBj-xwFgQibMKUXGrhYJTqNVCF5zs";
 
     const BRANCH_LOOKUP = {
         "001": { code: "001", name: "001 - Almoosa Outlet Unaizah", warehouse: "001 - Unaizah - Almoosa - MAATC" },
@@ -93,6 +94,9 @@
         if (typeof global.VAPID_PUBLIC_KEY === "string" && global.VAPID_PUBLIC_KEY.trim()) {
             return global.VAPID_PUBLIC_KEY.trim();
         }
+        if (typeof global.ALMOOSA_VAPID_PUBLIC_KEY === "string" && global.ALMOOSA_VAPID_PUBLIC_KEY.trim()) {
+            return global.ALMOOSA_VAPID_PUBLIC_KEY.trim();
+        }
         if (DEFAULT_VAPID_PUBLIC_KEY) {
             return DEFAULT_VAPID_PUBLIC_KEY;
         }
@@ -121,10 +125,20 @@
 
         const subObj = typeof subscription.toJSON === "function" ? subscription.toJSON() : subscription;
         const meta = resolveCurrentUserMeta(metaOverrides);
+        const endpoint = (subObj && subObj.endpoint) ? String(subObj.endpoint).trim() : "";
+
+        const subJson = JSON.stringify(subObj || {});
+        const metaJson = JSON.stringify(meta || {});
 
         const params = new URLSearchParams();
-        params.set("subscription", JSON.stringify(subObj || {}));
-        params.set("meta", JSON.stringify(meta));
+        params.set("subscription", subJson);
+        params.set("meta", metaJson);
+        if (endpoint) params.set("endpoint", endpoint);
+        if (meta.email) params.set("user_email", meta.email);
+        if (meta.branch) params.set("branch", meta.branch);
+        if (meta.branch_code) params.set("branch_code", meta.branch_code);
+        if (meta.lang) params.set("lang", meta.lang);
+        params.set("is_active", String(meta.is_active ?? 1));
 
         const headers = {
             "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
@@ -139,8 +153,26 @@
             body: params.toString()
         });
 
-        if (!res.ok) {
-            throw new Error(`save_push_subscription failed with status ${res.status}`);
+        let data = null;
+        try {
+            data = await res.json();
+        } catch (_) {}
+
+        if (!res.ok || (data && (data.exc || data._server_messages))) {
+            let detail = "";
+            if (data && data._server_messages) {
+                try {
+                    const msgs = JSON.parse(data._server_messages);
+                    detail = Array.isArray(msgs) ? msgs.map(m => {
+                        try { return JSON.parse(m).message || m; } catch (_) { return m; }
+                    }).join(" | ") : String(data._server_messages);
+                } catch (_) {
+                    detail = String(data._server_messages);
+                }
+            } else if (data && data.message) {
+                detail = typeof data.message === "string" ? data.message : JSON.stringify(data.message);
+            }
+            throw new Error(`save_push_subscription failed with status ${res.status}${detail ? `: ${detail}` : ""}`);
         }
         return true;
     }
@@ -232,11 +264,14 @@
     global.enablePushNotifications = enablePushNotifications;
     global.disablePushNotifications = disablePushNotifications;
     global.getPushSubscriptionStatus = getPushSubscriptionStatus;
+    global.VAPID_PUBLIC_KEY = global.VAPID_PUBLIC_KEY || DEFAULT_VAPID_PUBLIC_KEY;
+    global.VAPID_PRIVATE_KEY = global.VAPID_PRIVATE_KEY || DEFAULT_VAPID_PRIVATE_KEY;
     global.AlmoosaPush = {
         sync: syncExistingPushSubscription,
         enable: enablePushNotifications,
         disable: disablePushNotifications,
         status: getPushSubscriptionStatus,
-        resolveMeta: resolveCurrentUserMeta
+        resolveMeta: resolveCurrentUserMeta,
+        vapidPublicKey: DEFAULT_VAPID_PUBLIC_KEY
     };
 })(window);
