@@ -2006,27 +2006,40 @@
       return Number(qty || 0).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ' + t('pcs_unit');
     }
 
-    function getLoggedInBranch() {
-      const email = (localStorage.getItem('erp_user_email') || '').trim().toLowerCase();
+    function getDefaultBranchCode(email) {
       const savedBranch = (localStorage.getItem('erp_user_branch') || '').trim();
-
-      if (email) {
-        for (const code of Object.keys(BRANCH_MAP)) {
-          if (email.startsWith(code) || email.includes(code)) {
-            return BRANCH_MAP[code];
-          }
-        }
-      }
-
       if (savedBranch) {
         const matchedCode = Object.keys(BRANCH_MAP).find(code => savedBranch.includes(code));
-        if (matchedCode) {
-          return { code: matchedCode, name: savedBranch };
-        }
-        return { code: savedBranch.slice(0, 3) || '001', name: savedBranch };
+        if (matchedCode) return matchedCode;
       }
+      if (email) {
+        const clean = email.trim().toLowerCase();
+        for (const code in BRANCH_MAP) {
+          if (clean.startsWith(code) || clean.includes(code)) {
+            return code;
+          }
+        }
+        const potentialCode = clean.substring(0, 3);
+        if (BRANCH_MAP[potentialCode]) {
+          return potentialCode;
+        }
+      }
+      return "019";
+    }
 
-      return BRANCH_MAP['001'];
+    function getLoggedInBranch() {
+      const activeOverride = (localStorage.getItem('almoosa_selected_branch') || '').trim();
+      if (activeOverride && BRANCH_MAP[activeOverride]) {
+        return BRANCH_MAP[activeOverride];
+      }
+      const email = (localStorage.getItem('erp_user_email') || '').trim();
+      const code = getDefaultBranchCode(email);
+      if (BRANCH_MAP[code]) {
+        return BRANCH_MAP[code];
+      }
+      const savedBranch = (localStorage.getItem('erp_user_branch') || '').trim();
+      if (savedBranch) return { code, name: savedBranch };
+      return { code: "019", name: "019 - Geel Alnaka" };
     }
 
     function updateBranchLabels() {
@@ -2078,6 +2091,12 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      const email = localStorage.getItem('erp_user_email');
+      if (!email) {
+        window.location.href = './index.html';
+        return;
+      }
+
       isDesktopSidebarOpen = loadSavedSidebarOpen();
       isMobileSidebarOpen = false;
       applySidebarState();
@@ -2669,6 +2688,30 @@
       return metaMap;
     }
 
+    function isSystemStaffRecord(inv, line = null) {
+      const candidates = [
+        line?.custom_sales_person,
+        line?.sales_person,
+        line?.custom_salesman,
+        line?.salesman,
+        line?.custom_seller,
+        line?.custom_employee,
+        line?.employee,
+        inv?.custom_sales_person,
+        inv?.sales_person,
+        inv?.custom_salesman,
+        inv?.salesman,
+        inv?.custom_seller,
+        inv?.custom_employee,
+        inv?.sales_partner,
+        inv?.owner
+      ];
+      const seller = candidates.find(v => v && String(v).trim() !== "");
+      if (!seller) return false;
+      const lower = String(seller).trim().toLowerCase();
+      return lower.includes("specialist") || lower.includes("api") || lower.includes("admin");
+    }
+
     async function loadSupplierSalesData() {
       if (!currentQueryFrom || !currentQueryTo) return;
       updateBranchLabels();
@@ -2677,6 +2720,13 @@
       const treeContainer = document.getElementById('treeContainer');
       const tbody = document.getElementById('supplierTableBody');
       const statusText = document.getElementById('syncStatusText');
+
+      if (!branch.code) {
+        if (treeContainer) treeContainer.innerHTML = `<div class="status-msg">${t('status_no_data')}</div>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:24px;">${t('status_no_data')}</td></tr>`;
+        if (statusText) statusText.textContent = t('status_ready');
+        return;
+      }
 
       if (treeContainer) {
         treeContainer.innerHTML = `<div class="status-msg">${t('status_loading')}</div>`;
@@ -2709,12 +2759,15 @@
 
         invoices.forEach(inv => {
           const lines = inv.items || [];
-          const invNet = parseFloat(inv.net_total || inv.total || 0);
-          const invGrand = parseFloat(inv.grand_total || inv.rounded_total || 0);
+          const invNet = Number(inv.net_total || inv.total || 0);
+          const invGrand = Number(inv.grand_total || inv.rounded_total || 0);
           const vatMultiplier = (invNet !== 0 && invGrand !== 0) ? (invGrand / invNet) : 1;
 
           if (!lines.length) {
-            if (invGrand !== 0 || Number(inv.total_qty || 0) !== 0) {
+            if (isSystemStaffRecord(inv, null)) return;
+            const fallbackGrand = Number(inv.grand_total || inv.total || 0);
+            const fallbackQty = Number(inv.total_qty || 0);
+            if (fallbackGrand !== 0 || fallbackQty !== 0) {
               flattened.push({
                 supplier: t('label_unspecified_supplier'),
                 brand: t('label_general'),
@@ -2722,16 +2775,18 @@
                 itemGroup: formatItemGroupShort(''),
                 rawItemGroup: '',
                 dcsCode: '',
-                sales: isNaN(invGrand) ? 0 : invGrand,
-                qty: Number(inv.total_qty || 0)
+                sales: isNaN(fallbackGrand) ? 0 : fallbackGrand,
+                qty: isNaN(fallbackQty) ? 0 : fallbackQty
               });
             }
             return;
           }
 
           lines.forEach(line => {
+            if (isSystemStaffRecord(inv, line)) return;
+
             const meta = itemMetaMap[line.item_code] || {};
-            const rawGrp = line.item_group || meta.item_group || '';
+            const rawGrp = line.item_group || line.group_name || meta.item_group || '';
             const supplierName = (
               line.supplier ||
               line.custom_supplier ||
@@ -2744,9 +2799,9 @@
 
             if (isNonSaleableSupplier(supplierName, rawGrp)) return;
 
-            const rawAmt = parseFloat(line.net_amount ?? line.amount ?? 0);
+            const rawAmt = Number(line.net_amount ?? line.amount ?? 0);
             const itemGrandTotal = (isNaN(rawAmt) ? 0 : rawAmt) * vatMultiplier;
-            const qty = parseFloat(line.qty || 0);
+            const qty = Number(line.qty || 0);
             const brandName = (line.brand || meta.brand || t('label_general')).trim();
             const genderRaw = line.gender || line.custom_gender || meta.gender || meta.custom_gender || '';
             const dcsCode = line.dcs_code || meta.dcs_code || meta.custom_dcs_code || '';
@@ -2768,11 +2823,12 @@
 
         if (rawSupplierRows.length === 0) {
           try {
-            const res = await fetch(`${CONFIG.serverUrl}/api/method/get_supplier_sales_summary`, {
+            const fallbackRes = await fetch(`${CONFIG.serverUrl}/api/method/get_branch_sales_summary`, {
               method: 'POST',
               headers: {
                 'Authorization': `token ${CONFIG.apiKey}:${CONFIG.apiSecret}`,
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
               },
               body: JSON.stringify({
                 from_date: currentQueryFrom,
@@ -2781,35 +2837,26 @@
               })
             });
 
-            if (res.ok) {
-              const jsonRes = await res.json();
-              const rows = jsonRes.message?.data || jsonRes.message || [];
-              if (Array.isArray(rows) && rows.length > 0) {
-                const codeLower = String(branch.code).toLowerCase();
-                const branchOnlyRows = rows.filter(r => {
-                  const bVal = String(r.branch || r.branch_code || r.warehouse || r.cost_center || '').toLowerCase();
-                  return !bVal || bVal.includes(codeLower);
-                });
+            if (fallbackRes.ok) {
+              const fbJson = await fallbackRes.json();
+              const fbMsg = fbJson.message || { pos: [], sales: [] };
+              const fbInvoices = [...(fbMsg.pos || []), ...(fbMsg.sales || [])];
 
-                rawSupplierRows = branchOnlyRows
-                  .map(row => {
-                    const sales = parseFloat(row.total_sales || row.Total_Sales || row.sales || row.amount || 0);
-                    const qty = parseFloat(row.total_qty || row.Total_Qty || row.qty || 0);
-                    const rawGroup = row.item_group || row.group || '';
-                    const supplierName = (row.supplier || row.supplier_name || t('label_unspecified_supplier')).trim();
-                    return {
-                      supplier: supplierName,
-                      brand: (row.brand || t('label_general')).trim(),
-                      genderRaw: row.gender || row.custom_gender || '',
-                      itemGroup: formatItemGroupShort(rawGroup),
-                      rawItemGroup: rawGroup,
-                      dcsCode: row.dcs_code || '',
-                      sales: isNaN(sales) ? 0 : sales,
-                      qty: isNaN(qty) ? 0 : qty
-                    };
-                  })
-                  .filter(item => !isNonSaleableSupplier(item.supplier, item.rawItemGroup));
-              }
+              fbInvoices.forEach(inv => {
+                if (isSystemStaffRecord(inv, null)) return;
+                const salesVal = Number(inv.grand_total ?? inv.calculated_grand_total ?? inv.total ?? 0);
+                const qtyVal = Number(inv.total_qty || 0);
+                rawSupplierRows.push({
+                  supplier: t('label_unspecified_supplier'),
+                  brand: t('label_general'),
+                  genderRaw: '',
+                  itemGroup: formatItemGroupShort('General'),
+                  rawItemGroup: 'General',
+                  dcsCode: '',
+                  sales: isNaN(salesVal) ? 0 : salesVal,
+                  qty: isNaN(qtyVal) ? 0 : qtyVal
+                });
+              });
             }
           } catch (_) {}
         }
