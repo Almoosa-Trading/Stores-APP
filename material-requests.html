@@ -1915,6 +1915,12 @@
     window.addEventListener('DOMContentLoaded', () => {
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW error:', err));
+        navigator.serviceWorker.addEventListener('message', (event) => {
+          if (event.data && event.data.type === 'MR_PUSH_RECEIVED') {
+            mrQuantitiesCache = {};
+            fetchRequestsData();
+          }
+        });
       }
 
       isDesktopSidebarOpen = loadSavedSidebarOpen();
@@ -1957,7 +1963,17 @@
         `Showing all Material Requests where Source Shop is (${activeWarehouseName})`;
 
       setDatePreset(activeDatePreset);
-      fetchRequestsData();
+      fetchRequestsData().then(() => {
+        const params = new URLSearchParams(window.location.search);
+        const mrParam = (params.get("mr") || "").trim();
+        if (mrParam) {
+          setTimeout(() => {
+            if (typeof openMrDetails === "function") {
+              openMrDetails(mrParam);
+            }
+          }, 300);
+        }
+      });
     });
 
     function triggerRefresh() {
@@ -2462,7 +2478,8 @@
         branch: activeWarehouseName || localStorage.getItem("erp_user_branch") || "",
         branch_code: activeBranchCode || "",
         lang: currentLang || "ar",
-        page: window.location.pathname
+        page: window.location.pathname,
+        mr_url: `${window.location.origin}${window.location.pathname}`
       };
     }
 
