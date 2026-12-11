@@ -1,4 +1,4 @@
-const CACHE_NAME = 'almoosa-retail-v1';
+const CACHE_NAME = 'almoosa-retail-v9';
 const APP_SHELL_FILES = [
   './',
   './index.html',
@@ -106,8 +106,8 @@ self.addEventListener('fetch', (event) => {
         return networkResponse;
       })
       .catch(() => {
-        return caches.match(req).then((cached) => {
-          return cached || caches.match('./index.html');
+        return caches.match(req, { ignoreSearch: true }).then((cached) => {
+          return cached || caches.match('./index.html', { ignoreSearch: true });
         });
       })
   );
@@ -125,22 +125,33 @@ self.addEventListener('push', (event) => {
   if (event.data) {
     try {
       const parsed = event.data.json();
-      payload = { ...payload, ...parsed };
-    } catch (e) {
-      const rawText = event.data.text();
-      if (rawText) {
-        payload.body = rawText;
+      if (parsed && typeof parsed === 'object') {
+        payload = { ...payload, ...parsed };
       }
+    } catch (e) {
+      try {
+        const rawText = event.data.text();
+        if (rawText) {
+          payload.body = rawText;
+        }
+      } catch (e2) {}
     }
   }
 
-  const targetUrl = new URL(payload.url || './material-requests.html', self.location.origin).href;
+  let targetUrl;
+  try {
+    targetUrl = new URL(payload.url || './material-requests.html', self.location.origin).href;
+  } catch (e) {
+    targetUrl = new URL('./material-requests.html', self.location.origin).href;
+  }
+
+  const safeTitle = String(payload.title || 'Almoosa Retail Hub');
+  const safeBody = String(payload.body || 'لديك تحديث جديد في النظام');
+  const safeTag = String(payload.tag || 'almoosa-push-notification');
 
   const options = {
-    body: payload.body,
-    icon: payload.icon || './icon-192.png',
-    badge: payload.badge || './icon-192.png',
-    tag: payload.tag || 'almoosa-push-notification',
+    body: safeBody,
+    tag: safeTag,
     renotify: true,
     dir: 'auto',
     data: {
@@ -148,9 +159,12 @@ self.addEventListener('push', (event) => {
     }
   };
 
+  if (payload.icon) options.icon = payload.icon;
+  if (payload.badge) options.badge = payload.badge;
+
   event.waitUntil(
     Promise.all([
-      self.registration.showNotification(payload.title, options),
+      self.registration.showNotification(safeTitle, options),
       clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
         for (const client of clientList) {
           try {
