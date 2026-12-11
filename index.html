@@ -411,11 +411,11 @@
                                 <i class="fa-solid fa-truck-field w-4 text-center text-purple-300 text-xs"></i>
                                 <span data-i18n="salesBySupplierMenu">المبيعات حسب المورد</span>
                             </button>
-<button type="button" onclick="closeMobileSidebar(); handleProtectedNav('./sales-by-model.html');" class="w-full flex items-center gap-3 ps-5 pe-3 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition text-start text-[13px] font-semibold">
-    <i class="fa-solid fa-shirt w-4 text-center text-pink-300 text-xs"></i>
-    <span data-i18n="salesByModelMenu">المبيعات حسب الموديل</span>
-</button>
 
+                            <button type="button" onclick="closeMobileSidebar(); handleProtectedNav('./sales-by-model.html');" class="w-full flex items-center gap-3 ps-5 pe-3 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 hover:text-white transition text-start text-[13px] font-semibold">
+                                <i class="fa-solid fa-shirt w-4 text-center text-pink-300 text-xs"></i>
+                                <span data-i18n="salesByModelMenu">المبيعات حسب الموديل</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -545,7 +545,7 @@
                             </div>
                         </div>
 
-                        <!-- مؤشر المسار الزمني للشهر والمطلوب تحقيقه حتى اليوم (Month Days Trajectory & Expected Target) -->
+                        <!-- مؤشر المسار الزمني للشهر والمطلوب تحقيقه حتى اليوم -->
                         <div id="target-pace-box" class="bg-white border border-slate-200/90 rounded-xl p-3.5 shadow-2xs space-y-2.5">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                                 <div class="flex items-center gap-2.5 min-w-0">
@@ -735,6 +735,8 @@
         const API_KEY = "6f039a5a6130b79";
         const API_SECRET = "9e6d920a8fda252";
         const TARGET_DOCTYPE = "Monthly Branch Target";
+        const PUSH_SUBSCRIBE_ENDPOINT = `${SERVER_URL}/api/method/save_push_subscription`;
+
         const authHeaders = {
             "Authorization": `token ${API_KEY}:${API_SECRET}`,
             "Content-Type": "application/json",
@@ -742,22 +744,22 @@
         };
 
         const BRANCH_MAP = {
-            "001": { code: "001", name: "001 - Almoosa Outlet Unaizah", target: 180000 },
-            "002": { code: "002", name: "002 - Almoosa Unaizah Men", target: 165000 },
-            "004": { code: "004", name: "004 - Almousa - Alrass", target: 140000 },
-            "005": { code: "005", name: "005 - Jeddah - Colins", target: 210000 },
-            "006": { code: "006", name: "006 - Almousa Hufuf", target: 155000 },
-            "007": { code: "007", name: "007 - Almousa Buraidah Al Khubaib", target: 175000 },
-            "011": { code: "011", name: "011 - Almousa Hail", target: 150000 },
-            "015": { code: "015", name: "015 - Jeddah - Almoosa Almahmal", target: 195000 },
-            "019": { code: "019", name: "019 - Geel Alnaka", target: 160000 },
-            "028": { code: "028", name: "028 - Buraidah North", target: 170000 },
-            "031": { code: "031", name: "031 - Al Mousa Tabuk", target: 165000 },
-            "032": { code: "032", name: "032 - ONLINE POS", target: 250000 },
-            "034": { code: "034", name: "034 - Lacaly Jeddah", target: 220000 },
-            "035": { code: "035", name: "035 - Lacaly Hail", target: 155000 },
-            "036": { code: "036", name: "036 - Lacaly Dareen Mall", target: 205000 },
-            "037": { code: "037", name: "037 - Lacaly AlMahmal", target: 185000 }
+            "001": { code: "001", name: "001 - Almoosa Outlet Unaizah", warehouse: "001 - Unaizah - Almoosa - MAATC", target: 180000 },
+            "002": { code: "002", name: "002 - Almoosa Unaizah Men", warehouse: "002 - Unaizah - Almoosa - MAATC", target: 165000 },
+            "004": { code: "004", name: "004 - Almousa - Alrass", warehouse: "004 - Alras - Almoosa - MAATC", target: 140000 },
+            "005": { code: "005", name: "005 - Jeddah - Colins", warehouse: "005 - Jeddah- Colins - MAATC", target: 210000 },
+            "006": { code: "006", name: "006 - Almousa Hufuf", warehouse: "006 - Alhfof - Almoosa - MAATC", target: 155000 },
+            "007": { code: "007", name: "007 - Almousa Buraidah Al Khubaib", warehouse: "007 - Buridah - Almoosa - MAATC", target: 175000 },
+            "011": { code: "011", name: "011 - Almousa Hail", warehouse: "011 - Hail - Almoosa - MAATC", target: 150000 },
+            "015": { code: "015", name: "015 - Jeddah - Almoosa Almahmal", warehouse: "015 - Jeddah- Almoosa Almahmal - MAATC", target: 195000 },
+            "019": { code: "019", name: "019 - Geel Alnaka", warehouse: "019 - Geel Alnaka - MAATC", target: 160000 },
+            "028": { code: "028", name: "028 - Buraidah North", warehouse: "028 - North of Buridah Almoosa - MAATC", target: 170000 },
+            "031": { code: "031", name: "031 - Al Mousa Tabuk", warehouse: "031 - Al Mousa Tabuk - MAATC", target: 165000 },
+            "032": { code: "032", name: "032 - ONLINE POS", warehouse: "032 - ONLINE POS - MAATC", target: 250000 },
+            "034": { code: "034", name: "034 - Lacaly Jeddah", warehouse: "034 - Lacaly Jeddah - MAATC", target: 220000 },
+            "035": { code: "035", name: "035 - Lacaly Hail", warehouse: "035 - Lacaly Hail - MAATC", target: 155000 },
+            "036": { code: "036", name: "036 - Lacaly Dareen Mall", warehouse: "036 - Lacaly Dareen Mall - MAATC", target: 205000 },
+            "037": { code: "037", name: "037 - Lacaly AlMahmal", warehouse: "037 - Lacaly AlMahmal - MAATC", target: 185000 }
         };
 
         const translations = {
@@ -785,6 +787,7 @@
                 branchDailySalesMenu: "مبيعات الفرع اليومية",
                 salesByGroupMenu: "المبيعات حسب المجموعة",
                 salesBySupplierMenu: "المبيعات حسب المورد",
+                salesByModelMenu: "المبيعات حسب الموديل",
                 branchPerformanceTitle: "مبيعات وتارجت الفرع",
                 loadingSales: "جاري جلب البيانات...",
                 syncedSales: "تم التحديث للفرع المسجل",
@@ -869,6 +872,7 @@
                 branchDailySalesMenu: "Branch Daily Sales",
                 salesByGroupMenu: "Sales by Group",
                 salesBySupplierMenu: "Sales by Supplier",
+                salesByModelMenu: "Sales by Model",
                 branchPerformanceTitle: "Branch Sales & Target",
                 loadingSales: "Loading branch data...",
                 syncedSales: "Synced for active branch",
@@ -953,6 +957,7 @@
                 branchDailySalesMenu: "शाखा की दैनिक बिक्री",
                 salesByGroupMenu: "ग्रुप के अनुसार बिक्री",
                 salesBySupplierMenu: "सप्लायर के अनुसार बिक्री",
+                salesByModelMenu: "मॉडल के अनुसार बिक्री",
                 branchPerformanceTitle: "शाखा बिक्री और लक्ष्य",
                 loadingSales: "डेटा लोड हो रहा है...",
                 syncedSales: "शाखा डेटा अपडेट हुआ",
@@ -974,6 +979,7 @@
                 expectedByTodayLabel: "आज तक अपेक्षित",
                 shouldAchieveByNowLabel: "अब तक अपेक्षित लक्ष्य:",
                 actualVsExpectedLabel: "वास्तविक बनाम अपेक्षित गति:",
+                projectedTargetPctLabel: "अनुमानित लक्ष्य %:",
                 dayOfMonthWord: "दिन",
                 paceAheadLabel: "लक्ष्य से आगे",
                 paceBehindLabel: "लक्ष्य से पीछे",
@@ -1036,6 +1042,7 @@
                 branchDailySalesMenu: "برانچ کی یومیہ سیلز",
                 salesByGroupMenu: "گروپ کے مطابق سیلز",
                 salesBySupplierMenu: "سپلائر کے مطابق سیلز",
+                salesByModelMenu: "ماڈل کے مطابق سیلز",
                 branchPerformanceTitle: "برانچ سیلز اور ٹارگٹ",
                 loadingSales: "ڈیٹا لوڈ ہو رہا ہے...",
                 syncedSales: "برانچ ڈیٹا اپڈیٹ ہو گیا",
@@ -1057,6 +1064,7 @@
                 expectedByTodayLabel: "آج تک متوقع",
                 shouldAchieveByNowLabel: "گزشتہ ایام کے مطابق مطلوبہ:",
                 actualVsExpectedLabel: "حقیقی کارکردگی بمقابلہ رفتار:",
+                projectedTargetPctLabel: "متوقع ٹارگٹ %:",
                 dayOfMonthWord: "دن",
                 paceAheadLabel: "مقررہ رفتار سے آگے",
                 paceBehindLabel: "مقررہ رفتار سے پیچھے",
@@ -1078,7 +1086,7 @@
                 updatingAppBtn: "اپڈیٹ ہو رہا ہے...",
                 installGuideTitle: "ڈیسک ٹاپ ایپ انسٹال کریں",
                 installGuideIntro: "کمپیوٹر یا موبائل پر ایپ انسٹال کرنے کے لیے:",
-                installGuideDesktopStep: "ایڈریس بار میں انسٹال آئیکن دبائیں یا براؤزر مینو (⋮) سے Install App منتخب کریں۔",
+                installGuideDesktopStep: "ایڈریس بار میں انسٹال آइकن دبائیں یا براؤزر مینو (⋮) سے Install App منتخب کریں۔",
                 installGuideMobileStep: "براؤزر مینو سے Add to Home Screen منتخب کریں۔",
                 logout: "لاگ آؤٹ",
                 loginBtn: "لاگ ان",
@@ -1115,6 +1123,47 @@
                 month: { total: 0, count: 0, qty: 0, groups: {}, dailyTotals: {} }
             }
         };
+
+        // مزامنة اشتراك Web Push مع الفرع الحالي أو تعطيله عند تسجيل الخروج
+        async function syncPushSubscriptionSession({ email = "", fullname = "", branch = "", branchCode = "", isActive = 1 }) {
+            try {
+                if (!("serviceWorker" in navigator) || !("PushManager" in window)) return false;
+
+                const registration = await navigator.serviceWorker.ready;
+                const subscription = await registration.pushManager.getSubscription();
+                if (!subscription) return false;
+
+                const subObj = typeof subscription.toJSON === "function" ? subscription.toJSON() : subscription;
+                const metaObj = {
+                    email: (email || "").trim(),
+                    fullname: (fullname || "").trim(),
+                    branch: (branch || "").trim(),
+                    branch_code: (branchCode || "").trim(),
+                    lang: currentLang || "ar",
+                    is_active: isActive ? 1 : 0,
+                    page: window.location.pathname
+                };
+
+                const params = new URLSearchParams();
+                params.set("subscription", JSON.stringify(subObj || {}));
+                params.set("meta", JSON.stringify(metaObj));
+
+                const res = await fetch(PUSH_SUBSCRIBE_ENDPOINT, {
+                    method: "POST",
+                    headers: {
+                        "Authorization": authHeaders["Authorization"],
+                        "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+                        "Accept": "application/json"
+                    },
+                    body: params.toString()
+                });
+
+                return res.ok;
+            } catch (err) {
+                console.warn("[PushSync] Failed to sync push subscription:", err);
+                return false;
+            }
+        }
 
         function isDesktopScreen() {
             return window.innerWidth >= 1024;
@@ -1211,7 +1260,7 @@
         }
 
         function getBranchInfo(email) {
-            if (!email) return { code: "001", name: "001 - Almoosa Outlet Unaizah", target: 180000 };
+            if (!email) return { code: "001", name: "001 - Almoosa Outlet Unaizah", warehouse: "001 - Unaizah - Almoosa - MAATC", target: 180000 };
             const clean = email.trim().toLowerCase();
 
             for (const code in BRANCH_MAP) {
@@ -1223,7 +1272,7 @@
             if (BRANCH_MAP[prefix3]) {
                 return BRANCH_MAP[prefix3];
             }
-            return { code: "001", name: email, target: 170000 };
+            return { code: "001", name: email, warehouse: email, target: 170000 };
         }
 
         function getShortBranchCode(branchName) {
@@ -1613,21 +1662,13 @@
                 if (daysBadgeEl) daysBadgeEl.innerText = `${remainingDays} ${t('daysLeftUnit')}`;
             }
 
-            // 1) المطلوب تحقيقه حتى اليوم بناءً على نسبة مرور أيام الشهر
             const elapsedRatio = daysInMonth > 0 ? (currentDayOfMonth / daysInMonth) : 0;
             const expectedPct = elapsedRatio * 100;
             const expectedToDate = targetVal * elapsedRatio;
-
-            // 2) نسبة المحقق من المتوقع بالنسبة لعدد الأيام
             const actualVsExpectedPct = expectedToDate > 0 ? (month.total / expectedToDate) * 100 : 0;
-
-            // 3) المتوقع = (ما تم تحقيقه / عدد أيام التحقيق) * عدد أيام الشهر
             const elapsedDays = Math.max(1, currentDayOfMonth);
             const projectedMonthEnd = (month.total / elapsedDays) * daysInMonth;
-
-            // 4) نسبة التحقيق المتوقعة = المتوقع / التارجت
             const projectedTargetPct = targetVal > 0 ? (projectedMonthEnd / targetVal) * 100 : 0;
-
             const isGreen = actualVsExpectedPct >= 80;
 
             const paceBox = document.getElementById('target-pace-box');
@@ -2011,7 +2052,16 @@
                     const branchObj = getBranchInfo(email);
                     localStorage.setItem('erp_user_email', email);
                     localStorage.setItem('erp_user_fullname', fullName);
-                    localStorage.setItem('erp_user_branch', branchObj.name);
+                    localStorage.setItem('erp_user_branch', branchObj.warehouse || branchObj.name);
+
+                    // تحديث سجل اشتراك الإشعارات فوراً ليطابق الفرع الذي سجل دخول الآن
+                    await syncPushSubscriptionSession({
+                        email: email,
+                        fullname: fullName,
+                        branch: branchObj.warehouse || branchObj.name,
+                        branchCode: branchObj.code,
+                        isActive: 1
+                    });
 
                     updateUserUI(fullName, email);
                     const nextUrl = pendingRedirectUrl;
@@ -2034,7 +2084,19 @@
             }
         }
 
-        function handleLogout() {
+        async function handleLogout() {
+            const prevEmail = localStorage.getItem('erp_user_email') || "";
+            const prevFullname = localStorage.getItem('erp_user_fullname') || "";
+
+            // تعطيل اشتراك الإشعارات لهذا الجهاز عند تسجيل الخروج
+            await syncPushSubscriptionSession({
+                email: prevEmail,
+                fullname: prevFullname,
+                branch: "",
+                branchCode: "",
+                isActive: 0
+            });
+
             localStorage.removeItem('erp_user_email');
             localStorage.removeItem('erp_user_fullname');
             localStorage.removeItem('erp_user_branch');
@@ -2052,11 +2114,31 @@
             const savedFullName = localStorage.getItem('erp_user_fullname');
             if (savedEmail) {
                 isAuthenticated = true;
+                const branchObj = getBranchInfo(savedEmail);
                 updateUserUI(savedFullName || savedEmail, savedEmail);
+
+                // تأكيد مزامنة الفرع الحالي في قاعدة البيانات عند فتح التطبيق
+                syncPushSubscriptionSession({
+                    email: savedEmail,
+                    fullname: savedFullName || savedEmail,
+                    branch: branchObj.warehouse || branchObj.name,
+                    branchCode: branchObj.code,
+                    isActive: 1
+                });
+
                 loadAuthenticatedBranchDashboard();
             } else {
                 isAuthenticated = false;
                 updateUserUI(null, null);
+
+                // التأكد من عدم إرسال إشعارات للجهاز إذا لم يكن هناك مستخدم مسجل دخول
+                syncPushSubscriptionSession({
+                    email: "",
+                    fullname: "",
+                    branch: "",
+                    branchCode: "",
+                    isActive: 0
+                });
             }
         }
 
@@ -2156,11 +2238,11 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             initSidebarResponsiveState();
-            checkSavedSession();
-            applyLanguage();
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
             }
+            checkSavedSession();
+            applyLanguage();
         });
     </script>
 </body>
