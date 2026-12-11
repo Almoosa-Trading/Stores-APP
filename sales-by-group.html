@@ -1949,6 +1949,7 @@
         status_loading: "جاري تحضير بيانات مبيعات الفرع...",
         status_no_data: "لا توجد مبيعات مجموعات مسجلة لهذا الفرع في الفترة المحددة",
         status_no_models: "لا توجد مبيعات موديلات مطابقة للبحث أو الفلاتر المحددة",
+        status_no_branch: "تعذر تحديد فرع المستخدم المسجل دخوله",
         chip_today: "اليوم",
         chip_yesterday: "أمس",
         chip_week: "هذا الأسبوع",
@@ -2022,6 +2023,7 @@
         status_loading: "Loading branch group & model sales...",
         status_no_data: "No group sales found for this branch in the selected range",
         status_no_models: "No model sales match the current search or filters",
+        status_no_branch: "Unable to determine logged-in user branch",
         chip_today: "Today",
         chip_yesterday: "Yesterday",
         chip_week: "This Week",
@@ -2095,6 +2097,7 @@
         status_loading: "शाखा ग्रुप और मॉडल डेटा लोड हो रहा है...",
         status_no_data: "चयनित अवधि में इस शाखा की कोई ग्रुप बिक्री नहीं मिली",
         status_no_models: "चयनित फ़िल्टर या खोज से कोई मॉडल बिक्री नहीं मिली",
+        status_no_branch: "लॉग-इन उपयोगकर्ता की शाखा निर्धारित करने में असमर्थ",
         chip_today: "आज",
         chip_yesterday: "कल",
         chip_week: "इस सप्ताह",
@@ -2168,6 +2171,7 @@
         status_loading: "برانچ گروپ اور ماڈل ڈیٹا لوڈ ہو رہا ہے...",
         status_no_data: "منتخب مدت میں اس برانچ کی کوئی گروپ سیلز نہیں ملی",
         status_no_models: "موجودہ تلاش یا فلٹرز سے کوئی ماڈل سیلز نہیں ملی",
+        status_no_branch: "لاگ ان صارف کی برانچ کا تعین نہیں ہو سکا",
         chip_today: "آج",
         chip_yesterday: "گزشتہ روز",
         chip_week: "اس ہفتے",
@@ -2362,31 +2366,41 @@
       return Number(qty || 0).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ' + t('pcs_unit');
     }
 
-    function getLoggedInBranch() {
-  const savedBranch = (localStorage.getItem('erp_user_branch') || '').trim();
-  const email = (localStorage.getItem('erp_user_email') || '').trim();
-
-  // 1) أولوية لـ erp_user_branch المخزن عند تسجيل الدخول
-  if (savedBranch) {
-    const codeMatch = savedBranch.match(/\b(\d{3})\b/) || savedBranch.match(/(\d{3})/);
-    const code = codeMatch ? codeMatch[1] : savedBranch;
-    return {
-      code,
-      name: BRANCH_MAP[code]?.name || savedBranch
-    };
-  }
-
-  // 2) محاولة استخراج كود الفرع من البريد إذا وُجد
-  if (email) {
-    const emailMatch = email.match(/\b(\d{3})\b/) || email.match(/(\d{3})/);
-    if (emailMatch && BRANCH_MAP[emailMatch[1]]) {
-      return BRANCH_MAP[emailMatch[1]];
+    function getDefaultBranchCode(email) {
+      const savedBranch = (localStorage.getItem('erp_user_branch') || '').trim();
+      if (savedBranch) {
+        const matchedCode = Object.keys(BRANCH_MAP).find(code => savedBranch.includes(code));
+        if (matchedCode) return matchedCode;
+      }
+      if (email) {
+        const clean = email.trim().toLowerCase();
+        for (const code in BRANCH_MAP) {
+          if (clean.startsWith(code) || clean.includes(code)) {
+            return code;
+          }
+        }
+        const potentialCode = clean.substring(0, 3);
+        if (BRANCH_MAP[potentialCode]) {
+          return potentialCode;
+        }
+      }
+      return "019";
     }
-  }
 
-  // 3) إذا لم يتوفر فرع للمستخدم، لا تفرض 001 بصمت دون تنبيه
-  return { code: '', name: '-' };
-}
+    function getLoggedInBranch() {
+      const activeOverride = (localStorage.getItem('almoosa_selected_branch') || '').trim();
+      if (activeOverride && BRANCH_MAP[activeOverride]) {
+        return BRANCH_MAP[activeOverride];
+      }
+      const email = (localStorage.getItem('erp_user_email') || '').trim();
+      const code = getDefaultBranchCode(email);
+      if (BRANCH_MAP[code]) {
+        return BRANCH_MAP[code];
+      }
+      const savedBranch = (localStorage.getItem('erp_user_branch') || '').trim();
+      if (savedBranch) return { code, name: savedBranch };
+      return { code: "019", name: "019 - Geel Alnaka" };
+    }
 
     function updateBranchLabels() {
       const branch = getLoggedInBranch();
@@ -2444,6 +2458,12 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      const email = localStorage.getItem('erp_user_email');
+      if (!email) {
+        window.location.href = './index.html';
+        return;
+      }
+
       isDesktopSidebarOpen = loadSavedSidebarOpen();
       isMobileSidebarOpen = false;
       applySidebarState();
@@ -2957,9 +2977,9 @@
     }
 
     function matchesBranchRecord(inv, branchCode) {
-      const codeLower = String(branchCode || '').trim().toLowerCase();
+      const codeLower = String(branchCode || "").trim().toLowerCase();
       if (!codeLower) return true;
-      const candidates = [
+      const fieldsToCheck = [
         inv.cost_center,
         inv.set_warehouse,
         inv.pos_profile,
@@ -2970,18 +2990,18 @@
         inv.warehouse,
         inv.name
       ];
-      return candidates.some(v => v && String(v).toLowerCase().includes(codeLower));
+      return fieldsToCheck.some(val => val && String(val).toLowerCase().includes(codeLower));
     }
 
     async function fetchBranchHeadersForDoctype(doctype, fromDate, toDate, branchCode) {
       const baseFilters = [
-        ['docstatus', '=', 1],
-        ['posting_date', '>=', fromDate],
-        ['posting_date', '<=', toDate]
+        ["docstatus", "=", 1],
+        ["posting_date", ">=", fromDate],
+        ["posting_date", "<=", toDate]
       ];
-      const headerFields = ['*'];
+      const headerFields = ["*"];
       const variants = getBranchSearchVariants(branchCode);
-      const branchFields = ['cost_center', 'set_warehouse', 'pos_profile', 'branch', 'custom_branch'];
+      const branchFields = ["cost_center", "set_warehouse", "pos_profile", "branch", "custom_branch"];
 
       const foundMap = {};
       const queries = [];
@@ -2991,7 +3011,7 @@
           queries.push(
             frappeGetList(
               doctype,
-              [...baseFilters, [field, 'like', `%${variant}%`]],
+              [...baseFilters, [field, "like", `%${variant}%`]],
               headerFields
             ).catch(() => [])
           );
@@ -3009,17 +3029,18 @@
         }
       });
 
+      // Fallback scan with high limit in case custom branch field name differs
       if (Object.keys(foundMap).length === 0) {
         try {
           const res = await fetch(`${CONFIG.serverUrl}/api/method/frappe.client.get_list`, {
-            method: 'POST',
+            method: "POST",
             headers: {
-              'Authorization': `token ${CONFIG.apiKey}:${CONFIG.apiSecret}`,
-              'Content-Type': 'application/json',
-              'Accept': 'application/json'
+              "Authorization": `token ${CONFIG.apiKey}:${CONFIG.apiSecret}`,
+              "Content-Type": "application/json",
+              "Accept": "application/json"
             },
             body: JSON.stringify({
-              doctype,
+              doctype: doctype,
               filters: baseFilters,
               fields: headerFields,
               limit_page_length: 5000
@@ -3053,8 +3074,8 @@
         try {
           const items = await frappeGetList(
             itemDoctype,
-            [['parent', 'in', chunk]],
-            ['*'],
+            [["parent", "in", chunk]],
+            ["*"],
             doctype
           );
           allItems.push(...items);
@@ -3062,11 +3083,11 @@
           const detailPromises = chunk.map(async (invName) => {
             try {
               const r = await fetch(`${CONFIG.serverUrl}/api/method/frappe.client.get`, {
-                method: 'POST',
+                method: "POST",
                 headers: {
-                  'Authorization': `token ${CONFIG.apiKey}:${CONFIG.apiSecret}`,
-                  'Content-Type': 'application/json',
-                  'Accept': 'application/json'
+                  "Authorization": `token ${CONFIG.apiKey}:${CONFIG.apiSecret}`,
+                  "Content-Type": "application/json",
+                  "Accept": "application/json"
                 },
                 body: JSON.stringify({ doctype, name: invName })
               });
@@ -3104,9 +3125,9 @@
       for (const chunk of chunks) {
         try {
           const items = await frappeGetList(
-            'Item',
-            [['name', 'in', chunk]],
-            ['*']
+            "Item",
+            [["name", "in", chunk]],
+            ["*"]
           );
           items.forEach(it => {
             metaMap[it.name] = it;
@@ -3116,47 +3137,79 @@
       return metaMap;
     }
 
+    function isSystemStaffRecord(inv, line = null) {
+      const candidates = [
+        line?.custom_sales_person,
+        line?.sales_person,
+        line?.custom_salesman,
+        line?.salesman,
+        line?.custom_seller,
+        line?.custom_employee,
+        line?.employee,
+        inv?.custom_sales_person,
+        inv?.sales_person,
+        inv?.custom_salesman,
+        inv?.salesman,
+        inv?.custom_seller,
+        inv?.custom_employee,
+        inv?.sales_partner,
+        inv?.owner
+      ];
+      const seller = candidates.find(v => v && String(v).trim() !== "");
+      if (!seller) return false;
+      const lower = String(seller).trim().toLowerCase();
+      return lower.includes("specialist") || lower.includes("api") || lower.includes("admin");
+    }
+
     async function loadGroupSalesData() {
       if (!currentQueryFrom || !currentQueryTo) return;
       updateBranchLabels();
 
       const branch = getLoggedInBranch();
-      const treeContainer = document.getElementById('treeContainer');
-      const tbody = document.getElementById('groupTableBody');
-      const modelCardsContainer = document.getElementById('modelCardsContainer');
-      const modelTableBody = document.getElementById('modelTableBody');
-      const statusText = document.getElementById('syncStatusText');
+      const treeContainer = document.getElementById("treeContainer");
+      const tbody = document.getElementById("groupTableBody");
+      const modelCardsContainer = document.getElementById("modelCardsContainer");
+      const modelTableBody = document.getElementById("modelTableBody");
+      const statusText = document.getElementById("syncStatusText");
+
+      if (!branch.code) {
+        if (treeContainer) treeContainer.innerHTML = `<div class="status-msg">${t("status_no_branch")}</div>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:24px;">${t("status_no_branch")}</td></tr>`;
+        if (statusText) statusText.textContent = t("status_no_branch");
+        return;
+      }
 
       if (treeContainer) {
-        treeContainer.innerHTML = `<div class="status-msg">${t('status_loading')}</div>`;
+        treeContainer.innerHTML = `<div class="status-msg">${t("status_loading")}</div>`;
       }
       if (tbody) {
-        tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:24px;">${t('status_loading')}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:24px;">${t("status_loading")}</td></tr>`;
       }
-      const grpModelCards = document.getElementById('groupSectionModelCardsContainer');
-      const grpModelTbody = document.getElementById('groupSectionModelTableBody');
+      const grpModelCards = document.getElementById("groupSectionModelCardsContainer");
+      const grpModelTbody = document.getElementById("groupSectionModelTableBody");
       if (grpModelCards) {
-        grpModelCards.innerHTML = `<div class="status-msg">${t('status_loading')}</div>`;
+        grpModelCards.innerHTML = `<div class="status-msg">${t("status_loading")}</div>`;
       }
       if (grpModelTbody) {
-        grpModelTbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px;">${t('status_loading')}</td></tr>`;
+        grpModelTbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px;">${t("status_loading")}</td></tr>`;
       }
       if (modelCardsContainer) {
-        modelCardsContainer.innerHTML = `<div class="status-msg">${t('status_loading')}</div>`;
+        modelCardsContainer.innerHTML = `<div class="status-msg">${t("status_loading")}</div>`;
       }
       if (modelTableBody) {
-        modelTableBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px;">${t('status_loading')}</td></tr>`;
+        modelTableBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px;">${t("status_loading")}</td></tr>`;
       }
       if (statusText) {
-        statusText.textContent = t('status_loading');
+        statusText.textContent = t("status_loading");
       }
 
       rawGroupRows = [];
 
       try {
+        // Fetch both POS Invoice & Sales Invoice identically to sales-analytics.html
         const [posInvs, salesInvs] = await Promise.all([
-          fetchBranchInvoicesWithItems('POS Invoice', currentQueryFrom, currentQueryTo, branch.code).catch(() => []),
-          fetchBranchInvoicesWithItems('Sales Invoice', currentQueryFrom, currentQueryTo, branch.code).catch(() => [])
+          fetchBranchInvoicesWithItems("POS Invoice", currentQueryFrom, currentQueryTo, branch.code).catch(() => []),
+          fetchBranchInvoicesWithItems("Sales Invoice", currentQueryFrom, currentQueryTo, branch.code).catch(() => [])
         ]);
 
         const invoices = [...posInvs, ...salesInvs];
@@ -3172,30 +3225,35 @@
 
         invoices.forEach(inv => {
           const lines = inv.items || [];
-          const invNet = parseFloat(inv.net_total || inv.total || 0);
-          const invGrand = parseFloat(inv.grand_total || inv.rounded_total || 0);
+          const invNet = Number(inv.net_total || inv.total || 0);
+          const invGrand = Number(inv.grand_total || inv.rounded_total || 0);
           const vatMultiplier = (invNet !== 0 && invGrand !== 0) ? (invGrand / invNet) : 1;
 
           if (!lines.length) {
-            if (invGrand !== 0 || Number(inv.total_qty || 0) !== 0) {
+            if (isSystemStaffRecord(inv, null)) return;
+            const fallbackGrand = Number(inv.grand_total || inv.total || 0);
+            const fallbackQty = Number(inv.total_qty || 0);
+            if (fallbackGrand !== 0 || fallbackQty !== 0) {
               flattened.push({
-                itemGroup: formatItemGroupShort(''),
-                rawItemGroup: '',
-                modelName: t('label_unspecified_model'),
-                itemCode: '',
-                supplier: t('label_unspecified_supplier'),
-                genderRaw: '',
-                dcsCode: '',
-                sales: isNaN(invGrand) ? 0 : invGrand,
-                qty: Number(inv.total_qty || 0)
+                itemGroup: formatItemGroupShort(""),
+                rawItemGroup: "",
+                modelName: t("label_unspecified_model"),
+                itemCode: "",
+                supplier: t("label_unspecified_supplier"),
+                genderRaw: "",
+                dcsCode: "",
+                sales: isNaN(fallbackGrand) ? 0 : fallbackGrand,
+                qty: isNaN(fallbackQty) ? 0 : fallbackQty
               });
             }
             return;
           }
 
           lines.forEach(line => {
+            if (isSystemStaffRecord(inv, line)) return;
+
             const meta = itemMetaMap[line.item_code] || {};
-            const rawGrp = line.item_group || meta.item_group || '';
+            const rawGrp = line.item_group || line.group_name || meta.item_group || "";
             const supplierName = (
               line.supplier ||
               line.custom_supplier ||
@@ -3203,23 +3261,24 @@
               meta.supplier ||
               meta.custom_supplier ||
               meta.brand ||
-              t('label_unspecified_supplier')
+              t("label_unspecified_supplier")
             ).trim();
 
             if (isNonSaleable(supplierName, rawGrp)) return;
 
-            const rawAmt = parseFloat(line.net_amount ?? line.amount ?? 0);
-            const itemGrandTotal = (isNaN(rawAmt) ? 0 : rawAmt) * vatMultiplier;
-            const qty = parseFloat(line.qty || 0);
-            const genderRaw = line.gender || line.custom_gender || meta.gender || meta.custom_gender || '';
-            const dcsCode = line.dcs_code || meta.dcs_code || meta.custom_dcs_code || '';
+            // Exact same VAT-inclusive calculation as sales-analytics.html
+            const rawAmount = Number(line.net_amount ?? line.amount ?? 0);
+            const itemGrandTotal = rawAmount * vatMultiplier;
+            const qty = Number(line.qty || 0);
+            const genderRaw = line.gender || line.custom_gender || meta.gender || meta.custom_gender || "";
+            const dcsCode = line.dcs_code || meta.dcs_code || meta.custom_dcs_code || "";
             const modelName = extractModelName(line, meta);
 
             flattened.push({
               itemGroup: formatItemGroupShort(rawGrp),
               rawItemGroup: rawGrp,
               modelName,
-              itemCode: line.item_code || meta.name || '',
+              itemCode: line.item_code || meta.name || "",
               supplier: supplierName,
               genderRaw,
               dcsCode,
@@ -3231,13 +3290,15 @@
 
         rawGroupRows = flattened;
 
+        // Exact same fallback endpoint as sales-analytics.html (get_branch_sales_summary)
         if (rawGroupRows.length === 0) {
           try {
-            const res = await fetch(`${CONFIG.serverUrl}/api/method/get_supplier_sales_summary`, {
-              method: 'POST',
+            const fallbackRes = await fetch(`${CONFIG.serverUrl}/api/method/get_branch_sales_summary`, {
+              method: "POST",
               headers: {
-                'Authorization': `token ${CONFIG.apiKey}:${CONFIG.apiSecret}`,
-                'Content-Type': 'application/json'
+                "Authorization": `token ${CONFIG.apiKey}:${CONFIG.apiSecret}`,
+                "Content-Type": "application/json",
+                "Accept": "application/json"
               },
               body: JSON.stringify({
                 from_date: currentQueryFrom,
@@ -3246,46 +3307,36 @@
               })
             });
 
-            if (res.ok) {
-              const jsonRes = await res.json();
-              const rows = jsonRes.message?.data || jsonRes.message || [];
-              if (Array.isArray(rows) && rows.length > 0) {
-                const codeLower = String(branch.code).toLowerCase();
-                const branchOnlyRows = rows.filter(r => {
-                  const bVal = String(r.branch || r.branch_code || r.warehouse || r.cost_center || '').toLowerCase();
-                  return !bVal || bVal.includes(codeLower);
-                });
+            if (fallbackRes.ok) {
+              const fbJson = await fallbackRes.json();
+              const fbMsg = fbJson.message || { pos: [], sales: [] };
+              const fbInvoices = [...(fbMsg.pos || []), ...(fbMsg.sales || [])];
 
-                rawGroupRows = branchOnlyRows
-                  .map(row => {
-                    const sales = parseFloat(row.total_sales || row.Total_Sales || row.sales || row.amount || 0);
-                    const qty = parseFloat(row.total_qty || row.Total_Qty || row.qty || 0);
-                    const rawGroup = row.item_group || row.group || '';
-                    const supplierName = (row.supplier || row.supplier_name || t('label_unspecified_supplier')).trim();
-                    const modelName = extractModelName(row, row);
-                    return {
-                      itemGroup: formatItemGroupShort(rawGroup),
-                      rawItemGroup: rawGroup,
-                      modelName,
-                      itemCode: row.item_code || '',
-                      supplier: supplierName,
-                      genderRaw: row.gender || row.custom_gender || '',
-                      dcsCode: row.dcs_code || '',
-                      sales: isNaN(sales) ? 0 : sales,
-                      qty: isNaN(qty) ? 0 : qty
-                    };
-                  })
-                  .filter(item => !isNonSaleable(item.supplier, item.rawItemGroup));
-              }
+              fbInvoices.forEach(inv => {
+                if (isSystemStaffRecord(inv, null)) return;
+                const salesVal = Number(inv.grand_total ?? inv.calculated_grand_total ?? inv.total ?? 0);
+                const qtyVal = Number(inv.total_qty || 0);
+                rawGroupRows.push({
+                  itemGroup: formatItemGroupShort("General"),
+                  rawItemGroup: "General",
+                  modelName: t("label_unspecified_model"),
+                  itemCode: "",
+                  supplier: t("label_unspecified_supplier"),
+                  genderRaw: "",
+                  dcsCode: "",
+                  sales: isNaN(salesVal) ? 0 : salesVal,
+                  qty: isNaN(qtyVal) ? 0 : qtyVal
+                });
+              });
             }
           } catch (_) {}
         }
       } catch (err) {
-        console.error('Group & model sales load error:', err);
+        console.error("Group & model sales load error:", err);
       }
 
       if (statusText) {
-        statusText.textContent = t('status_ready');
+        statusText.textContent = t("status_ready");
       }
 
       populateGroupFilter();
