@@ -1,72 +1,242 @@
-const VAPID_PUBLIC_KEY = "BGMYK5qeCci0HGNhchg7lyNGGEZYV_ZR2s3QEYNmR6osN23td-hnPnQh2fC6vOpHhgMOCikKtUBB8TLI5zfVmfQ";
+/**
+ * Almoosa Retail Hub - Web Push Notifications Helper
+ * يتعامل مع تفعيل/إلغاء ومزامنة اشتراكات Web Push مع ERPNext (save_push_subscription)
+ */
+(function (global) {
+    "use strict";
 
-function urlBase64ToUint8Array(base64String) {
-  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const rawData = window.atob(base64);
-  const outputArray = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i);
-  }
-  return outputArray;
-}
+    const DEFAULT_SERVER_URL = "https://87-237-225-155.nip.io";
+    const DEFAULT_SUBSCRIBE_METHOD = "/api/method/save_push_subscription";
+    const DEFAULT_VAPID_METHOD = "/api/method/get_vapid_public_key";
+    const DEFAULT_VAPID_PUBLIC_KEY = ""; // ضع مفتاح VAPID Public Key هنا إذا لم يكن له endpoint في السيرفر
 
-async function subscribePushDevice(userMeta = {}, askPermission = true) {
-  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-    throw new Error("المتصفح لا يدعم Web Push Notifications");
-  }
+    const BRANCH_LOOKUP = {
+        "001": { code: "001", name: "001 - Almoosa Outlet Unaizah", warehouse: "001 - Unaizah - Almoosa - MAATC" },
+        "002": { code: "002", name: "002 - Almoosa Unaizah Men", warehouse: "002 - Unaizah - Almoosa - MAATC" },
+        "004": { code: "004", name: "004 - Almousa - Alrass", warehouse: "004 - Alras - Almoosa - MAATC" },
+        "005": { code: "005", name: "005 - Jeddah - Colins", warehouse: "005 - Jeddah- Colins - MAATC" },
+        "006": { code: "006", name: "006 - Almousa Hufuf", warehouse: "006 - Alhfof - Almoosa - MAATC" },
+        "007": { code: "007", name: "007 - Almousa Buraidah Al Khubaib", warehouse: "007 - Buridah - Almoosa - MAATC" },
+        "011": { code: "011", name: "011 - Almousa Hail", warehouse: "011 - Hail - Almoosa - MAATC" },
+        "015": { code: "015", name: "015 - Jeddah - Almoosa Almahmal", warehouse: "015 - Jeddah- Almoosa Almahmal - MAATC" },
+        "019": { code: "019", name: "019 - Geel Alnaka", warehouse: "019 - Geel Alnaka - MAATC" },
+        "028": { code: "028", name: "028 - Buraidah North", warehouse: "028 - North of Buridah Almoosa - MAATC" },
+        "031": { code: "031", name: "031 - Al Mousa Tabuk", warehouse: "031 - Al Mousa Tabuk - MAATC" },
+        "032": { code: "032", name: "032 - ONLINE POS", warehouse: "032 - ONLINE POS - MAATC" },
+        "034": { code: "034", name: "034 - Lacaly Jeddah", warehouse: "034 - Lacaly Jeddah - MAATC" },
+        "035": { code: "035", name: "035 - Lacaly Hail", warehouse: "035 - Lacaly Hail - MAATC" },
+        "036": { code: "036", name: "036 - Lacaly Dareen Mall", warehouse: "036 - Lacaly Dareen Mall - MAATC" },
+        "037": { code: "037", name: "037 - Lacaly AlMahmal", warehouse: "037 - Lacaly AlMahmal - MAATC" }
+    };
 
-  let permission = Notification.permission;
-  if (permission === "default" && askPermission) {
-    permission = await Notification.requestPermission();
-  }
+    function getServerUrl() {
+        return (typeof global.SERVER_URL === "string" && global.SERVER_URL.trim())
+            ? global.SERVER_URL.trim().replace(/\/+$/, "")
+            : DEFAULT_SERVER_URL;
+    }
 
-  if (permission !== "granted") {
-    throw new Error("صلاحية الإشعارات غير مفعلة");
-  }
+    function getAuthTokenHeader() {
+        if (global.authHeaders && global.authHeaders.Authorization) {
+            return global.authHeaders.Authorization;
+        }
+        if (typeof global.API_KEY === "string" && typeof global.API_SECRET === "string" && global.API_KEY && global.API_SECRET) {
+            return `token ${global.API_KEY}:${global.API_SECRET}`;
+        }
+        return "";
+    }
 
-  const registration = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
-  await navigator.serviceWorker.ready;
+    function extractBranchCode(val) {
+        if (!val) return "";
+        const m = String(val).match(/\d{3}/);
+        return m ? m[0] : "";
+    }
 
-  let subscription = await registration.pushManager.getSubscription();
-  if (!subscription) {
-    subscription = await registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+    function resolveCurrentUserMeta(overrides = {}) {
+        const email = (overrides.email !== undefined ? overrides.email : (localStorage.getItem("erp_user_email") || "")).trim();
+        const fullname = (overrides.fullname !== undefined ? overrides.fullname : (localStorage.getItem("erp_user_fullname") || email)).trim();
+        const savedBranch = (overrides.branch !== undefined ? overrides.branch : (localStorage.getItem("erp_user_branch") || "")).trim();
+
+        let branchCode = (overrides.branch_code || overrides.branchCode || "").trim();
+        if (!branchCode) {
+            branchCode = extractBranchCode(savedBranch) || extractBranchCode(email);
+        }
+
+        const mapped = branchCode ? BRANCH_LOOKUP[branchCode] : null;
+        const branchName = savedBranch || (mapped ? mapped.warehouse : "");
+        const isActive = overrides.is_active !== undefined
+            ? (overrides.is_active ? 1 : 0)
+            : (email ? 1 : 0);
+
+        return {
+            email: isActive ? email : (overrides.email || email || ""),
+            fullname: isActive ? fullname : (overrides.fullname || fullname || ""),
+            branch: isActive ? branchName : "",
+            branch_code: isActive ? branchCode : "",
+            lang: overrides.lang || localStorage.getItem("app_lang") || "ar",
+            is_active: isActive,
+            page: window.location.pathname
+        };
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+        const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+        const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+        const rawData = window.atob(base64);
+        const outputArray = new Uint8Array(rawData.length);
+        for (let i = 0; i < rawData.length; ++i) {
+            outputArray[i] = rawData.charCodeAt(i);
+        }
+        return outputArray;
+    }
+
+    async function fetchVapidPublicKey() {
+        if (typeof global.VAPID_PUBLIC_KEY === "string" && global.VAPID_PUBLIC_KEY.trim()) {
+            return global.VAPID_PUBLIC_KEY.trim();
+        }
+        if (DEFAULT_VAPID_PUBLIC_KEY) {
+            return DEFAULT_VAPID_PUBLIC_KEY;
+        }
+
+        const token = getAuthTokenHeader();
+        const headers = { "Accept": "application/json" };
+        if (token) headers["Authorization"] = token;
+
+        const res = await fetch(`${getServerUrl()}${DEFAULT_VAPID_METHOD}`, {
+            method: "GET",
+            headers
+        });
+        if (!res.ok) {
+            throw new Error(`Failed to load VAPID key (${res.status})`);
+        }
+        const data = await res.json();
+        const key = (data.message && (data.message.public_key || data.message.vapid_public_key || data.message)) || "";
+        if (!key || typeof key !== "string") {
+            throw new Error("Invalid VAPID public key response");
+        }
+        return key.trim();
+    }
+
+    async function sendSubscriptionToServer(subscription, metaOverrides = {}) {
+        if (!subscription) return false;
+
+        const subObj = typeof subscription.toJSON === "function" ? subscription.toJSON() : subscription;
+        const meta = resolveCurrentUserMeta(metaOverrides);
+
+        const params = new URLSearchParams();
+        params.set("subscription", JSON.stringify(subObj || {}));
+        params.set("meta", JSON.stringify(meta));
+
+        const headers = {
+            "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+            "Accept": "application/json"
+        };
+        const token = getAuthTokenHeader();
+        if (token) headers["Authorization"] = token;
+
+        const res = await fetch(`${getServerUrl()}${DEFAULT_SUBSCRIBE_METHOD}`, {
+            method: "POST",
+            headers,
+            body: params.toString()
+        });
+
+        if (!res.ok) {
+            throw new Error(`save_push_subscription failed with status ${res.status}`);
+        }
+        return true;
+    }
+
+    async function syncExistingPushSubscription(metaOverrides = {}) {
+        try {
+            if (!("serviceWorker" in navigator) || !("PushManager" in window)) return false;
+            const reg = await navigator.serviceWorker.ready;
+            const sub = await reg.pushManager.getSubscription();
+            if (!sub) return false;
+            return await sendSubscriptionToServer(sub, metaOverrides);
+        } catch (err) {
+            console.warn("[PushNotifications] syncExistingPushSubscription error:", err);
+            return false;
+        }
+    }
+
+    async function enablePushNotifications(metaOverrides = {}) {
+        if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+            throw new Error("هذا المتصفح لا يدعم إشعارات Push");
+        }
+
+        let permission = Notification.permission;
+        if (permission === "default") {
+            permission = await Notification.requestPermission();
+        }
+        if (permission !== "granted") {
+            throw new Error("تم رفض إذن الإشعارات من المتصفح");
+        }
+
+        const reg = await navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
+        await navigator.serviceWorker.ready;
+
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+            const vapidKey = await fetchVapidPublicKey();
+            sub = await reg.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(vapidKey)
+            });
+        }
+
+        await sendSubscriptionToServer(sub, { ...metaOverrides, is_active: 1 });
+        return sub;
+    }
+
+    async function disablePushNotifications() {
+        try {
+            if (!("serviceWorker" in navigator) || !("PushManager" in window)) return false;
+            const reg = await navigator.serviceWorker.ready;
+            const sub = await reg.pushManager.getSubscription();
+            if (sub) {
+                await sendSubscriptionToServer(sub, {
+                    branch: "",
+                    branch_code: "",
+                    is_active: 0
+                });
+            }
+            return true;
+        } catch (err) {
+            console.warn("[PushNotifications] disablePushNotifications error:", err);
+            return false;
+        }
+    }
+
+    async function getPushSubscriptionStatus() {
+        if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+            return { supported: false, permission: "unsupported", subscribed: false };
+        }
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription();
+        return {
+            supported: true,
+            permission: Notification.permission,
+            subscribed: Boolean(sub)
+        };
+    }
+
+    // مزامنة تلقائية عند فتح أي صفحة تتضمن هذا الملف
+    window.addEventListener("DOMContentLoaded", () => {
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(() => {});
+        }
+        syncExistingPushSubscription();
     });
-  }
 
-  const res = await fetch("/api/method/save_push_subscription", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Frappe-CSRF-Token": window.frappe?.csrf_token || ""
-    },
-    body: JSON.stringify({
-      subscription: subscription.toJSON(),
-      meta: {
-        email: userMeta.email || "",
-        fullname: userMeta.fullname || "",
-        branch: userMeta.branch || "",
-        branch_code: userMeta.branch_code || "",
-        lang: userMeta.lang || "ar",
-        page: window.location.pathname
-      }
-    })
-  });
-
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error("فشل حفظ الاشتراك في السيرفر: " + errText);
-  }
-
-  return await res.json();
-}
-
-// استدعاء صامت لتحديث بيانات الاشتراك إذا كان المستخدم قد فعّل الإشعارات مسبقًا
-async function syncExistingPushSubscription(userMeta = {}) {
-  if (!("Notification" in window) || Notification.permission !== "granted") {
-    return null;
-  }
-  return await subscribePushDevice(userMeta, false);
-}
+    // تصدير الدوال للاستخدام في index.html و material-requests.html
+    global.syncExistingPushSubscription = syncExistingPushSubscription;
+    global.enablePushNotifications = enablePushNotifications;
+    global.disablePushNotifications = disablePushNotifications;
+    global.getPushSubscriptionStatus = getPushSubscriptionStatus;
+    global.AlmoosaPush = {
+        sync: syncExistingPushSubscription,
+        enable: enablePushNotifications,
+        disable: disablePushNotifications,
+        status: getPushSubscriptionStatus,
+        resolveMeta: resolveCurrentUserMeta
+    };
+})(window);
