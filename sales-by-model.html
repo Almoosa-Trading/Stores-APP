@@ -394,9 +394,11 @@
             "001": "001 - Almoosa Outlet Unaizah",
             "002": "002 - Almoosa Unaizah Men",
             "004": "004 - Almousa - Alrass",
+            "005": "005 - Jeddah - Colins",
             "006": "006 - Almousa Hufuf",
             "007": "007 - Almousa Buraidah Al Khubaib",
             "011": "011 - Almousa Hail",
+            "015": "015 - Jeddah - Almoosa Almahmal",
             "019": "019 - Geel Alnaka",
             "028": "028 - Buraidah North",
             "031": "031 - Al Mousa Tabuk",
@@ -990,7 +992,6 @@
 
         function extractColorFromAttributes(attributes, fallbackItemName = "", itemCode = "") {
             if (Array.isArray(attributes)) {
-                // 1) Prioritize exact / dedicated "color name" attribute first
                 const colorNameRow = attributes.find(a => {
                     const attr = String(a.attribute || "").toLowerCase().replace(/[_-]+/g, " ").trim();
                     return attr === "color name" || attr === "colour name" || attr === "اسم اللون" || attr.includes("color name") || attr.includes("colour name");
@@ -999,7 +1000,6 @@
                     return String(colorNameRow.attribute_value).trim();
                 }
 
-                // 2) Fallback to general color attribute if "color name" isn't set on the variant
                 const colorRow = attributes.find(a => {
                     const attr = String(a.attribute || "").toLowerCase();
                     return attr.includes("color") || attr.includes("colour") || attr.includes("لون");
@@ -1038,11 +1038,9 @@
             return `${SERVER_URL}${imgPath.startsWith("/") ? "" : "/"}${imgPath}`;
         }
 
-        // Resolve Suppliers for the model (checks Item Supplier child table + templateDoc + Purchase Receipt fallback)
         async function fetchModelSuppliers(modelCode, variantCodes, templateDoc) {
             const supplierSet = new Set();
 
-            // 1) Check templateDoc.supplier_items if loaded
             if (Array.isArray(templateDoc?.supplier_items)) {
                 templateDoc.supplier_items.forEach(s => {
                     const sup = String(s.supplier || s.supplier_name || "").trim();
@@ -1050,7 +1048,6 @@
                 });
             }
 
-            // 2) Query Item Supplier child table across template + variant codes
             const targetParents = [modelCode, ...variantCodes];
             const chunks = chunkArray(targetParents, 200);
             for (const chunk of chunks) {
@@ -1073,10 +1070,9 @@
                             if (sup) supplierSet.add(sup);
                         });
                     }
-                } catch (e) { /* ignore and fallback */ }
+                } catch (e) { }
             }
 
-            // 3) Fallback: if Item Supplier table is empty, check latest Purchase Receipt Item for this model's variants
             if (supplierSet.size === 0 && variantCodes.length > 0) {
                 try {
                     const prItemRes = await fetch(`${SERVER_URL}/api/method/frappe.client.get_list`, {
@@ -1116,13 +1112,12 @@
                             }
                         }
                     }
-                } catch (e) { /* ignore */ }
+                } catch (e) { }
             }
 
             return Array.from(supplierSet);
         }
 
-        // Fetch all variants belonging to variant_of (Model Number) and group by normalized Color
         async function loadModelColors(modelCode, autoSelectColorKey = null) {
             document.getElementById('model-colors-section').classList.add('hidden');
             document.getElementById('branch-sales-section').classList.add('hidden');
@@ -1152,8 +1147,6 @@
                 }
 
                 const variantCodes = variants.map(v => v.name);
-
-                // Fetch Supplier(s) & Variant Attributes in parallel
                 const suppliersPromise = fetchModelSuppliers(modelCode, variantCodes, templateDoc);
 
                 const attrByItem = {};
@@ -1182,7 +1175,6 @@
 
                 const suppliers = await suppliersPromise;
 
-                // Group variants by Normalized Color Key (merges D BLUE & DK.BLUE, L BLUE & LT.BLUE, etc.)
                 const colorGroups = {};
                 variants.forEach(v => {
                     const attrs = attrByItem[v.name] || [];
@@ -1269,7 +1261,7 @@
                 const sizesPreview = sortedSizes.join(', ');
 
                 return `
-                    <button type="button" data-color-key="${safeKey}" onclick="loadColorSalesAcrossBranches('${safeKey.replace(/'/g, "\'")}')" class="color-card p-3 rounded-2xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200 text-start flex flex-col justify-between gap-2.5 cursor-pointer min-w-0">
+                    <button type="button" data-color-key="${safeKey}" onclick="loadColorSalesAcrossBranches('${safeKey.replace(/'/g, "\\'")}')" class="color-card p-3 rounded-2xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200 text-start flex flex-col justify-between gap-2.5 cursor-pointer min-w-0">
                         <div class="flex items-start gap-2.5 min-w-0">
                             ${c.image
                                 ? `<img src="${c.image}" alt="${safeColor}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 bg-white shrink-0">`
@@ -1346,12 +1338,10 @@
             `;
         }
 
-        // Wrapper kept for compatibility with date-change & color-click handlers
         async function loadColorSalesAcrossBranches(colorKey) {
             return loadSalesForSelection(colorKey);
         }
 
-        // Fetch POS Invoice & POS Invoice Item for either ALL model SKUs (whole model) OR a single selected color
         async function loadSalesForSelection(selectionKey = ALL_COLORS_KEY) {
             const isAllMode = (selectionKey === ALL_COLORS_KEY || !currentModelData.colorGroups[selectionKey]);
             const effectiveKey = isAllMode ? ALL_COLORS_KEY : selectionKey;
@@ -1425,7 +1415,7 @@
                         headers: authHeaders,
                         body: JSON.stringify({
                             doctype: "POS Invoice",
-                            fields: ["name", "set_warehouse", "posting_date"],
+                            fields: ["name", "set_warehouse", "posting_date", "owner", "sales_partner"],
                             filters: [
                                 ["name", "in", pChunk],
                                 ["docstatus", "=", 1],
@@ -1459,6 +1449,7 @@
                 lineItems.forEach(line => {
                     const inv = validInvoicesMap[line.parent];
                     if (!inv) return;
+                    if (isSystemStaffRecord(inv, line)) return;
 
                     const rawWarehouse = String(inv.set_warehouse || "Unknown").trim();
                     const codeMatch = rawWarehouse.match(/\d{3}/);
@@ -1703,6 +1694,66 @@
             window.location.href = './index.html';
         }
 
+        function getDefaultBranchCode(email) {
+            const savedBranch = (localStorage.getItem('erp_user_branch') || '').trim();
+            if (savedBranch) {
+                const matchedCode = Object.keys(BRANCH_MAP).find(code => savedBranch.includes(code));
+                if (matchedCode) return matchedCode;
+            }
+            if (email) {
+                const clean = email.trim().toLowerCase();
+                for (const code in BRANCH_MAP) {
+                    if (clean.startsWith(code) || clean.includes(code)) {
+                        return code;
+                    }
+                }
+                const potentialCode = clean.substring(0, 3);
+                if (BRANCH_MAP[potentialCode]) {
+                    return potentialCode;
+                }
+            }
+            return "019";
+        }
+
+        function getLoggedInBranch() {
+            const activeOverride = (localStorage.getItem('almoosa_selected_branch') || '').trim();
+            if (activeOverride && BRANCH_MAP[activeOverride]) {
+                return { code: activeOverride, name: BRANCH_MAP[activeOverride] };
+            }
+            const email = (localStorage.getItem('erp_user_email') || '').trim();
+            const code = getDefaultBranchCode(email);
+            if (BRANCH_MAP[code]) {
+                return { code, name: BRANCH_MAP[code] };
+            }
+            const savedBranch = (localStorage.getItem('erp_user_branch') || '').trim();
+            if (savedBranch) return { code, name: savedBranch };
+            return { code: "019", name: BRANCH_MAP["019"] };
+        }
+
+        function isSystemStaffRecord(inv, line = null) {
+            const candidates = [
+                line?.custom_sales_person,
+                line?.sales_person,
+                line?.custom_salesman,
+                line?.salesman,
+                line?.custom_seller,
+                line?.custom_employee,
+                line?.employee,
+                inv?.custom_sales_person,
+                inv?.sales_person,
+                inv?.custom_salesman,
+                inv?.salesman,
+                inv?.custom_seller,
+                inv?.custom_employee,
+                inv?.sales_partner,
+                inv?.owner
+            ];
+            const seller = candidates.find(v => v && String(v).trim() !== "");
+            if (!seller) return false;
+            const lower = String(seller).trim().toLowerCase();
+            return lower.includes("specialist") || lower.includes("api") || lower.includes("admin");
+        }
+
         function initUserSession() {
             const email = localStorage.getItem('erp_user_email');
             if (!email) {
@@ -1710,9 +1761,9 @@
                 return;
             }
             const fullName = localStorage.getItem('erp_user_fullname') || email;
-            const branchName = localStorage.getItem('erp_user_branch') || email;
-            const codeMatch = branchName.match(/\d{3}/) || email.match(/\d{3}/);
-            loggedBranchCode = codeMatch ? codeMatch[0] : "";
+            const activeBranch = getLoggedInBranch();
+            const branchName = activeBranch.name;
+            loggedBranchCode = activeBranch.code || "";
 
             document.getElementById('header-user-name').innerText = fullName;
             document.getElementById('header-branch-label').innerText = branchName;
