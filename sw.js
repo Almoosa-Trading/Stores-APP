@@ -1,8 +1,9 @@
-const CACHE_NAME = 'almoosa-retail-v13';
+const CACHE_NAME = 'almoosa-retail-v12';
 const APP_SHELL_FILES = [
   './',
   './index.html',
   './manifest.json',
+  './push-notifications.js',
   './stock-check.html',
   './branch-stock-check.html',
   './pending-transfers.html',
@@ -125,7 +126,7 @@ self.addEventListener('push', (event) => {
   if (event.data) {
     try {
       const parsed = event.data.json();
-      if (parsed && typeof parsed === 'object') {
+      if (parsed && typeof parsed === "object") {
         payload = { ...payload, ...parsed };
       }
     } catch (e) {
@@ -194,7 +195,9 @@ self.addEventListener('notificationclick', (event) => {
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (clientList) => {
       for (const client of clientList) {
         if (client.url.startsWith(self.location.origin) && 'focus' in client) {
-          await client.focus();
+          try {
+            await client.focus();
+          } catch (e) {}
           if ('navigate' in client) {
             try {
               await client.navigate(targetUrl);
