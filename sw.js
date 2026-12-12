@@ -210,6 +210,3 @@ self.addEventListener('notificationclick', (event) => {
     })
   );
 });
-```[cite: 2]
-
-ارفع الملف وافتح الصفحة على الأندرويد، ثم شغّل `send_mr_push.py` وقول لي ظهر الإشعار ولا لأ.
