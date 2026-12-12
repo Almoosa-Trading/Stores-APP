@@ -1125,9 +1125,29 @@
             }
         };
 
-        // مزامنة اشتراك Web Push مع الفرع الحالي أو تعطيله عند تسجيل الخروج
+        // مزامنة اشتراك Web Push عبر AlmoosaPush الموحد حتى لا يتعارض مع التعطيل اليدوي
         async function syncPushSubscriptionSession({ email = "", fullname = "", branch = "", branchCode = "", isActive = 1 }) {
             try {
+                const targetActive = isActive ? 1 : 0;
+                const payload = {
+                    email: (email || "").trim(),
+                    fullname: (fullname || "").trim(),
+                    branch: (branch || "").trim(),
+                    branch_code: (branchCode || "").trim(),
+                    lang: currentLang || "ar",
+                    is_active: targetActive
+                };
+
+                if (window.AlmoosaPush) {
+                    if (targetActive === 0) {
+                        return await window.AlmoosaPush.disable(payload);
+                    }
+                    if (window.AlmoosaPush.isManuallyDisabled && window.AlmoosaPush.isManuallyDisabled()) {
+                        return false;
+                    }
+                    return await window.AlmoosaPush.sync(payload);
+                }
+
                 if (!("serviceWorker" in navigator) || !("PushManager" in window)) return false;
 
                 const registration = await navigator.serviceWorker.ready;
@@ -1139,12 +1159,12 @@
                 if (!endpoint) return false;
 
                 const metaObj = {
-                    email: (email || "").trim(),
-                    fullname: (fullname || "").trim(),
-                    branch: (branch || "").trim(),
-                    branch_code: (branchCode || "").trim(),
-                    lang: currentLang || "ar",
-                    is_active: isActive ? 1 : 0,
+                    email: payload.email,
+                    fullname: payload.fullname,
+                    branch: payload.branch,
+                    branch_code: payload.branch_code,
+                    lang: payload.lang,
+                    is_active: targetActive,
                     page: window.location.pathname
                 };
 
@@ -1153,8 +1173,8 @@
                 params.set("meta", JSON.stringify(metaObj));
                 params.set("endpoint", endpoint);
                 if (metaObj.email) params.set("user_email", metaObj.email);
-                if (metaObj.branch) params.set("branch", metaObj.branch);
-                if (metaObj.branch_code) params.set("branch_code", metaObj.branch_code);
+                params.set("branch", metaObj.branch);
+                params.set("branch_code", metaObj.branch_code);
                 params.set("lang", metaObj.lang);
                 params.set("is_active", String(metaObj.is_active));
 
@@ -2074,6 +2094,10 @@
                     localStorage.setItem('erp_user_fullname', fullName);
                     localStorage.setItem('erp_user_branch', branchObj.warehouse || branchObj.name);
 
+                    if (window.AlmoosaPush && typeof window.AlmoosaPush.setManuallyDisabled === "function") {
+                        window.AlmoosaPush.setManuallyDisabled(false);
+                    }
+
                     // تحديث سجل اشتراك الإشعارات فوراً ليطابق الفرع الذي سجل دخول الآن
                     await syncPushSubscriptionSession({
                         email: email,
@@ -2137,21 +2161,27 @@
                 const branchObj = getBranchInfo(savedEmail);
                 updateUserUI(savedFullName || savedEmail, savedEmail);
 
-                // تأكيد مزامنة الفرع الحالي في قاعدة البيانات عند فتح التطبيق
-                syncPushSubscriptionSession({
-                    email: savedEmail,
-                    fullname: savedFullName || savedEmail,
-                    branch: branchObj.warehouse || branchObj.name,
-                    branchCode: branchObj.code,
-                    isActive: 1
-                });
+                // عدم إعادة تفعيل الإشعارات إذا كان المستخدم قد عطّلها يدوياً
+                const manuallyDisabled = Boolean(
+                    window.AlmoosaPush &&
+                    typeof window.AlmoosaPush.isManuallyDisabled === "function" &&
+                    window.AlmoosaPush.isManuallyDisabled()
+                );
+
+                if (!manuallyDisabled) {
+                    syncPushSubscriptionSession({
+                        email: savedEmail,
+                        fullname: savedFullName || savedEmail,
+                        branch: branchObj.warehouse || branchObj.name,
+                        branchCode: branchObj.code,
+                        isActive: 1
+                    });
+                }
 
                 loadAuthenticatedBranchDashboard();
             } else {
                 isAuthenticated = false;
                 updateUserUI(null, null);
-
-                // عدم تصفير is_active تلقائياً عند فتح الصفحة كزائر لتجنب تعطيل الاشتراك بالخطأ
             }
         }
 
@@ -2258,7 +2288,7 @@
             applyLanguage();
         });
     </script>
-</body>
     <script src="./push-notifications.js"></script>
-
+</body>
 </html>
+```[cite: 7]
