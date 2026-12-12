@@ -1,4 +1,4 @@
-const CACHE_NAME = 'almoosa-retail-v11';
+const CACHE_NAME = 'almoosa-retail-v13';
 const APP_SHELL_FILES = [
   './',
   './index.html',
