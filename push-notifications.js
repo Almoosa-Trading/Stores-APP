@@ -9,6 +9,7 @@
     const DEFAULT_SUBSCRIBE_METHOD = "/api/method/save_push_subscription";
     const DEFAULT_VAPID_METHOD = "/api/method/get_vapid_public_key";
     const DEFAULT_VAPID_PUBLIC_KEY = "BGMYK5qeCci0HGNhchg7lyNGGEZYV_ZR2s3QEYNmR6osN23td-hnPnQh2fC6vOpHhgMOCikKtUBB8TLI5zfVmfQ";
+    const PUSH_DISABLED_STORAGE_KEY = "almoosa_push_disabled";
 
     const BRANCH_LOOKUP = {
         "001": { code: "001", name: "001 - Almoosa Outlet Unaizah", warehouse: "001 - Unaizah - Almoosa - MAATC" },
@@ -28,6 +29,24 @@
         "036": { code: "036", name: "036 - Lacaly Dareen Mall", warehouse: "036 - Lacaly Dareen Mall - MAATC" },
         "037": { code: "037", name: "037 - Lacaly AlMahmal", warehouse: "037 - Lacaly AlMahmal - MAATC" }
     };
+
+    function isManuallyDisabled() {
+        try {
+            return localStorage.getItem(PUSH_DISABLED_STORAGE_KEY) === "1";
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function setManuallyDisabled(disabled) {
+        try {
+            if (disabled) {
+                localStorage.setItem(PUSH_DISABLED_STORAGE_KEY, "1");
+            } else {
+                localStorage.removeItem(PUSH_DISABLED_STORAGE_KEY);
+            }
+        } catch (_) {}
+    }
 
     function getServerUrl() {
         return (typeof global.SERVER_URL === "string" && global.SERVER_URL.trim())
@@ -56,23 +75,27 @@
         const fullname = (overrides.fullname !== undefined ? overrides.fullname : (localStorage.getItem("erp_user_fullname") || email)).trim();
         const savedBranch = (overrides.branch !== undefined ? overrides.branch : (localStorage.getItem("erp_user_branch") || "")).trim();
 
+        let isActive;
+        if (overrides.is_active !== undefined) {
+            isActive = overrides.is_active ? 1 : 0;
+        } else {
+            isActive = isManuallyDisabled() ? 0 : 1;
+        }
+
         let branchCode = (overrides.branch_code || overrides.branchCode || "").trim();
-        if (!branchCode) {
-            branchCode = extractBranchCode(savedBranch) || extractBranchCode(email) || "019";
+        if (!branchCode && isActive) {
+            branchCode = extractBranchCode(savedBranch) || extractBranchCode(email) || "";
         }
 
         const mapped = branchCode ? BRANCH_LOOKUP[branchCode] : null;
-        const branchName = savedBranch || (mapped ? mapped.warehouse : "019 - Geel Alnaka - MAATC");
-
-        // لا يتم تعطيل الاشتراك تلقائياً إلا عند تمرير is_active: 0 صراحةً (مثل disablePushNotifications)
-        const isActive = overrides.is_active !== undefined
-            ? (overrides.is_active ? 1 : 0)
-            : 1;
+        const branchName = isActive
+            ? (savedBranch || (mapped ? mapped.warehouse : ""))
+            : "";
 
         return {
-            email: email || "019a@almoosa.com.sa",
-            fullname: fullname || email || "019a@almoosa.com.sa",
-            branch: isActive ? branchName : "",
+            email: email,
+            fullname: fullname || email,
+            branch: branchName,
             branch_code: isActive ? branchCode : "",
             lang: overrides.lang || localStorage.getItem("app_lang") || "ar",
             is_active: isActive,
@@ -136,10 +159,10 @@
         params.set("meta", metaJson);
         if (endpoint) params.set("endpoint", endpoint);
         if (meta.email) params.set("user_email", meta.email);
-        if (meta.branch) params.set("branch", meta.branch);
-        if (meta.branch_code) params.set("branch_code", meta.branch_code);
+        params.set("branch", meta.branch || "");
+        params.set("branch_code", meta.branch_code || "");
         if (meta.lang) params.set("lang", meta.lang);
-        params.set("is_active", String(meta.is_active ?? 1));
+        params.set("is_active", String(meta.is_active));
 
         const headers = {
             "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
@@ -184,7 +207,19 @@
             const reg = await navigator.serviceWorker.ready;
             const sub = await reg.pushManager.getSubscription();
             if (!sub) return false;
-            return await sendSubscriptionToServer(sub, { ...metaOverrides, is_active: 1 });
+
+            const targetActive = metaOverrides.is_active !== undefined
+                ? (metaOverrides.is_active ? 1 : 0)
+                : (isManuallyDisabled() ? 0 : 1);
+
+            if (targetActive === 1) {
+                setManuallyDisabled(false);
+            }
+
+            return await sendSubscriptionToServer(sub, {
+                ...metaOverrides,
+                is_active: targetActive
+            });
         } catch (err) {
             console.warn("[PushNotifications] syncExistingPushSubscription error:", err);
             return false;
@@ -216,13 +251,15 @@
             });
         }
 
+        setManuallyDisabled(false);
         await sendSubscriptionToServer(sub, { ...metaOverrides, is_active: 1 });
         return sub;
     }
 
     async function disablePushNotifications() {
         try {
-            if (!("serviceWorker" in navigator) || !("PushManager" in window)) return false;
+            setManuallyDisabled(true);
+            if (!("serviceWorker" in navigator) || !("PushManager" in window)) return true;
             const reg = await navigator.serviceWorker.ready;
             const sub = await reg.pushManager.getSubscription();
             if (sub) {
@@ -241,14 +278,15 @@
 
     async function getPushSubscriptionStatus() {
         if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-            return { supported: false, permission: "unsupported", subscribed: false };
+            return { supported: false, permission: "unsupported", subscribed: false, manuallyDisabled: isManuallyDisabled() };
         }
         const reg = await navigator.serviceWorker.ready;
         const sub = await reg.pushManager.getSubscription();
         return {
             supported: true,
             permission: Notification.permission,
-            subscribed: Boolean(sub)
+            subscribed: Boolean(sub),
+            manuallyDisabled: isManuallyDisabled()
         };
     }
 
@@ -256,7 +294,8 @@
         if ("serviceWorker" in navigator) {
             navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(() => {});
         }
-        syncExistingPushSubscription({ is_active: 1 });
+        const activeState = isManuallyDisabled() ? 0 : 1;
+        syncExistingPushSubscription({ is_active: activeState });
     });
 
     global.syncExistingPushSubscription = syncExistingPushSubscription;
@@ -270,6 +309,8 @@
         disable: disablePushNotifications,
         status: getPushSubscriptionStatus,
         resolveMeta: resolveCurrentUserMeta,
+        setManuallyDisabled: setManuallyDisabled,
+        isManuallyDisabled: isManuallyDisabled,
         vapidPublicKey: DEFAULT_VAPID_PUBLIC_KEY
     };
 })(window);
