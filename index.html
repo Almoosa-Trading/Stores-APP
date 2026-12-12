@@ -2151,14 +2151,7 @@
                 isAuthenticated = false;
                 updateUserUI(null, null);
 
-                // التأكد من عدم إرسال إشعارات للجهاز إذا لم يكن هناك مستخدم مسجل دخول
-                syncPushSubscriptionSession({
-                    email: "",
-                    fullname: "",
-                    branch: "",
-                    branchCode: "",
-                    isActive: 0
-                });
+                // عدم تصفير is_active تلقائياً عند فتح الصفحة كزائر لتجنب تعطيل الاشتراك بالخطأ
             }
         }
 
