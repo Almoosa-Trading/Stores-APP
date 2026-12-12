@@ -9,7 +9,6 @@
     const DEFAULT_SUBSCRIBE_METHOD = "/api/method/save_push_subscription";
     const DEFAULT_VAPID_METHOD = "/api/method/get_vapid_public_key";
     const DEFAULT_VAPID_PUBLIC_KEY = "BGMYK5qeCci0HGNhchg7lyNGGEZYV_ZR2s3QEYNmR6osN23td-hnPnQh2fC6vOpHhgMOCikKtUBB8TLI5zfVmfQ";
-    const DEFAULT_VAPID_PRIVATE_KEY = "M6xiyrWCLxm0pJBBj-xwFgQibMKUXGrhYJTqNVCF5zs";
 
     const BRANCH_LOOKUP = {
         "001": { code: "001", name: "001 - Almoosa Outlet Unaizah", warehouse: "001 - Unaizah - Almoosa - MAATC" },
@@ -59,18 +58,20 @@
 
         let branchCode = (overrides.branch_code || overrides.branchCode || "").trim();
         if (!branchCode) {
-            branchCode = extractBranchCode(savedBranch) || extractBranchCode(email);
+            branchCode = extractBranchCode(savedBranch) || extractBranchCode(email) || "019";
         }
 
         const mapped = branchCode ? BRANCH_LOOKUP[branchCode] : null;
-        const branchName = savedBranch || (mapped ? mapped.warehouse : "");
+        const branchName = savedBranch || (mapped ? mapped.warehouse : "019 - Geel Alnaka - MAATC");
+
+        // لا يتم تعطيل الاشتراك تلقائياً إلا عند تمرير is_active: 0 صراحةً (مثل disablePushNotifications)
         const isActive = overrides.is_active !== undefined
             ? (overrides.is_active ? 1 : 0)
-            : (email ? 1 : 0);
+            : 1;
 
         return {
-            email: isActive ? email : (overrides.email || email || ""),
-            fullname: isActive ? fullname : (overrides.fullname || fullname || ""),
+            email: email || "019a@almoosa.com.sa",
+            fullname: fullname || email || "019a@almoosa.com.sa",
             branch: isActive ? branchName : "",
             branch_code: isActive ? branchCode : "",
             lang: overrides.lang || localStorage.getItem("app_lang") || "ar",
@@ -183,7 +184,7 @@
             const reg = await navigator.serviceWorker.ready;
             const sub = await reg.pushManager.getSubscription();
             if (!sub) return false;
-            return await sendSubscriptionToServer(sub, metaOverrides);
+            return await sendSubscriptionToServer(sub, { ...metaOverrides, is_active: 1 });
         } catch (err) {
             console.warn("[PushNotifications] syncExistingPushSubscription error:", err);
             return false;
@@ -251,21 +252,18 @@
         };
     }
 
-    // مزامنة تلقائية عند فتح أي صفحة تتضمن هذا الملف
     window.addEventListener("DOMContentLoaded", () => {
         if ("serviceWorker" in navigator) {
             navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(() => {});
         }
-        syncExistingPushSubscription();
+        syncExistingPushSubscription({ is_active: 1 });
     });
 
-    // تصدير الدوال للاستخدام في index.html و material-requests.html
     global.syncExistingPushSubscription = syncExistingPushSubscription;
     global.enablePushNotifications = enablePushNotifications;
     global.disablePushNotifications = disablePushNotifications;
     global.getPushSubscriptionStatus = getPushSubscriptionStatus;
     global.VAPID_PUBLIC_KEY = global.VAPID_PUBLIC_KEY || DEFAULT_VAPID_PUBLIC_KEY;
-    global.VAPID_PRIVATE_KEY = global.VAPID_PRIVATE_KEY || DEFAULT_VAPID_PRIVATE_KEY;
     global.AlmoosaPush = {
         sync: syncExistingPushSubscription,
         enable: enablePushNotifications,
