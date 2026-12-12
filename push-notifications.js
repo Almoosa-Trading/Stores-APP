@@ -150,6 +150,7 @@
         const subObj = typeof subscription.toJSON === "function" ? subscription.toJSON() : subscription;
         const meta = resolveCurrentUserMeta(metaOverrides);
         const endpoint = (subObj && subObj.endpoint) ? String(subObj.endpoint).trim() : "";
+        if (!endpoint) return false;
 
         const subJson = JSON.stringify(subObj || {});
         const metaJson = JSON.stringify(meta || {});
@@ -157,7 +158,7 @@
         const params = new URLSearchParams();
         params.set("subscription", subJson);
         params.set("meta", metaJson);
-        if (endpoint) params.set("endpoint", endpoint);
+        params.set("endpoint", endpoint);
         if (meta.email) params.set("user_email", meta.email);
         params.set("branch", meta.branch || "");
         params.set("branch_code", meta.branch_code || "");
@@ -208,12 +209,19 @@
             const sub = await reg.pushManager.getSubscription();
             if (!sub) return false;
 
-            const targetActive = metaOverrides.is_active !== undefined
-                ? (metaOverrides.is_active ? 1 : 0)
-                : (isManuallyDisabled() ? 0 : 1);
+            let targetActive;
+            if (metaOverrides.is_active !== undefined) {
+                targetActive = metaOverrides.is_active ? 1 : 0;
+            } else if (metaOverrides.isActive !== undefined) {
+                targetActive = metaOverrides.isActive ? 1 : 0;
+            } else {
+                targetActive = isManuallyDisabled() ? 0 : 1;
+            }
 
             if (targetActive === 1) {
                 setManuallyDisabled(false);
+            } else {
+                setManuallyDisabled(true);
             }
 
             return await sendSubscriptionToServer(sub, {
@@ -256,7 +264,7 @@
         return sub;
     }
 
-    async function disablePushNotifications() {
+    async function disablePushNotifications(metaOverrides = {}) {
         try {
             setManuallyDisabled(true);
             if (!("serviceWorker" in navigator) || !("PushManager" in window)) return true;
@@ -264,6 +272,7 @@
             const sub = await reg.pushManager.getSubscription();
             if (sub) {
                 await sendSubscriptionToServer(sub, {
+                    ...metaOverrides,
                     branch: "",
                     branch_code: "",
                     is_active: 0
