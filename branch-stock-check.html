@@ -1288,6 +1288,8 @@
     const SERVER_URL = "https://87-237-225-155.nip.io";
     const API_KEY = "6f039a5a6130b79";
     const API_SECRET = "4aa784b3c05cf64";
+    // نفس مصدر stock-check (Server Script API) مع دعم فلترة الفرع الحالي
+    const STOCK_REPORT_API_METHOD = "stock_balance_with_time_api";
 
     const authHeaders = {
       "Authorization": `token ${API_KEY}:${API_SECRET}`,
@@ -1950,6 +1952,43 @@
       return `${Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR`;
     }
 
+    // جلب رصيد الفرع من نفس الـ Server Script مع تمرير item_code ومهلة زمنية (20 ثانية)
+    async function fetchBranchStockFromServerScript(itemCode) {
+      const url = `${SERVER_URL}/api/method/${STOCK_REPORT_API_METHOD}?item_code=${encodeURIComponent(itemCode)}`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 20000);
+
+      try {
+        const res = await fetch(url, {
+          method: "GET",
+          headers: { ...authHeaders },
+          signal: controller.signal
+        });
+        if (!res.ok) {
+          throw new Error(`Server Script HTTP ${res.status}`);
+        }
+        const json = await res.json();
+        const rows = (json.message && Array.isArray(json.message.data))
+          ? json.message.data
+          : (Array.isArray(json.message) ? json.message : []);
+
+        return rows
+          .filter(r => !r.item_code || r.item_code === itemCode)
+          .map(r => ({
+            warehouse: r.warehouse,
+            actual_qty: Number(r.bal_qty ?? r.actual_qty ?? 0)
+          }))
+          .filter(r => r.warehouse && r.actual_qty > 0 && belongsToLoggedInBranch(r.warehouse));
+      } catch (err) {
+        if (err.name === "AbortError") {
+          throw new Error("انتهت مهلة انتظار السيرفر (20 ثانية) أثناء جلب أرصدة الفرع.");
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async function fetchStockData() {
       if (!syncSessionAndTopbar()) return;
       const info = detectLoggedInBranch();
@@ -2166,12 +2205,7 @@
           `;
           detailsBox.classList.remove('hidden');
 
-          const binFilters = JSON.stringify([["item_code", "=", realItemCode], ["actual_qty", ">", 0]]);
-          const binUrl = `${SERVER_URL}/api/resource/Bin?filters=${encodeURIComponent(binFilters)}&fields=${encodeURIComponent(JSON.stringify(["warehouse", "actual_qty"]))}`;
-          const binRes = await fetchWithAuth(binUrl);
-          const binJson = await binRes.json();
-
-          const branchRows = (binJson.data || []).filter(row => belongsToLoggedInBranch(row.warehouse));
+          const branchRows = await fetchBranchStockFromServerScript(realItemCode);
 
           if (branchRows.length > 0) {
             let html = `
@@ -2246,17 +2280,8 @@
 
               let branchQty = 0;
               try {
-                const binFilters = JSON.stringify([["item_code", "=", itemCode], ["actual_qty", ">", 0]]);
-                const binUrl = `${SERVER_URL}/api/resource/Bin?filters=${encodeURIComponent(binFilters)}&fields=${encodeURIComponent(JSON.stringify(["warehouse", "actual_qty"]))}`;
-                const binRes = await fetch(binUrl, {
-                  method: "GET",
-                  headers: { "Authorization": authHeaders["Authorization"], "Accept": "application/json" }
-                });
-                if (binRes.ok) {
-                  const binJson = await binRes.json();
-                  const matchedBins = (binJson.data || []).filter(b => belongsToLoggedInBranch(b.warehouse));
-                  branchQty = matchedBins.reduce((sum, b) => sum + Number(b.actual_qty), 0);
-                }
+                const matchedRows = await fetchBranchStockFromServerScript(itemCode);
+                branchQty = matchedRows.reduce((sum, b) => sum + Number(b.actual_qty), 0);
               } catch (e) {}
 
               const qtyBadgeClass = branchQty > 0

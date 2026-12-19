@@ -1081,6 +1081,8 @@
     const SERVER_URL = "https://87-237-225-155.nip.io";
     const API_KEY = "6f039a5a6130b79";
     const API_SECRET = "4aa784b3c05cf64";
+    // اسم الـ Server Script API الذي تم إنشاؤه لحساب رصيد المخزون من 2026-01-01 حتى الآن بدون فلاتر
+    const STOCK_REPORT_API_METHOD = "stock_balance_with_time_api";
 
     const authHeaders = {
       "Authorization": `token ${API_KEY}:${API_SECRET}`,
@@ -1719,6 +1721,44 @@
       return `${Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR`;
     }
 
+    // استدعاء الـ Server Script مع تمرير item_code لتسريع البحث وإضافة مهلة زمنية (Timeout)
+    async function fetchStockFromServerScript(itemCode) {
+      const url = `${SERVER_URL}/api/method/${STOCK_REPORT_API_METHOD}?item_code=${encodeURIComponent(itemCode)}`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 20000);
+
+      try {
+        const res = await fetch(url, {
+          method: "GET",
+          headers: { ...authHeaders },
+          signal: controller.signal
+        });
+        if (!res.ok) {
+          throw new Error(`Server Script HTTP ${res.status}`);
+        }
+        const json = await res.json();
+        const rows = (json.message && Array.isArray(json.message.data))
+          ? json.message.data
+          : (Array.isArray(json.message) ? json.message : []);
+
+        // نحتفظ فقط بسجلات الصنف المطلوب والتي لها رصيد أكبر من صفر
+        return rows
+          .filter(r => !r.item_code || r.item_code === itemCode)
+          .map(r => ({
+            warehouse: r.warehouse,
+            actual_qty: Number(r.bal_qty ?? r.actual_qty ?? 0)
+          }))
+          .filter(r => r.warehouse && r.actual_qty > 0);
+      } catch (err) {
+        if (err.name === "AbortError") {
+          throw new Error("انتهت مهلة انتظار السيرفر (20 ثانية) أثناء جلب أرصدة المخزون.");
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async function fetchStockData() {
       const searchValue = document.getElementById('stock-search-input').value.trim();
       const searchType = document.querySelector('input[name="search_type"]:checked').value;
@@ -1927,12 +1967,10 @@
           `;
           detailsBox.classList.remove('hidden');
 
-          const binFilters = JSON.stringify([["item_code", "=", realItemCode], ["actual_qty", ">", 0]]);
-          const binUrl = `${SERVER_URL}/api/resource/Bin?filters=${encodeURIComponent(binFilters)}&fields=${encodeURIComponent(JSON.stringify(["warehouse", "actual_qty"]))}`;
-          const binRes = await fetchWithAuth(binUrl);
-          const binJson = await binRes.json();
+          // جلب رصيد المخزون من Server Script بدون فلاتر ثم التصفية على الصنف
+          const stockRows = await fetchStockFromServerScript(realItemCode);
 
-          if (binJson.data && binJson.data.length > 0) {
+          if (stockRows && stockRows.length > 0) {
             let html = `
             <div class="stock-table-wrap">
               <table class="stock-table w-full text-xs text-right">
@@ -1943,7 +1981,7 @@
                   </tr>
                 </thead>
                 <tbody>`;
-            binJson.data.forEach(row => {
+            stockRows.forEach(row => {
               html += `
                 <tr class="transition">
                   <td class="p-3 font-black text-theme-main whitespace-nowrap">${row.warehouse}</td>
